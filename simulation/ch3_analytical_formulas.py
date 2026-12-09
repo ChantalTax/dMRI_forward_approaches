@@ -138,7 +138,7 @@ def _(D0, GAMMA, expm, np):
         return -0.5 * np.asarray(Gam, float) ** 2 * np.sum(w * I, -1)
 
     def slab_np(qL, tau, nmax=300):
-        """Narrow-pulse signal of a slab (Tanner & Stejskal 1968); qL and tau = Dt/L² broadcast."""
+        """Narrow-pulse signal of a slab (Tanner & Stejskal 1968); qL and tau = D₀t/L² broadcast."""
         z = np.asarray(qL, float)[..., None]
         tau = np.asarray(tau, float)[..., None]
         n = np.arange(1, nmax + 1)
@@ -150,7 +150,7 @@ def _(D0, GAMMA, expm, np):
         return E0[..., 0] + terms.sum(-1)
 
     def slab_cumulants(tau, N=1500):
-        """Displacement D(t)/D and K(t) in a slab (Chapter 1); tau = D t / L²."""
+        """Displacement D(t)/D₀ and K(t) in a slab (Chapter 1); tau = D₀ t / L²."""
         tau = np.asarray(tau, float)
         n = np.arange(1, N + 1)[:, None]
         k = np.pi * n
@@ -181,7 +181,7 @@ def _(mo):
 
     **What you'll take away**
 
-    1. A PGSE experiment in a pore is fixed by **three dimensionless numbers**, $D\Delta/L^2$, $D\delta/L^2$ and $\gamma gL^3/D$. Every closed formula lives in one corner of this box.
+    1. A PGSE experiment in a pore is fixed by **three dimensionless numbers**, $D_0\Delta/L^2$, $D_0\delta/L^2$ and $\gamma gL^3/D_0$. Every closed formula lives in one corner of this box.
     2. On the **narrow-pulse face** the signal is $\langle e^{iqr}\rangle_{x,x_0}$. The $(q,t)$ map has four regions: free diffusion, short times (surface-to-volume ratio), long times (the pore form factor and diffraction), and the region where cumulants work.
     3. On the **long-pulse face** the $(g,T)$ map has three regimes, free diffusion, motional narrowing and localisation, which meet at a triple point.
     4. **Inside the box**, for real PGSE sequences: how the edge of the cumulant region moves with $\delta/\Delta$, and a rule for it, tested against the exact signal.
@@ -233,7 +233,7 @@ def _(mo):
     | 4 | Grids and meshes: the method of lines, finite differences, time stepping and stability, periodic cells, finite elements, curved walls | done |
     | 5 | Monte Carlo: simulating the random walk | coming |
 
-    **Units:** lengths in µm, times in ms, gradients in mT/m, $\gamma = 2.6752\times10^{-4}$ rad/(ms·mT/m·µm). $D = 2$ µm²/ms throughout. **Running example:** a slab of width $L = 8$ µm with the gradient across it, so $L^2/D = 32$ ms. Where a formula exists for cylinders and spheres too, it is given alongside.
+    **Units:** lengths in µm, times in ms, gradients in mT/m, $\gamma = 2.6752\times10^{-4}$ rad/(ms·mT/m·µm). $D_0 = 2$ µm²/ms throughout. **Running example:** a slab of width $L = 8$ µm with the gradient across it, so $L^2/D_0 = 32$ ms. Where a formula exists for cylinders and spheres too, it is given alongside.
 
     **How to read this chapter.** Each section gives a formula, the region where it holds, and a figure that **computes** that region by comparing the formula with the exact signal of Chapter 2. The maps are not sketches. Each line on them is a length-scale estimate, and the coloured regions show where the formulas actually work.
     """)
@@ -247,15 +247,15 @@ def _(mo):
 
     | Idea | Formula |
     | --- | --- |
-    | Length scales | pore size $L$; diffusion length $\ell_D = \sqrt{Dt}$; gradient length $\ell_g = (D/\gamma g)^{1/3}$; phase wavelength $1/q$ (Eq. 1.45) |
+    | Length scales | pore size $L$; diffusion length $\ell_D = \sqrt{D_0t}$; gradient length $\ell_g = (D_0/\gamma g)^{1/3}$; phase wavelength $1/q$ (Eq. 1.45) |
     | Averages (Ch 1) | the subscript says over what: $\langle f\rangle_{x,x_0}$ over start (uniform in the pore, volume $V$) and end; $\langle f\rangle_{\text{paths}}$ over whole random paths, the mean over $N\to\infty$ walkers; $\langle f\rangle_x$ over the pore; $\langle f\rangle_W$ over a random step $W$ |
     | … of the displacement | $r = x(t) - x_0$: $\ \langle f(r)\rangle_{x,x_0} = \int f(r)\,\bar P(r,t)\,dr$, with $\bar P(r,t)$ the ensemble-average propagator of Chapter 1 (Eq. 1.6) |
     | Displacement cumulants | $\langle r^2\rangle_{x,x_0} = \int r^2\bar P(r,t)\,dr = 2D(t)\,t$, $\ K(t) = \langle r^4\rangle_{x,x_0}/\langle r^2\rangle_{x,x_0}^2 - 3$, with $\langle r^4\rangle_{x,x_0} = \int r^4\bar P(r,t)\,dr$ (Eq. 1.29, 1.31) |
-    | Slab, limits | $D(t)\to D$ and $K\to0$ for $t\to0$; $\ \langle r^2\rangle_{x,x_0}\to L^2/6$ and $K\to-3/5$ for $t\to\infty$ |
-    | Slab modes | $u_0 = 1/\sqrt L$, $\ u_n = \sqrt{2/L}\cos(n\pi x/L)$, $\ \lambda_n = (n\pi/L)^2$, $\ \tau_1 = L^2/(\pi^2D)$ |
+    | Slab, limits | $D(t)\to D_0$ and $K\to0$ for $t\to0$; $\ \langle r^2\rangle_{x,x_0}\to L^2/6$ and $K\to-3/5$ for $t\to\infty$ |
+    | Slab modes | $u_0 = 1/\sqrt L$, $\ u_n = \sqrt{2/L}\cos(n\pi x/L)$, $\ \lambda_n = (n\pi/L)^2$, $\ \tau_1 = L^2/(\pi^2D_0)$ |
     | Path picture | $E = \langle e^{-i\varphi}\rangle_{\text{paths}} = \lim_{N\to\infty}\frac1N\sum_{j=1}^N e^{-i\varphi_j}$, $\ \varphi_j = \gamma\int_0^T g(t)\,x_j(t)\,dt$ for spin $j$ with path $x_j(t)$ (Eq. 1.42) |
-    | Exact PGSE (MCF) | $E = [e^{-(D\Lambda - i\gamma G\mathbf B)\delta}\,e^{-D\Lambda(\Delta-\delta)}\,e^{-(D\Lambda + i\gamma G\mathbf B)\delta}]_{00}$ (Eq. 2.5) |
-    | Gaussian phase (GPA) | $\ln E \approx -\frac12\langle\varphi^2\rangle_{\text{paths}}$, $\ \langle\varphi^2\rangle_{\text{paths}} = \gamma^2\iint g(t_1)g(t_2)\,\langle x(t_1)x(t_2)\rangle_{\text{paths}}\,dt_1dt_2$, with $\langle x(t_1)x(t_2)\rangle_{\text{paths}} = \frac1V\iint x_0\,x\,P(x\mid x_0,\lvert t_2-t_1\rvert)\,dx\,dx_0 = \sum_n B_{0n}^2\,e^{-D\lambda_n\lvert t_1-t_2\rvert}$ (Eq. 2.7, 2.8) |
+    | Exact PGSE (MCF) | $E = [e^{-(D_0\Lambda - i\gamma G\mathbf B)\delta}\,e^{-D_0\Lambda(\Delta-\delta)}\,e^{-(D_0\Lambda + i\gamma G\mathbf B)\delta}]_{00}$ (Eq. 2.5) |
+    | Gaussian phase (GPA) | $\ln E \approx -\frac12\langle\varphi^2\rangle_{\text{paths}}$, $\ \langle\varphi^2\rangle_{\text{paths}} = \gamma^2\iint g(t_1)g(t_2)\,\langle x(t_1)x(t_2)\rangle_{\text{paths}}\,dt_1dt_2$, with $\langle x(t_1)x(t_2)\rangle_{\text{paths}} = \frac1V\iint x_0\,x\,P(x\mid x_0,\lvert t_2-t_1\rvert)\,dx\,dx_0 = \sum_n B_{0n}^2\,e^{-D_0\lambda_n\lvert t_1-t_2\rvert}$ (Eq. 2.7, 2.8) |
     | Verified in Ch 2 | GPA 5% off at $G \approx 205$ mT/m for $\delta = 10$, $\Delta = 20$ ms; complex zero of $E(G)$ near $463 + 20i$ mT/m |
 
     **Refresh first**
@@ -274,13 +274,13 @@ def _(mo):
     ---
     # 3.0 · The PGSE box
 
-    A PGSE sequence in a pore has five dimensional inputs: $\Delta$, $\delta$, $g$, the pore size $L$ and the diffusivity $D$. Only three dimensionless combinations matter. The natural units are the pore size for length and the pore time $L^2/D$ for time:
+    A PGSE sequence in a pore has five dimensional inputs: $\Delta$, $\delta$, $g$, the pore size $L$ and the diffusivity $D_0$. Only three dimensionless combinations matter. The natural units are the pore size for length and the pore time $L^2/D_0$ for time:
 
     | Number | Definition | As a ratio of lengths | Running example ($\delta = 10$, $\Delta = 20$ ms, $G = 205$ mT/m) |
     | --- | --- | --- | --- |
-    | diffusion time | $\tilde\Delta = D\Delta/L^2$ | $(\ell_\Delta/L)^2$, with $\ell_\Delta = \sqrt{D\Delta}$ | 0.63 |
-    | pulse duration | $\tilde\delta = D\delta/L^2$ | $(\ell_\delta/L)^2$ | 0.31 |
-    | gradient strength | $\Gamma = \gamma gL^3/D$ | $(L/\ell_g)^3$ | 14.0, so $\ell_g = 3.3$ µm |
+    | diffusion time | $\tilde\Delta = D_0\Delta/L^2$ | $(\ell_\Delta/L)^2$, with $\ell_\Delta = \sqrt{D_0\Delta}$ | 0.63 |
+    | pulse duration | $\tilde\delta = D_0\delta/L^2$ | $(\ell_\delta/L)^2$ | 0.31 |
+    | gradient strength | $\Gamma = \gamma gL^3/D_0$ | $(L/\ell_g)^3$ | 14.0, so $\ell_g = 3.3$ µm |
 
     The box is the set $0 < \tilde\delta \le \tilde\Delta$, $\Gamma > 0$. It has two faces where the physics simplifies:
 
@@ -320,17 +320,17 @@ def _(C_ALT, C_FREE, C_MAIN, D0, GAMMA, box_Delta, box_G, box_L, box_delta, mo, 
     _a.text(3e-3, 0.3, "inside the box:\nreal PGSE, Section 3.3", color="0.35", fontsize=8.5)
     _a.axhline(1, color="0.5", lw=0.8, ls=":")
     _a.axvline(1, color="0.5", lw=0.8, ls=":")
-    _a.text(12, 1.12, "Δ = L²/D", color="0.4", fontsize=8)
+    _a.text(12, 1.12, "Δ = L²/D₀", color="0.4", fontsize=8)
     _a.plot(_dt, _Dt, "o", ms=10, color="k", mfc="white", mew=2)
-    _a.annotate(f"Γ = γgL³/D = {_Gam:.1f}\nL/ℓ_g = {_L / _lg:.2f}", (_dt, _Dt), xytext=(12, -28), textcoords="offset points", fontsize=8.5)
-    _a.set(xscale="log", yscale="log", xlim=(1e-3, 30), ylim=(1e-2, 30), xlabel="δ̃ = Dδ/L²", ylabel="Δ̃ = DΔ/L²", title="Where your sequence sits (δ ≤ Δ: shaded half)")
+    _a.annotate(f"Γ = γgL³/D₀ = {_Gam:.1f}\nL/ℓ_g = {_L / _lg:.2f}", (_dt, _Dt), xytext=(12, -28), textcoords="offset points", fontsize=8.5)
+    _a.set(xscale="log", yscale="log", xlim=(1e-3, 30), ylim=(1e-2, 30), xlabel="δ̃ = D₀δ/L²", ylabel="Δ̃ = D₀Δ/L²", title="Where your sequence sits (δ ≤ Δ: shaded half)")
     _fig.tight_layout()
     mo.vstack(
         [
             _fig,
             mo.md(
                 f"δ̃ = **{_dt:.3g}**, Δ̃ = **{_Dt:.3g}**, Γ = **{_Gam:.3g}**. Length scales: L = {_L} µm, "
-                f"ℓ_Δ = √(DΔ) = **{np.sqrt(D0 * _De):.2f} µm**, ℓ_δ = √(Dδ) = {np.sqrt(D0 * _de):.2f} µm, ℓ_g = **{_lg:.2f} µm**, "
+                f"ℓ_Δ = √(D₀Δ) = **{np.sqrt(D0 * _De):.2f} µm**, ℓ_δ = √(D₀δ) = {np.sqrt(D0 * _de):.2f} µm, ℓ_g = **{_lg:.2f} µm**, "
                 f"q = γGδ = {GAMMA * _G * _de:.3f} µm⁻¹ (qL = {GAMMA * _G * _de * _L:.2f})."
             ),
         ]
@@ -345,7 +345,7 @@ def _(exercise):
 
     **(b)** Show that on the narrow-pulse face only $\Gamma\tilde\delta$ survives, and that it equals $qL$.
 
-    **(c)** Show that on the long-pulse face the three numbers become the three length scales $L$, $\ell_D = \sqrt{DT}$ and $\ell_g$, with $\Gamma = (L/\ell_g)^3$ and $DT/L^2 = (\ell_D/L)^2$.
+    **(c)** Show that on the long-pulse face the three numbers become the three length scales $L$, $\ell_D = \sqrt{D_0T}$ and $\ell_g$, with $\Gamma = (L/\ell_g)^3$ and $D_0T/L^2 = (\ell_D/L)^2$.
     """, "1 · Three numbers", why=r"""Three dimensionless numbers place any PGSE sequence in the parameter box and tell you which closed formula applies. You will use them to pick the right model for a protocol.""")
     return
 
@@ -353,11 +353,11 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ With $L^2/D = 32$ ms and $\Gamma = \gamma GL^3/D = 0.0685\,G$ (G in mT/m):
+    **(a)** ⇒ With $L^2/D_0 = 32$ ms and $\Gamma = \gamma GL^3/D_0 = 0.0685\,G$ (G in mT/m):
 
     | Sequence | $\tilde\delta$ | $\tilde\Delta$ | $\Gamma$ | $\delta/\Delta$ | Closest face |
     | --- | --- | --- | --- | --- | --- |
-    | clinical | 0.63 | 1.25 | 5.5 | 0.5 | long-pulse ($\delta \gtrsim L^2/D$) |
+    | clinical | 0.63 | 1.25 | 5.5 | 0.5 | long-pulse ($\delta \gtrsim L^2/D_0$) |
     | Connectom-type | 0.25 | 0.63 | 20.5 | 0.4 | in between |
     | preclinical | 0.063 | 0.31 | 68.5 | 0.2 | narrow-pulse |
 
@@ -365,7 +365,7 @@ def _(answer):
 
     **(b)** ⇒ The phase from a narrow pulse is $\gamma g\delta\,x$. In units of $L$ it is $(\gamma g\delta L)(x/L) = (\Gamma\tilde\delta)(x/L)$. Letting $\tilde\delta\to0$ with $\Gamma\tilde\delta$ fixed keeps that phase, and the pulse length itself no longer appears. So only $qL = \Gamma\tilde\delta$ and $\tilde\Delta$ remain.
 
-    **(c)** ⇒ $\Gamma = \gamma gL^3/D = L^3/\ell_g^3$, since $\ell_g^3 = D/(\gamma g)$. With $T = 2\delta$, $DT/L^2 = \ell_D^2/L^2$. Two numbers, and on this face they say which of the three lengths is the smallest.
+    **(c)** ⇒ $\Gamma = \gamma gL^3/D_0 = L^3/\ell_g^3$, since $\ell_g^3 = D_0/(\gamma g)$. With $T = 2\delta$, $D_0T/L^2 = \ell_D^2/L^2$. Two numbers, and on this face they say which of the three lengths is the smallest.
     """)
     return
 
@@ -384,19 +384,19 @@ def _(mo):
 
     the characteristic function of the displacement: the Fourier transform of the ensemble-average propagator $\bar P$ of Chapter 1 (Eqs. 1.6 and 1.30) ([Stejskal & Tanner 1965](https://doi.org/10.1063/1.1695690); [Tanner & Stejskal 1968](https://doi.org/10.1063/1.1670306)). In powers of $q$, the cumulants of $\ln E$ are exactly the displacement cumulants, $\langle r^2\rangle_{x,x_0}$, $K(t)$, …. With finite pulses this identity breaks, because the phase then depends on the whole path, not only on its two end points (Chapter 2, Exercise 6).
 
-    → **When is a pulse narrow?** A spin must not move far during a pulse compared with the two lengths the signal resolves: $\sqrt{D\delta} \ll L$ and $\sqrt{D\delta} \ll 1/q$. In addition $\delta \ll \Delta$.
+    → **When is a pulse narrow?** A spin must not move far during a pulse compared with the two lengths the signal resolves: $\sqrt{D_0\delta} \ll L$ and $\sqrt{D_0\delta} \ll 1/q$. In addition $\delta \ll \Delta$.
 
     ## 3.1.2 The exact narrow-pulse signal of a slab
 
-    Put the eigenmode propagator of Chapter 1 into the Fourier integral. Every mode contributes its own decay $e^{-D\lambda_nt}$, weighted by how strongly it overlaps with the phase pattern $e^{iqx}$:
+    Put the eigenmode propagator of Chapter 1 into the Fourier integral. Every mode contributes its own decay $e^{-D_0\lambda_nt}$, weighted by how strongly it overlaps with the phase pattern $e^{iqx}$:
 
-    $$E(q,t) = \sum_n \frac{\lvert\tilde u_n(q)\rvert^2}{L}\,e^{-D\lambda_nt},\qquad \tilde u_n(q) = \int_0^L u_n(x)\,e^{iqx}\,dx .\tag{3.2}$$
+    $$E(q,t) = \sum_n \frac{\lvert\tilde u_n(q)\rvert^2}{L}\,e^{-D_0\lambda_nt},\qquad \tilde u_n(q) = \int_0^L u_n(x)\,e^{iqx}\,dx .\tag{3.2}$$
 
     For a slab this gives the closed form of [Tanner & Stejskal (1968)](https://doi.org/10.1063/1.1670306):
 
-    $$E(q,t) = \frac{2\,(1-\cos qL)}{(qL)^2} + 4\,(qL)^2\sum_{n\ge1} e^{-n^2\pi^2Dt/L^2}\;\frac{1-(-1)^n\cos qL}{\big[(qL)^2-(n\pi)^2\big]^2}.\tag{3.3}$$
+    $$E(q,t) = \frac{2\,(1-\cos qL)}{(qL)^2} + 4\,(qL)^2\sum_{n\ge1} e^{-n^2\pi^2D_0t/L^2}\;\frac{1-(-1)^n\cos qL}{\big[(qL)^2-(n\pi)^2\big]^2}.\tag{3.3}$$
 
-    It depends on $qL$ and $Dt/L^2$ only: these are the two coordinates of the narrow-pulse face. The first term is the $t\to\infty$ limit. The sum, which dies out on the pore time $\tau_1 = L^2/(\pi^2D)$, carries all the dynamics. Chapter 2's MCF reproduces it as $\delta\to0$; the check below uses $\delta = 0.05$ ms.
+    It depends on $qL$ and $D_0t/L^2$ only: these are the two coordinates of the narrow-pulse face. The first term is the $t\to\infty$ limit. The sum, which dies out on the pore time $\tau_1 = L^2/(\pi^2D_0)$, carries all the dynamics. Chapter 2's MCF reproduces it as $\delta\to0$; the check below uses $\delta = 0.05$ ms.
     """)
     return
 
@@ -404,13 +404,13 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(maths):
     maths(r"""
-    ① **Propagator.** $P(x\mid x_0,t) = \sum_n u_n(x)u_n(x_0)e^{-D\lambda_nt}$ (Chapter 1).
+    ① **Propagator.** $P(x\mid x_0,t) = \sum_n u_n(x)u_n(x_0)e^{-D_0\lambda_nt}$ (Chapter 1).
 
     ② **Average over starting points.** Spins start uniformly, with density $1/L$:
 
-    $$E = \frac1L\int_0^L\!\!\int_0^L P(x\mid x_0,t)\,e^{iq(x-x_0)}\,dx\,dx_0 = \frac1L\sum_n e^{-D\lambda_nt}\Big(\int u_n(x)e^{iqx}dx\Big)\Big(\int u_n(x_0)e^{-iqx_0}dx_0\Big) .\tag{3.4}$$
+    $$E = \frac1L\int_0^L\!\!\int_0^L P(x\mid x_0,t)\,e^{iq(x-x_0)}\,dx\,dx_0 = \frac1L\sum_n e^{-D_0\lambda_nt}\Big(\int u_n(x)e^{iqx}dx\Big)\Big(\int u_n(x_0)e^{-iqx_0}dx_0\Big) .\tag{3.4}$$
 
-    ⇒ The modes are real, so the second integral is the complex conjugate of the first: $E = \sum_n e^{-D\lambda_nt}\lvert\tilde u_n(q)\rvert^2/L$.
+    ⇒ The modes are real, so the second integral is the complex conjugate of the first: $E = \sum_n e^{-D_0\lambda_nt}\lvert\tilde u_n(q)\rvert^2/L$.
 
     ③ **Mode $n = 0$.** $\tilde u_0 = (e^{iqL}-1)/(iq\sqrt L)$, so $\lvert\tilde u_0\rvert^2/L = 2(1-\cos qL)/(qL)^2 = \operatorname{sinc}^2(qL/2)$.
 
@@ -466,7 +466,7 @@ def _(mo, np_check):
     elif np_check.value.startswith("No"):
         _out = mo.callout(mo.md("**Right.** Each term of the mode sum is a squared overlap times a decaying exponential, so it is never negative. A zero is reached only as t → ∞, where only the form factor sinc²(qL/2) is left. At finite t the other modes fill the dips in. In Chapter 2 the echo with finite pulses did cross zero (near 464 mT/m): that cannot happen here."), kind="success")
     else:
-        _out = mo.callout(mo.md("**Look at the derivation** (step ④): every term is a squared magnitude times $e^{-D\\lambda_nt}$. What is the smallest value such a sum can take?"), kind="warn")
+        _out = mo.callout(mo.md("**Look at the derivation** (step ④): every term is a squared magnitude times $e^{-D_0\\lambda_nt}$. What is the smallest value such a sum can take?"), kind="warn")
     _out
     return
 
@@ -476,9 +476,9 @@ def _(mo):
     mo.md(r"""
     ## 3.1.3 The map
 
-    The figure compares four closed formulas with the exact Tanner–Stejskal signal at every point $(qL, Dt/L^2)$. Each pixel is coloured by the **simplest formula that is within the tolerance**, tried in this order:
+    The figure compares four closed formulas with the exact Tanner–Stejskal signal at every point $(qL, D_0t/L^2)$. Each pixel is coloured by the **simplest formula that is within the tolerance**, tried in this order:
 
-    1. **free** diffusion, $E = e^{-q^2Dt}$;
+    1. **free** diffusion, $E = e^{-q^2D_0t}$;
     2. **short times**, a Gaussian with the wall-corrected $D(t)$ of Mitra et al. (below);
     3. **form factor**, the $t\to\infty$ limit $\operatorname{sinc}^2(qL/2)$;
     4. **Gaussian cumulant**, $e^{-q^2\langle r^2\rangle_{x,x_0}/2}$, using the exact $\langle r^2\rangle_{x,x_0}$ of Chapter 1.
@@ -512,7 +512,7 @@ def _(np, slab_cumulants, slab_np):
 
 @app.cell(hide_code=True)
 def _(mo):
-    qt_logt = mo.ui.slider(-3, 1, step=0.05, value=-0.5, label="log₁₀(Dt/L²) for the cut", show_value=True)
+    qt_logt = mo.ui.slider(-3, 1, step=0.05, value=-0.5, label="log₁₀(D₀t/L²) for the cut", show_value=True)
     qt_tol = mo.ui.dropdown(options={"2%": 0.02, "5%": 0.05, "10%": 0.10}, value="5%", label="Tolerance")
     qt_show = mo.ui.dropdown(
         options=["all (simplest that works)", "free", "short times", "form factor", "Gaussian cumulant"],
@@ -578,7 +578,7 @@ def _(
     _a1.text(1.05, 3, "qL = 2π", fontsize=8)
     _a1.text(0.165, 4, "qL = 1", fontsize=8)
     _a1.text(0.2, 0.012, "qX_rms = 1", fontsize=8)
-    _a1.set(xscale="log", yscale="log", xlim=(qt_x[0], qt_x[-1]), ylim=(qt_tau[0], qt_tau[-1]), xlabel="qL / 2π", ylabel="Dt / L²", title=f"Which formula works (within {int(_tol * 100)}%)")
+    _a1.set(xscale="log", yscale="log", xlim=(qt_x[0], qt_x[-1]), ylim=(qt_tau[0], qt_tau[-1]), xlabel="qL / 2π", ylabel="D₀t / L²", title=f"Which formula works (within {int(_tol * 100)}%)")
     _a1.grid(False)
     for _k, _c in zip(_names, _cols):
         _a1.plot([], [], "s", color=_c, alpha=0.55, ms=9, label=_k)
@@ -599,15 +599,15 @@ def _(
     _a2.semilogy(_x, np.exp(-(_z**2) * _X2 / 2), color=C_PURPLE, lw=1.4, ls="--", label="Gaussian cumulant")
     _a2.semilogy(_x, np.exp(-(_z**2) * _X2 / 2 + _z**4 * _k4 / 24), color=C_PURPLE, lw=1.0, ls=":", label="cumulants 2 + 4")
     _a2.axvline(1 / np.sqrt(_X2) / (2 * np.pi), color="k", lw=0.8, ls="-.")
-    _a2.set(xscale="log", xlim=(0.02, 4), ylim=(1e-4, 1.3), xlabel="qL / 2π", ylabel="E", title=f"Cut at Dt/L² = {_tau:.3g}")
+    _a2.set(xscale="log", xlim=(0.02, 4), ylim=(1e-4, 1.3), xlabel="qL / 2π", ylabel="E", title=f"Cut at D₀t/L² = {_tau:.3g}")
     _a2.legend(frameon=False, fontsize=7.5, loc="lower left")
     _fig.tight_layout()
     mo.vstack(
         [
             _fig,
             mo.md(
-                f"At Dt/L² = {_tau:.3g}: D(t)/D = **{_d[0]:.3f}**, K(t) = **{_K[0]:+.3f}**, X_rms = **{np.sqrt(_X2):.3f} L**. "
-                f"For the running example (L = 8 µm, D = 2 µm²/ms) this is t = {_tau * 32:.3g} ms."
+                f"At D₀t/L² = {_tau:.3g}: D(t)/D₀ = **{_d[0]:.3f}**, K(t) = **{_K[0]:+.3f}**, X_rms = **{np.sqrt(_X2):.3f} L**. "
+                f"For the running example (L = 8 µm, D₀ = 2 µm²/ms) this is t = {_tau * 32:.3g} ms."
             ),
         ]
     )
@@ -622,8 +622,8 @@ def _(mo):
     | Region | Where (5%) | Line that estimates its edge | What sets the edge |
     | --- | --- | --- | --- |
     | free | below a line parallel to $q\ell_D = 1$, a factor of 5–10 lower in $t$ | $q\ell_D = 1$ | the fraction of spins that have met a wall, $\sim\ell_D/L$ |
-    | short times | up to $Dt \approx 0.1\,L^2$, and up to $q\ell_D \approx 1$ | $\ell_D = L$ and $q\ell_D = 1$ | the two walls start to see each other; non-Gaussian displacement |
-    | form factor | $Dt \gtrsim 0.2$–$0.5\,L^2$ at $qL \gtrsim 2$; all $q$ once $Dt \gtrsim L^2$ | $\ell_D = L$ | the slowest mode, $e^{-Dt/\tau_1}$, has died out |
+    | short times | up to $D_0t \approx 0.1\,L^2$, and up to $q\ell_D \approx 1$ | $\ell_D = L$ and $q\ell_D = 1$ | the two walls start to see each other; non-Gaussian displacement |
+    | form factor | $D_0t \gtrsim 0.2$–$0.5\,L^2$ at $qL \gtrsim 2$; all $q$ once $D_0t \gtrsim L^2$ | $\ell_D = L$ | the slowest mode, $e^{-D_0t/\tau_1}$, has died out |
     | Gaussian cumulant | left of $qr_{\text{rms}}\approx 1.1$–$1.8$ | $qr_{\text{rms}} = 1$, or $q\min(\ell_D, L) = 1$ | the fourth cumulant, then the first zero |
 
     The white band between the cumulant region and the form-factor region, around $qL \approx 2\pi$ at intermediate times, is where no closed formula works. It is exactly where diffraction is still forming.
@@ -638,7 +638,7 @@ def _(mo):
     mo.md(r"""
     ## 3.1.4 Short times: free diffusion, the $b$-matrix, and the surface-to-volume ratio
 
-    **Free diffusion.** Far from any wall $\bar P$ is a Gaussian of variance $2Dt$, so $E = e^{-q^2Dt}$. For narrow pulses $b = q^2\Delta$; for finite pulses $b = q^2(\Delta-\delta/3)$ ([Stejskal & Tanner 1965](https://doi.org/10.1063/1.1695690)). In an anisotropic medium the Gaussian has a covariance $2\mathbf Dt$ and
+    **Free diffusion.** Far from any wall $\bar P$ is a Gaussian of variance $2D_0t$, so $E = e^{-q^2D_0t}$. For narrow pulses $b = q^2\Delta$; for finite pulses $b = q^2(\Delta-\delta/3)$ ([Stejskal & Tanner 1965](https://doi.org/10.1063/1.1695690)). In an anisotropic medium the Gaussian has a covariance $2\mathbf Dt$ and
 
     $$E = e^{-\mathbf b:\mathbf D} = \exp\Big(-\sum_{ij}b_{ij}D_{ij}\Big),\qquad b_{ij} = q_iq_j\,t ,\tag{3.6}$$
 
@@ -646,13 +646,13 @@ def _(mo):
 
     **Walls, to first order.** At short times only spins within about $\ell_D$ of a wall notice it, and they move less. Their fraction is proportional to the surface-to-volume ratio $S/V$, which gives the result of [Mitra, Sen, Schwartz & Le Doussal (1992)](https://doi.org/10.1103/PhysRevLett.68.3555) and [Mitra, Sen & Schwartz (1993)](https://doi.org/10.1103/PhysRevB.47.8565):
 
-    $$\frac{D(t)}{D} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{Dt} + O(t),\tag{3.7}$$
+    $$\frac{D(t)}{D_0} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{D_0t} + O(t),\tag{3.7}$$
 
     in $d$ dimensions, for any pore shape (Eq. 1.33, derived in Chapter 1, Exercise 9). Slab: $S/V = 2/L$, $d = 1$. Cylinder (in the cross-section): $S/V = 2/R$, $d = 2$. Sphere: $S/V = 3/R$, $d = 3$. The first measurements of $S/V$ this way were in porous media ([Latour et al. 1993](https://doi.org/10.1006/jmra.1993.1056)).
 
     **The kurtosis appears at the same order.** A slab at short times is a mixture: a bulk that diffuses freely, and a thin layer at each wall whose displacements are narrower. A mixture of Gaussian-like distributions of different widths has **positive** excess kurtosis. Chapter 1 (Exercise 9) derives, for a slab,
 
-    $$K(t) \approx \frac{16}{5\sqrt\pi}\,\frac{\sqrt{Dt}}{L} = 1.805\,\frac{\sqrt{Dt}}{L}.\tag{3.8}$$
+    $$K(t) \approx \frac{16}{5\sqrt\pi}\,\frac{\sqrt{D_0t}}{L} = 1.805\,\frac{\sqrt{D_0t}}{L}.\tag{3.8}$$
 
     **Edge enhancement.** The same physics, seen locally: the right-hand panel shows the signal of each starting position $x_0$ across the slab. Spins near a wall are attenuated less, so in a high-resolution image the edges of a pore light up (Hyslop & Lauterbur 1991; Pütz, Barsky & Schulten 1992; [de Swiet 1995](https://doi.org/10.1006/jmrb.1995.1141)).
     """)
@@ -661,8 +661,8 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    st_logt = mo.ui.slider(-3, -0.5, step=0.05, value=-2.0, label="log₁₀(Dt/L²) for the profile", show_value=True)
-    st_E = mo.ui.slider(0.02, 0.6, step=0.02, value=0.1, label="Bulk signal e^{−q²Dt} for the profile", show_value=True)
+    st_logt = mo.ui.slider(-3, -0.5, step=0.05, value=-2.0, label="log₁₀(D₀t/L²) for the profile", show_value=True)
+    st_E = mo.ui.slider(0.02, 0.6, step=0.02, value=0.1, label="Bulk signal e^{−q²D₀t} for the profile", show_value=True)
     mo.hstack([st_logt, st_E], justify="start", gap=2)
     return st_E, st_logt
 
@@ -672,14 +672,14 @@ def _(C_ALT, C_FREE, C_GREEN, C_MAIN, mo, np, plt, slab_cumulants, st_E, st_logt
     _tau = np.logspace(-4, 0.5, 300)
     _d, _K = slab_cumulants(_tau, N=4000)
     _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(11, 3.9))
-    _a1.semilogx(_tau, _d, color=C_MAIN, lw=2.2, label="D(t)/D, exact")
-    _a1.semilogx(_tau, 1 - 8 / (3 * np.sqrt(np.pi)) * np.sqrt(_tau), color=C_MAIN, lw=1.2, ls="--", label="1 − (8/3√π)·√(Dt)/L  (Mitra)")
+    _a1.semilogx(_tau, _d, color=C_MAIN, lw=2.2, label="D(t)/D₀, exact")
+    _a1.semilogx(_tau, 1 - 8 / (3 * np.sqrt(np.pi)) * np.sqrt(_tau), color=C_MAIN, lw=1.2, ls="--", label="1 − (8/3√π)·√(D₀t)/L  (Mitra)")
     _a1.semilogx(_tau, _K, color=C_ALT, lw=2.2, label="K(t), exact")
-    _a1.semilogx(_tau, 16 / (5 * np.sqrt(np.pi)) * np.sqrt(_tau), color=C_ALT, lw=1.2, ls="--", label="(16/5√π)·√(Dt)/L")
-    _a1.semilogx(_tau, 1 / (12 * _tau), color=C_FREE, lw=1.2, ls=":", label="L²/(12Dt): fully restricted")
+    _a1.semilogx(_tau, 16 / (5 * np.sqrt(np.pi)) * np.sqrt(_tau), color=C_ALT, lw=1.2, ls="--", label="(16/5√π)·√(D₀t)/L")
+    _a1.semilogx(_tau, 1 / (12 * _tau), color=C_FREE, lw=1.2, ls=":", label="L²/(12D₀t): fully restricted")
     _a1.axhline(-0.6, color=C_ALT, lw=0.8, ls=":")
     _a1.axvline(10**st_logt.value, color="k", lw=0.8, ls=":")
-    _a1.set(ylim=(-0.75, 1.1), xlabel="Dt / L²", title="Short-time laws and their range")
+    _a1.set(ylim=(-0.75, 1.1), xlabel="D₀t / L²", title="Short-time laws and their range")
     _a1.legend(frameon=False, fontsize=7.5, loc="lower left")
 
     # local signal E(x0): the echo of the spins that started at x0
@@ -696,10 +696,10 @@ def _(C_ALT, C_FREE, C_GREEN, C_MAIN, mo, np, plt, slab_cumulants, st_E, st_logt
     _Ex = ((_u * (np.exp(-_lam * _t) * _Uq)[:, None]).sum(0)) * np.exp(-1j * _q * _x)
     _a2.plot(_x, _Ex.real, color=C_GREEN, lw=2.2, label="Re E(x₀): what adds up to the echo")
     _a2.plot(_x, np.abs(_Ex), color=C_GREEN, lw=1.2, ls="--", label="|E(x₀)|: what a magnitude image shows")
-    _a2.axhline(st_E.value, color=C_FREE, lw=1.2, ls="--", label="bulk: e^{−q²Dt}")
+    _a2.axhline(st_E.value, color=C_FREE, lw=1.2, ls="--", label="bulk: e^{−q²D₀t}")
     _a2.axvspan(0, np.sqrt(_t), color=C_FREE, alpha=0.15, lw=0)
     _a2.axvspan(1 - np.sqrt(_t), 1, color=C_FREE, alpha=0.15, lw=0, label="within ℓ_D of a wall")
-    _a2.set(xlabel="x₀ / L", ylabel="local signal E(x₀)", ylim=(0, 1.05), title=f"Edge enhancement at Dt/L² = {_t:.3g}, qL = {_q:.1f}")
+    _a2.set(xlabel="x₀ / L", ylabel="local signal E(x₀)", ylim=(0, 1.05), title=f"Edge enhancement at D₀t/L² = {_t:.3g}, qL = {_q:.1f}")
     _a2.legend(frameon=False, fontsize=7.5, loc="upper center")
     _fig.tight_layout()
     _Emean = float(np.real((_Ex * _w).sum()))
@@ -712,7 +712,7 @@ def _(exercise):
     exercise(r"""
     Chapter 1 (Exercise 9) derived the two short-time laws in the left panel, and how far they reach. Here is the same physics seen locally.
 
-    Move the profile sliders. How thick is the bright layer? Show that for a spin starting exactly at the wall the real part of its signal equals the bulk value $e^{-q^2Dt}$. Where does the extra echo come from, then?
+    Move the profile sliders. How thick is the bright layer? Show that for a spin starting exactly at the wall the real part of its signal equals the bulk value $e^{-q^2D_0t}$. Where does the extra echo come from, then?
     """, "2 · Edge enhancement", why=r"""Near a wall the signal differs from the bulk; this is where the $S/V$ law comes from, seen locally. It also explains the bright edges in high-resolution diffusion images of restricted samples.""")
     return
 
@@ -730,7 +730,7 @@ def _(answer):
     answer(r"""
     ⇒ The bright layer is about $\ell_D$ thick (the shaded bands); the real part peaks at roughly $x_0\approx\ell_D/2$ to $\ell_D$.
 
-    ⇒ At $x_0 = 0$ the displacement is $r = \lvert W\rvert$. The cosine is even, so $\langle\cos(q\lvert W\rvert)\rangle_W = \langle\cos qW\rangle_W = e^{-q^2Dt}$: the real part is exactly the bulk value. The magnitude is larger only because $\langle\sin(q\lvert W\rvert)\rangle_W\ne0$. The displacement is one-sided, which gives a phase, and the phases from the two walls cancel in the echo.
+    ⇒ At $x_0 = 0$ the displacement is $r = \lvert W\rvert$. The cosine is even, so $\langle\cos(q\lvert W\rvert)\rangle_W = \langle\cos qW\rangle_W = e^{-q^2D_0t}$: the real part is exactly the bulk value. The magnitude is larger only because $\langle\sin(q\lvert W\rvert)\rangle_W\ne0$. The displacement is one-sided, which gives a phase, and the phases from the two walls cancel in the echo.
 
     → The extra echo comes from spins a little away from the wall, $0 < x_0\lesssim\ell_D$. The paths that would have carried them far past the wall are folded back, so their displacements are shorter than free ones. A magnitude image (dashed curve) shows the bright edge more strongly than the echo does.
     """)
@@ -750,9 +750,9 @@ def _(mo):
 
     → **Motional narrowing is not on this face.** "Motional narrowing" means the phase is averaged *while the gradient is on*. With $\delta\to0$ nothing is averaged during a pulse. The long-time narrow-pulse limit is the form factor; motional narrowing belongs to the long-pulse face (Section 3.2).
 
-    **A connected medium.** If spins can leave the pore, through permeable membranes or through gaps between obstacles, $D(t)$ does not go to zero but to a finite $D_\infty < D$. The ratio $D/D_\infty$ is the **tortuosity**. For a stack of membranes with spacing $L$ and permeability $\kappa$ (the interface condition of Chapter 1), the resistances to flux add in series, as for heat conduction through layers:
+    **A connected medium.** If spins can leave the pore, through permeable membranes or through gaps between obstacles, $D(t)$ does not go to zero but to a finite $D_\infty < D_0$. The ratio $D_0/D_\infty$ is the **tortuosity**. For a stack of membranes with spacing $L$ and permeability $\kappa$ (the interface condition of Chapter 1), the resistances to flux add in series, as for heat conduction through layers:
 
-    $$\frac1{D_\infty} = \frac1D + \frac1{\kappa L} .\tag{3.10}$$
+    $$\frac1{D_\infty} = \frac1{D_0} + \frac1{\kappa L} .\tag{3.10}$$
 
     **How $D(t)$ approaches $D_\infty$** carries the structure. [Novikov et al. (2014)](https://doi.org/10.1073/pnas.1316944111) showed that the tail is a power law set by the type of disorder:
 
@@ -773,9 +773,9 @@ def _(exercise):
     exercise(r"""
     **(a)** Derive the triangle $\bar P(r)$ for $\ell_D\gg L$. Compute $\langle r^2\rangle_{x,x_0}$ and $\langle r^4\rangle_{x,x_0}$, and show that $K = -3/5$. Then show that its Fourier transform is $\operatorname{sinc}^2(qL/2)$, without integrating the triangle.
 
-    **(b)** Derive $1/D_\infty = 1/D + 1/(\kappa L)$ from a steady flux $J$ through many cells: in each cell, the concentration drops across the water layer and jumps across the membrane. Evaluate it for the running example ($L = 8$ µm, $D = 2$ µm²/ms) with $\kappa = 0.1$ µm/ms. When is the membrane the bottleneck?
+    **(b)** Derive $1/D_\infty = 1/D_0 + 1/(\kappa L)$ from a steady flux $J$ through many cells: in each cell, the concentration drops across the water layer and jumps across the membrane. Evaluate it for the running example ($L = 8$ µm, $D_0 = 2$ µm²/ms) with $\kappa = 0.1$ µm/ms. When is the membrane the bottleneck?
 
-    **(c)** In the left panel of the short-time figure, from which $Dt/L^2$ on is $L^2/(12Dt)$ within 5% of the exact $D(t)/D$? Compare with $\tau_1 = L^2/(\pi^2D)$.
+    **(c)** In the left panel of the short-time figure, from which $D_0t/L^2$ on is $L^2/(12D_0t)$ within 5% of the exact $D(t)/D_0$? Compare with $\tau_1 = L^2/(\pi^2D_0)$.
     """, "3 · Long times", why=r"""At long times the signal depends only on the pore shape and on how leaky the walls are. These results give pore size from the kurtosis or the diffraction pattern, and permeability from the long-time diffusivity.""")
     return
 
@@ -784,8 +784,8 @@ def _(exercise):
 def _(hint):
     hint(r"""
     - (a) The density of a sum (or difference) of independent variables is the convolution of their densities. The Fourier transform of a convolution is the product of the transforms.
-    - (b) In one cell of width $L$: $\Delta C_{\text{water}} = JL/D$ and $\Delta C_{\text{membrane}} = J/\kappa$. Define $D_\infty$ by $J = D_\infty\,\Delta C_{\text{cell}}/L$.
-    - (c) From Chapter 1, $\langle r^2\rangle_{x,x_0}/L^2 = \frac16 - \frac{16}{\pi^4}e^{-\pi^2Dt/L^2} - \dots$, and $D(t)/D = \langle r^2\rangle_{x,x_0}/(2Dt)$.
+    - (b) In one cell of width $L$: $\Delta C_{\text{water}} = JL/D_0$ and $\Delta C_{\text{membrane}} = J/\kappa$. Define $D_\infty$ by $J = D_\infty\,\Delta C_{\text{cell}}/L$.
+    - (c) From Chapter 1, $\langle r^2\rangle_{x,x_0}/L^2 = \frac16 - \frac{16}{\pi^4}e^{-\pi^2D_0t/L^2} - \dots$, and $D(t)/D_0 = \langle r^2\rangle_{x,x_0}/(2D_0t)$.
     """)
     return
 
@@ -801,13 +801,13 @@ def _(answer):
 
     ⇒ Fourier: $\langle e^{iqr}\rangle_{x,x_0} = \langle e^{iqx}\rangle_x\langle e^{-iqx_0}\rangle_{x_0} = \lvert\langle e^{iqx}\rangle_x\rvert^2 = \operatorname{sinc}^2(qL/2)$, using the box transform from the "refresh first" box. The form factor is the squared Fourier transform of the pore shape, because the end points are independent.
 
-    **(b)** ⇒ Per cell, $\Delta C_{\text{cell}} = JL/D + J/\kappa$. With $J = D_\infty\Delta C_{\text{cell}}/L$: $\ L/D_\infty = L/D + 1/\kappa$, so $1/D_\infty = 1/D + 1/(\kappa L)$. ✓
+    **(b)** ⇒ Per cell, $\Delta C_{\text{cell}} = JL/D_0 + J/\kappa$. With $J = D_\infty\Delta C_{\text{cell}}/L$: $\ L/D_\infty = L/D_0 + 1/\kappa$, so $1/D_\infty = 1/D_0 + 1/(\kappa L)$. ✓
 
-    ⇒ $D/(\kappa L) = 2/(0.1\times8) = 2.5$, so $D_\infty = D/3.5 = 0.57$ µm²/ms, a tortuosity of 3.5.
+    ⇒ $D_0/(\kappa L) = 2/(0.1\times8) = 2.5$, so $D_\infty = D_0/3.5 = 0.57$ µm²/ms, a tortuosity of 3.5.
 
-    → The membrane is the bottleneck when $D/(\kappa L)\gg1$, i.e. $\kappa L/D\ll1$. That is the same condition under which the Kärger model of Section 3.4 applies: exchange limited by the barrier, with well-mixed compartments.
+    → The membrane is the bottleneck when $D_0/(\kappa L)\gg1$, i.e. $\kappa L/D_0\ll1$. That is the same condition under which the Kärger model of Section 3.4 applies: exchange limited by the barrier, with well-mixed compartments.
 
-    **(c)** ⇒ The ratio of $D(t)/D$ to $L^2/(12Dt)$ is $\langle r^2\rangle_{x,x_0}/(L^2/6)$. With $\langle r^2\rangle_{x,x_0}/L^2 = \frac16 - \frac{16}{\pi^4}e^{-\pi^2Dt/L^2} - \dots$, the correction is 5% of $\frac16$ when $e^{-\pi^2Dt/L^2} = 0.05\pi^4/96 = 0.051$, at $Dt/L^2 = 0.30$, i.e. $t \approx 3\tau_1$.
+    **(c)** ⇒ The ratio of $D(t)/D_0$ to $L^2/(12D_0t)$ is $\langle r^2\rangle_{x,x_0}/(L^2/6)$. With $\langle r^2\rangle_{x,x_0}/L^2 = \frac16 - \frac{16}{\pi^4}e^{-\pi^2D_0t/L^2} - \dots$, the correction is 5% of $\frac16$ when $e^{-\pi^2D_0t/L^2} = 0.05\pi^4/96 = 0.051$, at $D_0t/L^2 = 0.30$, i.e. $t \approx 3\tau_1$.
     """)
     return
 
@@ -834,7 +834,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    dif_logt = mo.ui.slider(-1.5, 1, step=0.05, value=-0.5, label="log₁₀(DΔ/L²) for the highlighted curve", show_value=True)
+    dif_logt = mo.ui.slider(-1.5, 1, step=0.05, value=-0.5, label="log₁₀(D₀Δ/L²) for the highlighted curve", show_value=True)
     dif_logt
     return (dif_logt,)
 
@@ -849,7 +849,7 @@ def _(C_ALT, C_FREE, C_GREEN, C_MAIN, dif_logt, jv, mo, np, plt, slab_np, sph_j1
         _a1.text(0.93, slab_np(2 * np.pi * 0.995, _tau, nmax=300), f"{_tau:g}", fontsize=7.5, color="0.4", ha="right", va="center")
     _tsel = 10**dif_logt.value
     _Esel = slab_np(_z, _tsel, nmax=300)
-    _a1.semilogy(_x, np.clip(_Esel, 1e-8, None), color=C_MAIN, lw=2.2, label=f"DΔ/L² = {_tsel:.3g}")
+    _a1.semilogy(_x, np.clip(_Esel, 1e-8, None), color=C_MAIN, lw=2.2, label=f"D₀Δ/L² = {_tsel:.3g}")
     _a1.semilogy(_x, np.clip(2 * (1 - np.cos(_z)) / _z**2, 1e-8, None), color="k", lw=1.0, ls="--", label="form factor (Δ → ∞)")
     for _k in (1, 2, 3):
         _a1.axvline(_k, color="k", lw=0.6, ls=":")
@@ -870,7 +870,7 @@ def _(C_ALT, C_FREE, C_GREEN, C_MAIN, dif_logt, jv, mo, np, plt, slab_np, sph_j1
     _a2.legend(frameon=False, fontsize=8, loc="upper right")
     _fig.tight_layout()
     _E2pi = float(slab_np(2 * np.pi - 1e-4, _tsel, nmax=400))
-    mo.vstack([_fig, mo.md(f"Depth of the first slab dip at DΔ/L² = {_tsel:.3g}: E(qL = 2π) = **{_E2pi:.2e}** (running example: Δ = {32 * _tsel:.3g} ms).")])
+    mo.vstack([_fig, mo.md(f"Depth of the first slab dip at D₀Δ/L² = {_tsel:.3g}: E(qL = 2π) = **{_E2pi:.2e}** (running example: Δ = {32 * _tsel:.3g} ms).")])
     return
 
 
@@ -881,7 +881,7 @@ def _(exercise):
 
     **(b)** Show from the Tanner–Stejskal sum that at the first zero, $qL = 2\pi$,
 
-    $$E(2\pi, t) = \frac{32}{9\pi^2}e^{-\pi^2Dt/L^2} + \frac12 e^{-4\pi^2Dt/L^2} + \dots\tag{3.11}$$
+    $$E(2\pi, t) = \frac{32}{9\pi^2}e^{-\pi^2D_0t/L^2} + \frac12 e^{-4\pi^2D_0t/L^2} + \dots\tag{3.11}$$
 
     How long must $\Delta$ be, for the running example, before the dip reaches $10^{-2}$? Check with the slider.
 
@@ -904,11 +904,11 @@ def _(answer):
     answer(r"""
     **(a)** ⇒ Slab: $L = 2\pi/q = 8.0$ µm. Cylinder: $R = 3.832/q = 4.88$ µm, width 9.8 µm. Sphere: $R = 4.493/q = 5.72$ µm, width 11.4 µm. The same dip means different sizes: the **shape** must be known, or found from the ratio of the second to the first zero.
 
-    **(b)** ⇒ Odd $n$: $4(2\pi)^2\cdot2/[(2\pi)^2 - (n\pi)^2]^2 = 32/[\pi^2(4-n^2)^2]$, which is $32/(9\pi^2) = 0.360$ for $n = 1$ and $32/(25\pi^2)$ for $n = 3$. The $n = 3$ term decays as $e^{-9\pi^2Dt/L^2}$, so it is negligible.
+    **(b)** ⇒ Odd $n$: $4(2\pi)^2\cdot2/[(2\pi)^2 - (n\pi)^2]^2 = 32/[\pi^2(4-n^2)^2]$, which is $32/(9\pi^2) = 0.360$ for $n = 1$ and $32/(25\pi^2)$ for $n = 3$. The $n = 3$ term decays as $e^{-9\pi^2D_0t/L^2}$, so it is negligible.
 
     ⇒ $n = 2$: put $qL = 2\pi + \epsilon$. Then $1 - \cos qL\approx\epsilon^2/2$ and $(qL)^2 - 4\pi^2\approx4\pi\epsilon$, so the term tends to $4(2\pi)^2(\epsilon^2/2)/(16\pi^2\epsilon^2) = \frac12$. ✓
 
-    ⇒ The dip reaches $10^{-2}$ when $0.360\,e^{-\pi^2Dt/L^2}\approx0.01$: $Dt/L^2 = \ln(36)/\pi^2 = 0.36$, i.e. $\Delta\approx11.6$ ms for $L = 8$ µm. About $3.6\,\tau_1$. The slider gives $E(2\pi) = 1.00\times10^{-2}$ at $D\Delta/L^2 = 0.363$.
+    ⇒ The dip reaches $10^{-2}$ when $0.360\,e^{-\pi^2D_0t/L^2}\approx0.01$: $D_0t/L^2 = \ln(36)/\pi^2 = 0.36$, i.e. $\Delta\approx11.6$ ms for $L = 8$ µm. About $3.6\,\tau_1$. The slider gives $E(2\pi) = 1.00\times10^{-2}$ at $D_0\Delta/L^2 = 0.363$.
 
     **(c)** ⇒ $\ln\operatorname{sinc}^2(qL/2)$ is singular where $\operatorname{sinc}(qL/2) = 0$, first at $qL = 2\pi$. So at long times the cumulant series in $q$ converges only for $qL < 2\pi$, i.e. $qr_{\text{rms}} < 2\pi/\sqrt6 = 2.57$. Adding cumulants cannot take you past the first diffraction minimum.
 
@@ -922,7 +922,7 @@ def _(mo):
     mo.md(r"""
     ## 3.1.7 The cumulant boundary
 
-    The cumulant series is an expansion in the phase spread, $q$ times the typical displacement. The typical displacement is the root-mean-square $r_{\text{rms}} = \sqrt{\langle r^2\rangle_{x,x_0}} = \sqrt{2D(t)\,t}$, which runs from $\sqrt{2Dt}$ at short times to $L/\sqrt6$ at long times. So the region where the Gaussian (second cumulant) works is
+    The cumulant series is an expansion in the phase spread, $q$ times the typical displacement. The typical displacement is the root-mean-square $r_{\text{rms}} = \sqrt{\langle r^2\rangle_{x,x_0}} = \sqrt{2D(t)\,t}$, which runs from $\sqrt{2D_0t}$ at short times to $L/\sqrt6$ at long times. So the region where the Gaussian (second cumulant) works is
 
     $$q\,r_{\text{rms}}\lesssim 1 \qquad\Longleftrightarrow\qquad q\min(\ell_D, L)\lesssim 1\ \text{ (up to constants)} \qquad\Longleftrightarrow\qquad b\,D(t)\lesssim\tfrac12 ,\tag{3.12}$$
 
@@ -934,13 +934,13 @@ def _(mo):
 
     The Gaussian is 5% off when the second term reaches 0.05: $(qr_{\text{rms}})^* \approx (1.2/\lvert K\rvert)^{1/4}$. A scan of the exact slab signal gives:
 
-    | $Dt/L^2$ | 0.003 | 0.01 | 0.03 | 0.1 | 0.3 | $\ge1$ |
+    | $D_0t/L^2$ | 0.003 | 0.01 | 0.03 | 0.1 | 0.3 | $\ge1$ |
     | --- | --- | --- | --- | --- | --- | --- |
     | $K(t)$ | +0.09 | +0.16 | +0.20 | −0.08 | −0.53 | −0.60 |
     | $(qr_{\text{rms}})^*$, 5% | 1.76 | 1.58 | 1.48 | 1.80 | 1.19 | 1.14 |
     | $(1.2/\lvert K\rvert)^{1/4}$ | 1.89 | 1.67 | 1.57 | 1.97 | 1.23 | 1.19 |
 
-    So **$qr_{\text{rms}}\approx1$ is a safe rule**: the Gaussian fails between 1.1 and 1.8, and the kurtosis predicts where. The curved line on the map is $qr_{\text{rms}} = 1$. This refines the cruder $q\min(\sqrt{Dt}, L)\approx1$, which has the right shape but a constant that drifts from about 1.2 at short times to 2.8 at long times. Near $Dt\approx0.1L^2$, where $K$ changes sign, the kurtosis estimate is only an upper bound: there the sixth cumulant takes over.
+    So **$qr_{\text{rms}}\approx1$ is a safe rule**: the Gaussian fails between 1.1 and 1.8, and the kurtosis predicts where. The curved line on the map is $qr_{\text{rms}} = 1$. This refines the cruder $q\min(\sqrt{D_0t}, L)\approx1$, which has the right shape but a constant that drifts from about 1.2 at short times to 2.8 at long times. Near $D_0t\approx0.1L^2$, where $K$ changes sign, the kurtosis estimate is only an upper bound: there the sixth cumulant takes over.
     """)
     return
 
@@ -948,12 +948,12 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** Use the map's right-hand panel (set $Dt/L^2 = 3$). Where do the solid black and the dashed purple curves part by 5%? Express it as $qL$ and as $qr_{\text{rms}}$, and compare with $(1.2/\lvert K\rvert)^{1/4}$.
+    **(a)** Use the map's right-hand panel (set $D_0t/L^2 = 3$). Where do the solid black and the dashed purple curves part by 5%? Express it as $qL$ and as $qr_{\text{rms}}$, and compare with $(1.2/\lvert K\rvert)^{1/4}$.
 
-    **(b)** Translate the rule into $b$-values for the running example at long times, and for free water ($D = 2$ µm²/ms) at short times. Why is the long-time limit not a statement about $b$ alone?
+    **(b)** Translate the rule into $b$-values for the running example at long times, and for free water ($D_0 = 2$ µm²/ms) at short times. Why is the long-time limit not a statement about $b$ alone?
 
     **(c)** Does adding the fourth cumulant (dotted purple) extend the range? By how much, and what limits it?
-    """, "5 · Where the cumulants stop", why=r"""Many analyses fit $D$ and $K$ over a range of $b$-values. This tells you up to which $b$ that is valid for a given pore size, so that the fit is not biased.""")
+    """, "5 · Where the cumulants stop", why=r"""Many analyses fit $D_{\text{app}}$ and $K$ over a range of $b$-values. This tells you up to which $b$ that is valid for a given pore size, so that the fit is not biased.""")
     return
 
 
@@ -964,7 +964,7 @@ def _(answer):
 
     **(b)** ⇒ $qr_{\text{rms}}\le1$ means $bD(t)\le\frac12$. At long times $D(t) = L^2/(12t)$, so $bD(t) = q^2L^2/12$, independent of $t$: the condition is on $qL\le\sqrt6 = 2.45$, not on $b$. For $L = 8$ µm that is $q\le0.31$ µm⁻¹.
 
-    ⇒ At short times $D(t)\approx D$, so $b\lesssim1/(2D) = 0.25$ ms/µm² $= 250$ s/mm² for the strict rule, and up to $(1.75)^2/(2D) = 0.77$ ms/µm² $= 770$ s/mm² for 5% at $Dt = 0.003L^2$, where $K$ is small.
+    ⇒ At short times $D(t)\approx D_0$, so $b\lesssim1/(2D_0) = 0.25$ ms/µm² $= 250$ s/mm² for the strict rule, and up to $(1.75)^2/(2D_0) = 0.77$ ms/µm² $= 770$ s/mm² for 5% at $D_0t = 0.003L^2$, where $K$ is small.
 
     → In a closed pore the long-time signal stops depending on $\Delta$: increasing $\Delta$ at fixed $q$ increases $b$ but not the attenuation. A rule written in $b$ alone hides this.
 
@@ -979,19 +979,19 @@ def _(mo):
     ---
     # 3.2 · The long-pulse face: the $(g,T)$ map
 
-    Put $\delta = \Delta = T/2$: the effective gradient is $+g$ for $T/2$ and $-g$ for $T/2$, a spin echo in a constant gradient. The three lengths are $L$, $\ell_D = \sqrt{DT}$ and $\ell_g = (D/\gamma g)^{1/3}$, and **whichever is the smallest sets the regime** ([de Swiet & Sen 1994](https://doi.org/10.1063/1.467127); [Grebenkov 2007](https://doi.org/10.1103/RevModPhys.79.1077)):
+    Put $\delta = \Delta = T/2$: the effective gradient is $+g$ for $T/2$ and $-g$ for $T/2$, a spin echo in a constant gradient. The three lengths are $L$, $\ell_D = \sqrt{D_0T}$ and $\ell_g = (D_0/\gamma g)^{1/3}$, and **whichever is the smallest sets the regime** ([de Swiet & Sen 1994](https://doi.org/10.1063/1.467127); [Grebenkov 2007](https://doi.org/10.1103/RevModPhys.79.1077)):
 
     | Smallest length | Regime | Signal | In length ratios | First reference |
     | --- | --- | --- | --- | --- |
-    | $\ell_D$ | **free** | $\ln E = -\gamma^2g^2DT^3/12$ | $-\frac1{12}(\ell_D/\ell_g)^6$ | [Carr & Purcell 1954](https://doi.org/10.1103/PhysRev.94.630) |
-    | $L$ | **motional narrowing** | $\ln E = -\gamma^2g^2L^4T/(120D)$ | $-\frac1{120}(L/\ell_g)^4(\ell_D/\ell_g)^2$ | [Robertson 1966](https://doi.org/10.1103/PhysRev.151.273); [Neuman 1974](https://doi.org/10.1063/1.1680931) |
-    | $\ell_g$ | **localisation** | $E \approx C\,\frac{\ell_g}{L}\,e^{-\frac{\lvert a_1'\rvert}{2}DT/\ell_g^2}$ | $\ln(C\ell_g/L) - 0.509\,(\ell_D/\ell_g)^2$ | [Stoller, Happer & Dyson 1991](https://doi.org/10.1103/PhysRevA.44.7459); [Hürlimann et al. 1995](https://doi.org/10.1006/jmra.1995.1091) |
+    | $\ell_D$ | **free** | $\ln E = -\gamma^2g^2D_0T^3/12$ | $-\frac1{12}(\ell_D/\ell_g)^6$ | [Carr & Purcell 1954](https://doi.org/10.1103/PhysRev.94.630) |
+    | $L$ | **motional narrowing** | $\ln E = -\gamma^2g^2L^4T/(120D_0)$ | $-\frac1{120}(L/\ell_g)^4(\ell_D/\ell_g)^2$ | [Robertson 1966](https://doi.org/10.1103/PhysRev.151.273); [Neuman 1974](https://doi.org/10.1063/1.1680931) |
+    | $\ell_g$ | **localisation** | $E \approx C\,\frac{\ell_g}{L}\,e^{-\frac{\lvert a_1'\rvert}{2}D_0T/\ell_g^2}$ | $\ln(C\ell_g/L) - 0.509\,(\ell_D/\ell_g)^2$ | [Stoller, Happer & Dyson 1991](https://doi.org/10.1103/PhysRevA.44.7459); [Hürlimann et al. 1995](https://doi.org/10.1006/jmra.1995.1091) |
 
     with $\lvert a_1'\rvert = 1.0188$ (the first zero of $\mathrm{Ai}'$) and $C\approx5.89$ for a slab with two walls. That value is computed here from the MCF of Chapter 2 (it converges to 5.888); [Moutal et al. (2019)](https://doi.org/10.1016/j.jmr.2019.06.016) give the theory of the prefactor.
 
-    The boundaries are $\ell_D = L$, $\ell_g = L$ and $\ell_g = \ell_D$. The last one is also $q\ell_D = 1$ if you write $q = \gamma gT$: from $\ell_g = \ell_D$, $\gamma g = D/\ell_D^3$, so $\gamma gT\,\ell_D = DT/\ell_D^2 = 1$. The three lines meet at the **triple point** $\ell_D = \ell_g = L$.
+    The boundaries are $\ell_D = L$, $\ell_g = L$ and $\ell_g = \ell_D$. The last one is also $q\ell_D = 1$ if you write $q = \gamma gT$: from $\ell_g = \ell_D$, $\gamma g = D_0/\ell_D^3$, so $\gamma gT\,\ell_D = D_0T/\ell_D^2 = 1$. The three lines meet at the **triple point** $\ell_D = \ell_g = L$.
 
-    → **Three different laws.** Free diffusion decays as $g^2T^3$. Motional narrowing decays as $g^2T$: the spins sample the whole pore many times, and the phase does a random walk with steps $\gamma gL\cdot L^2/D$. Localisation decays as $g^{2/3}T$: only the spins in a layer of thickness $\ell_g$ at each wall survive, and they lose phase slowly because the wall stops them from wandering along the gradient. This is the same "edge enhancement" as in Section 3.1.4, now at strong gradients.
+    → **Three different laws.** Free diffusion decays as $g^2T^3$. Motional narrowing decays as $g^2T$: the spins sample the whole pore many times, and the phase does a random walk with steps $\gamma gL\cdot L^2/D_0$. Localisation decays as $g^{2/3}T$: only the spins in a layer of thickness $\ell_g$ at each wall survive, and they lose phase slowly because the wall stops them from wandering along the gradient. This is the same "edge enhancement" as in Section 3.1.4, now at strong gradients.
 
     The map below is computed from the exact MCF signal of Chapter 2 on a grid of $(L/\ell_g, \ell_D/L)$. The signal spans many decades, so a formula counts as working when its **exponent** $\ln E$ is within the tolerance. The right panel is a cut at fixed gradient: $-\ln E$ against $T$, on log axes, where the three laws show up as slopes of 3 and 1.
     """)
@@ -1074,7 +1074,7 @@ def _(
     _a1.text(1.08, 0.82, "triple point", fontsize=7.5)
     _a1.text(7.5, 5.5, "E < 10⁻¹⁰", fontsize=7.5, color="0.25")
     _a1.text(0.22, 0.4, "light grey:\nE > 0.99", fontsize=7.5, color="0.35")
-    _a1.set(xscale="log", yscale="log", xlim=(gt_x[0], gt_x[-1]), ylim=(gt_y[0], gt_y[-1]), xlabel="L / ℓ_g  =  (γgL³/D)^{1/3}", ylabel="ℓ_D / L  =  √(DT)/L", title=f"Long-pulse face: where each law holds (ln E within {int(_tol * 100)}%)")
+    _a1.set(xscale="log", yscale="log", xlim=(gt_x[0], gt_x[-1]), ylim=(gt_y[0], gt_y[-1]), xlabel="L / ℓ_g  =  (γgL³/D₀)^{1/3}", ylabel="ℓ_D / L  =  √(DT)/L", title=f"Long-pulse face: where each law holds (ln E within {int(_tol * 100)}%)")
     _a1.grid(False)
 
     _xc = 10**gt_cut.value
@@ -1095,7 +1095,7 @@ def _(
     _a2.set(ylim=(1e-3, 40), xlim=(_T[0], _T[-1]), xlabel="DT / L²  (T = 2δ)", ylabel="−ln E", title=f"Cut at L/ℓ_g = {_xc:.2f}  (Γ = {_Gam:.1f})")
     _a2.legend(frameon=False, fontsize=7.5, loc="upper left")
     _fig.tight_layout()
-    mo.vstack([_fig, mo.md(f"For the running example (L = 8 µm, D = 2 µm²/ms) this cut is G = {_Gam * 2 / (2.6752e-4 * 512):.0f} mT/m, ℓ_g = {8 / _xc:.2f} µm; DT/L² = 1 is T = 32 ms. Dark grey: signal below 10⁻¹⁰, where the exact value is not computed reliably. Light grey: E > 0.99, no measurable attenuation.")])
+    mo.vstack([_fig, mo.md(f"For the running example (L = 8 µm, D₀ = 2 µm²/ms) this cut is G = {_Gam * 2 / (2.6752e-4 * 512):.0f} mT/m, ℓ_g = {8 / _xc:.2f} µm; DT/L² = 1 is T = 32 ms. Dark grey: signal below 10⁻¹⁰, where the exact value is not computed reliably. Light grey: E > 0.99, no measurable attenuation.")])
     return
 
 
@@ -1117,9 +1117,9 @@ def _(exercise):
     exercise(r"""
     **(a)** Write the three exponents in length ratios (the table above), and find where each pair is equal. Ignore the logarithmic prefactor of the localisation law. How far from the lines $\ell_D = L$, $\ell_g = L$ and $\ell_g = \ell_D$ do the pairs cross?
 
-    **(b)** Derive the motional-narrowing law from the Gaussian phase approximation of Chapter 2. For $T\gg\tau_1$, show that $\ln E = -\gamma^2g^2T\sum_n B_{0n}^2/(D\lambda_n)$, and evaluate the sum for a slab with $\sum_{n\ \text{odd}}n^{-6} = \pi^6/960$. Then keep the next term and show that $\ln E = -\frac{\gamma^2g^2L^4}{120D}\big(T - \frac{17}{56}\frac{L^2}{D}\big)$. Use $\sum_{n\ \text{odd}}n^{-8} = 17\pi^8/161280$.
+    **(b)** Derive the motional-narrowing law from the Gaussian phase approximation of Chapter 2. For $T\gg\tau_1$, show that $\ln E = -\gamma^2g^2T\sum_n B_{0n}^2/(D_0\lambda_n)$, and evaluate the sum for a slab with $\sum_{n\ \text{odd}}n^{-6} = \pi^6/960$. Then keep the next term and show that $\ln E = -\frac{\gamma^2g^2L^4}{120D_0}\big(T - \frac{17}{56}\frac{L^2}{D_0}\big)$. Use $\sum_{n\ \text{odd}}n^{-8} = 17\pi^8/161280$.
 
-    **(c)** The same sum with the Bessel weights of Chapter 1 gives $\frac7{96}R^4$ for a cylinder and $\frac8{175}R^4$ for a sphere ([Neuman 1974](https://doi.org/10.1063/1.1680931)). For the same $\gamma g$, $T$ and $D$, which of slab ($L = 2R$), cylinder and sphere attenuates most? Why does the comparison favour the slab?
+    **(c)** The same sum with the Bessel weights of Chapter 1 gives $\frac7{96}R^4$ for a cylinder and $\frac8{175}R^4$ for a sphere ([Neuman 1974](https://doi.org/10.1063/1.1680931)). For the same $\gamma g$, $T$ and $D_0$, which of slab ($L = 2R$), cylinder and sphere attenuates most? Why does the comparison favour the slab?
 
     **(d)** Why is it called motional narrowing?
     """, "6 · The long-pulse map", why=r"""With long pulses, three regimes give three different signal laws. This exercise shows where the boundaries between them lie, so you know which law to use for a protocol.""")
@@ -1129,7 +1129,7 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - (b) In Chapter 2, $\langle\varphi^2\rangle_{\text{paths}} = \gamma^2\iint g(t_1)g(t_2)\sum_nB_{0n}^2e^{-D\lambda_n\lvert t_1-t_2\rvert}dt_1dt_2$. For a constant $\lvert g\rvert$ over a long time, $\iint e^{-a\lvert t_1-t_2\rvert}\approx 2T/a - 2/a^2$ per lobe pair; the closed form for the PGSE with $\delta = \Delta$ is $I = 4\delta/a - 6/a^2$ for $a\delta\gg1$.
+    - (b) In Chapter 2, $\langle\varphi^2\rangle_{\text{paths}} = \gamma^2\iint g(t_1)g(t_2)\sum_nB_{0n}^2e^{-D_0\lambda_n\lvert t_1-t_2\rvert}dt_1dt_2$. For a constant $\lvert g\rvert$ over a long time, $\iint e^{-a\lvert t_1-t_2\rvert}\approx 2T/a - 2/a^2$ per lobe pair; the closed form for the PGSE with $\delta = \Delta$ is $I = 4\delta/a - 6/a^2$ for $a\delta\gg1$.
     - (b) Slab: $B_{0n}^2 = 8L^2/(n\pi)^4$ and $\lambda_n = (n\pi/L)^2$, odd $n$.
     - (d) Think of the NMR line width of a spin whose precession frequency fluctuates quickly.
     """)
@@ -1147,19 +1147,19 @@ def _(answer):
 
     → The lines are right in shape. The constants $1/12$, $1/120$ and $0.509$ shift the crossings by factors between 0.56 and 2.8. The largest shift, at $\ell_g = L$, comes from the small $1/120$: motional narrowing is very efficient, so localisation has to be strong before it wins.
 
-    **(b)** ⇒ With $\delta = \Delta = T/2$, the Chapter 2 formula gives, per mode, $I_n = 4\delta/a_n - 6/a_n^2 + O(e^{-a_n\delta})$, with $a_n = D\lambda_n$. So
+    **(b)** ⇒ With $\delta = \Delta = T/2$, the Chapter 2 formula gives, per mode, $I_n = 4\delta/a_n - 6/a_n^2 + O(e^{-a_n\delta})$, with $a_n = D_0\lambda_n$. So
 
-    $$\ln E = -\frac{\gamma^2g^2}2\sum_n B_{0n}^2\Big(\frac{2T}{D\lambda_n} - \frac{6}{(D\lambda_n)^2}\Big) .$$
+    $$\ln E = -\frac{\gamma^2g^2}2\sum_n B_{0n}^2\Big(\frac{2T}{D_0\lambda_n} - \frac{6}{(D_0\lambda_n)^2}\Big) .$$
 
-    ⇒ Slab: $\sum_n\frac{B_{0n}^2}{\lambda_n} = \sum_{\text{odd}}\frac{8L^4}{(n\pi)^6} = \frac{8L^4}{\pi^6}\cdot\frac{\pi^6}{960} = \frac{L^4}{120}$. So $\ln E = -\gamma^2g^2L^4T/(120D)$. ✓
+    ⇒ Slab: $\sum_n\frac{B_{0n}^2}{\lambda_n} = \sum_{\text{odd}}\frac{8L^4}{(n\pi)^6} = \frac{8L^4}{\pi^6}\cdot\frac{\pi^6}{960} = \frac{L^4}{120}$. So $\ln E = -\gamma^2g^2L^4T/(120D_0)$. ✓
 
-    ⇒ Next term: $3\sum_n\frac{B_{0n}^2}{\lambda_n^2} = 3\cdot\frac{8L^6}{\pi^8}\cdot\frac{17\pi^8}{161280} = \frac{17L^6}{6720} = \frac{L^4}{120}\cdot\frac{17}{56}L^2$. So $T\to T - \frac{17}{56}\frac{L^2}{D}$. The map uses the leading law, which is within 10% only for $DT/L^2\gtrsim3$. With the shift the law is within 1% already at $DT/L^2 = 1$.
+    ⇒ Next term: $3\sum_n\frac{B_{0n}^2}{\lambda_n^2} = 3\cdot\frac{8L^6}{\pi^8}\cdot\frac{17\pi^8}{161280} = \frac{17L^6}{6720} = \frac{L^4}{120}\cdot\frac{17}{56}L^2$. So $T\to T - \frac{17}{56}\frac{L^2}{D_0}$. The map uses the leading law, which is within 10% only for $D_0T/L^2\gtrsim3$. With the shift the law is within 1% already at $D_0T/L^2 = 1$.
 
-    **(c)** ⇒ Coefficients of $\gamma^2g^2T/D$: slab $L^4/120 = 16R^4/120 = 0.133R^4$; cylinder $7R^4/96 = 0.073R^4$; sphere $8R^4/175 = 0.046R^4$.
+    **(c)** ⇒ Coefficients of $\gamma^2g^2T/D_0$: slab $L^4/120 = 16R^4/120 = 0.133R^4$; cylinder $7R^4/96 = 0.073R^4$; sphere $8R^4/175 = 0.046R^4$.
 
     → The slab attenuates most. The motional-narrowing coefficient is $\sum_n B_{0n}^2/\lambda_n$, a variance of $x$ multiplied by a correlation time. Both are largest when the pore extends furthest along the gradient over the most of its volume: a slab of full width $2R$ everywhere, against a disk or ball that is that wide only through its centre.
 
-    **(d)** ⇒ A spin's precession frequency is $\gamma gx$. Moving fast across the pore, it sees a frequency that fluctuates by about $\gamma gL$ with a correlation time $\tau_c\sim L^2/D$. Its phase does a random walk with $T/\tau_c$ steps of size $\gamma gL\tau_c$, so $\langle\varphi^2\rangle_{\text{paths}}\sim\gamma^2g^2L^2\tau_cT = \gamma^2g^2L^4T/D$.
+    **(d)** ⇒ A spin's precession frequency is $\gamma gx$. Moving fast across the pore, it sees a frequency that fluctuates by about $\gamma gL$ with a correlation time $\tau_c\sim L^2/D_0$. Its phase does a random walk with $T/\tau_c$ steps of size $\gamma gL\tau_c$, so $\langle\varphi^2\rangle_{\text{paths}}\sim\gamma^2g^2L^2\tau_cT = \gamma^2g^2L^4T/D_0$.
 
     → The decay rate $\sim(\gamma gL)^2\tau_c$ is much smaller than the frequency spread $\gamma gL$ when $\gamma gL\,\tau_c\ll1$, i.e. $L\ll\ell_g$. In spectroscopy the resonance line is then **narrowed** by the motion. Same physics, same name ([Robertson 1966](https://doi.org/10.1103/PhysRev.151.273)).
     """)
@@ -1169,7 +1169,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** Near one wall, rescale $x = \ell_g\xi$ and $t = (\ell_g^2/D)s$. Show that the Bloch–Torrey equation $\partial_tm = D\partial_x^2m - i\gamma gxm$ becomes the universal equation $\partial_sm = \partial_\xi^2m - i\xi m$, with no parameters left. Its slowest-decaying solution with $\partial_\xi m = 0$ at the wall is an Airy function, with decay rate $\frac{\lvert a_1'\rvert}2 = 0.509$ in units of $D/\ell_g^2$. Show that this rate scales as $g^{2/3}$.
+    **(a)** Near one wall, rescale $x = \ell_g\xi$ and $t = (\ell_g^2/D_0)s$. Show that the Bloch–Torrey equation $\partial_tm = D_0\partial_x^2m - i\gamma gxm$ becomes the universal equation $\partial_sm = \partial_\xi^2m - i\xi m$, with no parameters left. Its slowest-decaying solution with $\partial_\xi m = 0$ at the wall is an Airy function, with decay rate $\frac{\lvert a_1'\rvert}2 = 0.509$ in units of $D_0/\ell_g^2$. Show that this rate scales as $g^{2/3}$.
 
     **(b)** Why is the prefactor proportional to $\ell_g/L$?
 
@@ -1181,9 +1181,9 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ $\partial_t = (D/\ell_g^2)\partial_s$ and $\partial_x^2 = \ell_g^{-2}\partial_\xi^2$, so $\frac{D}{\ell_g^2}\partial_sm = \frac{D}{\ell_g^2}\partial_\xi^2m - i\gamma g\ell_g\xi m$. Divide by $D/\ell_g^2$: the last coefficient is $\gamma g\ell_g^3/D = 1$ by the definition of $\ell_g$. ✓
+    **(a)** ⇒ $\partial_t = (D_0/\ell_g^2)\partial_s$ and $\partial_x^2 = \ell_g^{-2}\partial_\xi^2$, so $\frac{D_0}{\ell_g^2}\partial_sm = \frac{D_0}{\ell_g^2}\partial_\xi^2m - i\gamma g\ell_g\xi m$. Divide by $D_0/\ell_g^2$: the last coefficient is $\gamma g\ell_g^3/D_0 = 1$ by the definition of $\ell_g$. ✓
 
-    ⇒ The rate is $0.509\,D/\ell_g^2 = 0.509\,D\,(\gamma g/D)^{2/3} = 0.509\,D^{1/3}(\gamma g)^{2/3}$: it scales as $g^{2/3}$, against $g^2$ in every other regime. Doubling the gradient raises the decay rate by only $2^{2/3} = 1.59$.
+    ⇒ The rate is $0.509\,D_0/\ell_g^2 = 0.509\,D_0\,(\gamma g/D_0)^{2/3} = 0.509\,D_0^{1/3}(\gamma g)^{2/3}$: it scales as $g^{2/3}$, against $g^2$ in every other regime. Doubling the gradient raises the decay rate by only $2^{2/3} = 1.59$.
 
     → The operator $-\partial_\xi^2 + i\xi$ is the Schrödinger operator of a particle in a linear potential (the triangular well of quantum mechanics), with an imaginary slope. Its eigenvalues are the Airy zeros rotated by $e^{\pm i\pi/3}$ in the complex plane. The real part, $\lvert a_1'\rvert\cos(\pi/3) = \lvert a_1'\rvert/2$, is the decay rate. The operator is not self-adjoint, which is why the modes are complex ([Stoller et al. 1991](https://doi.org/10.1103/PhysRevA.44.7459)).
 
@@ -1216,13 +1216,13 @@ def _(mo):
 
     **A rule of thumb to test.** A natural guess for the interior is
 
-    $$H = \gamma gL\cdot\min\big(\delta,\ L^2/D\big)\ \lesssim\ 1 .\tag{3.14}$$
+    $$H = \gamma gL\cdot\min\big(\delta,\ L^2/D_0\big)\ \lesssim\ 1 .\tag{3.14}$$
 
     It reads: the phase difference across the pore that builds up during one lobe, where the lobe counts only up to the pore time (after that the spins average over the pore). In dimensionless form $H = \Gamma\min(\tilde\delta, 1)$. For long pulses it gives $\Gamma = (L/\ell_g)^3\lesssim1$, the motional-narrowing edge. For narrow pulses it gives $qL\lesssim1$.
 
-    **A refinement.** At short $\Delta$ the walls are hardly felt, and free diffusion is Gaussian at any gradient. So the length in the rule should be the one the spins actually explore, $\ell = \min(\sqrt{D\Delta}, L)$:
+    **A refinement.** At short $\Delta$ the walls are hardly felt, and free diffusion is Gaussian at any gradient. So the length in the rule should be the one the spins actually explore, $\ell = \min(\sqrt{D_0\Delta}, L)$:
 
-    $$H_2 = \gamma g\,\ell\cdot\min\big(\delta,\ \ell^2/D\big)\ \lesssim\ 1,\qquad \ell = \min(\sqrt{D\Delta}, L).\tag{3.15}$$
+    $$H_2 = \gamma g\,\ell\cdot\min\big(\delta,\ \ell^2/D_0\big)\ \lesssim\ 1,\qquad \ell = \min(\sqrt{D_0\Delta}, L).\tag{3.15}$$
 
     On the narrow-pulse face $H_2 = q\ell$, the cumulant boundary of Section 3.1. On the long-pulse face $H_2 = (\ell/\ell_g)^3$, which gives both the free–localisation line ($\ell_D = \ell_g$) and the motional narrowing–localisation line ($L = \ell_g$) of Section 3.2.
 
@@ -1283,8 +1283,8 @@ def _(C_ALT, C_MAIN, GAMMA, in_r, in_x, in_y, interior_error, mo, np, plt):
     _a.contour(in_x, in_y, _H, levels=[1, 3], colors=C_ALT, linewidths=1.5, linestyles="--")
     _a.contour(in_x, in_y, _H2, levels=[1, 3], colors=C_MAIN, linewidths=1.5, linestyles="-.")
     _a.plot([], [], color="k", lw=2.2, label="exact: GPA 5% off")
-    _a.plot([], [], color=C_ALT, lw=1.5, ls="--", label="H = γgL·min(δ, L²/D) = 1, 3")
-    _a.plot([], [], color=C_MAIN, lw=1.5, ls="-.", label="H₂ = γgℓ·min(δ, ℓ²/D) = 1, 3")
+    _a.plot([], [], color=C_ALT, lw=1.5, ls="--", label="H = γgL·min(δ, L²/D₀) = 1, 3")
+    _a.plot([], [], color=C_MAIN, lw=1.5, ls="-.", label="H₂ = γgℓ·min(δ, ℓ²/D₀) = 1, 3")
     _a.axhline(1, color="0.4", lw=0.7, ls=":")
     _a.axvline(1, color="0.4", lw=0.7, ls=":")
     # running example
@@ -1294,7 +1294,7 @@ def _(C_ALT, C_MAIN, GAMMA, in_r, in_x, in_y, interior_error, mo, np, plt):
     if _r == 0.5:
         _a.plot(_xr, _yr, "o", ms=10, mfc="none", mec="k", mew=1.8)
         _a.text(_xr * 1.15, _yr * 1.35, "running example", fontsize=7.5, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
-    _a.set(xscale="log", yscale="log", xlim=(in_x[0], in_x[-1]), ylim=(in_y[0], in_y[-1]), xlabel="L / ℓ_g", ylabel="ℓ_Δ / L = √(DΔ)/L", title=f"Error of the Gaussian phase approximation, δ/Δ = {_r}")
+    _a.set(xscale="log", yscale="log", xlim=(in_x[0], in_x[-1]), ylim=(in_y[0], in_y[-1]), xlabel="L / ℓ_g", ylabel="ℓ_Δ / L = √(D₀Δ)/L", title=f"Error of the Gaussian phase approximation, δ/Δ = {_r}")
     _a.legend(frameon=False, fontsize=7.5, loc="lower left")
     _a.grid(False)
     _fig.tight_layout()
@@ -1307,7 +1307,7 @@ def _(mo):
     mo.md(r"""
     **The test.** For each combination of $\delta/\Delta$ and $\Delta$ below, the gradient was raised until the GPA was 5% off the exact MCF signal, and both rules were evaluated there. A rule with a constant critical value would be perfect. Entries are $H^*\,/\,H_2^*$ (in the long-$\Delta$ rows $\ell = L$, so $H = H_2$):
 
-    | $D\Delta/L^2$ | $\delta/\Delta = 0.05$ | $\delta/\Delta = 0.2$ | $\delta/\Delta = 1$ |
+    | $D_0\Delta/L^2$ | $\delta/\Delta = 0.05$ | $\delta/\Delta = 0.2$ | $\delta/\Delta = 1$ |
     | --- | --- | --- | --- |
     | 0.003 | — | — | 27.4 / 1.50 |
     | 0.01 | — | 12.3 / 1.23 | 13.9 / 1.39 |
@@ -1318,10 +1318,10 @@ def _(mo):
     | 3 | 3.5 | 6.1 | 6.2 |
     | 10 | 5.6 | 6.9 | 4.5 |
 
-    (— : the GPA stayed within 5% up to $\gamma gL^3/D = 2\times10^4$.) Over 34 such cases ($\delta/\Delta$ from 0.01 to 1, $D\Delta/L^2$ from 0.003 to 10):
+    (— : the GPA stayed within 5% up to $\gamma gL^3/D_0 = 2\times10^4$.) Over 34 such cases ($\delta/\Delta$ from 0.01 to 1, $D_0\Delta/L^2$ from 0.003 to 10):
 
     - **$H$** fails at values between 2.8 and 27. At long $\Delta$ its shape is right and $H\lesssim3$ is a safe 5% rule. At short $\Delta$ it is too strict, by up to an order of magnitude.
-    - **$H_2$** fails between 1.2 and 8.8. **$H_2\lesssim1$ is safe everywhere**; at $\Delta\gtrsim L^2/D$, $H_2\lesssim3$ is enough.
+    - **$H_2$** fails between 1.2 and 8.8. **$H_2\lesssim1$ is safe everywhere**; at $\Delta\gtrsim L^2/D_0$, $H_2\lesssim3$ is enough.
 
     → Running example: $H = 4.4$, $H_2 = 3.5$, and the GPA is 4.9% off. As $\delta/\Delta$ decreases, the error contour moves to the right (larger $g$), because only $q = \gamma g\delta$ then matters: at fixed $g$ a shorter pulse is a weaker experiment.
     """)
@@ -1335,7 +1335,7 @@ def _(exercise):
 
     **(b)** Set $\delta/\Delta = 1$. In which part of the map is the rule $H\lesssim1$ furthest from the exact contour? Explain physically why the GPA works there at much larger $g$ than $H$ predicts.
 
-    **(c)** Show that $H_2$ reduces to the narrow-pulse boundary $q\min(\ell_D, L)$ for $\delta\ll\ell^2/D$, and to $(\min(\ell_D, L)/\ell_g)^3$ for $\delta\gg\ell^2/D$.
+    **(c)** Show that $H_2$ reduces to the narrow-pulse boundary $q\min(\ell_D, L)$ for $\delta\ll\ell^2/D_0$, and to $(\min(\ell_D, L)/\ell_g)^3$ for $\delta\gg\ell^2/D_0$.
 
     **(d)** Turn the result into a recipe of three steps that you could give a student who wants to fit a GPA-based model (for example an axon-diameter model) to data.
     """, "8 · Testing a rule of thumb", why=r"""Rules of thumb decide in practice whether the GPA, and the models built on it, may be used. This exercise tests one against the exact answer and shows where it misleads.""")
@@ -1347,16 +1347,16 @@ def _(answer):
     answer(r"""
     **(a)** ⇒ $\gamma GL = 2.6752\times10^{-4}\times205\times8 = 0.439$ /ms. $H = 0.439\times\min(10, 32) = 4.39$. $\ell = \min(\sqrt{40}, 8) = 6.32$ µm, so $\gamma G\ell = 0.347$ /ms and $H_2 = 0.347\times\min(10, 20) = 3.47$. The GPA is 4.9% off here (Chapter 2: 5% at 205 mT/m). Both rules are conservative: "$\lesssim1$" would stop at about 47 and 59 mT/m. $H_2 = 3.5$ is closer to the typical critical value at this $\Delta$.
 
-    **(b)** ⇒ The rule $H$ fails worst at **short $\Delta$** (bottom of the map), up to 27 times too strict at $D\Delta/L^2 = 0.003$. There $\ell_D\ll L$: most spins never meet a wall in the time of the experiment, and free diffusion has an exactly Gaussian phase at any $g$. The GPA breaks only when the few wall spins start to dominate the signal, i.e. at the onset of localisation, $\ell_D\approx1.5\,\ell_g$. $H$ uses $L$ and so counts a pore size the spins have not explored.
+    **(b)** ⇒ The rule $H$ fails worst at **short $\Delta$** (bottom of the map), up to 27 times too strict at $D_0\Delta/L^2 = 0.003$. There $\ell_D\ll L$: most spins never meet a wall in the time of the experiment, and free diffusion has an exactly Gaussian phase at any $g$. The GPA breaks only when the few wall spins start to dominate the signal, i.e. at the onset of localisation, $\ell_D\approx1.5\,\ell_g$. $H$ uses $L$ and so counts a pore size the spins have not explored.
 
-    **(c)** ⇒ If $\delta < \ell^2/D$: $H_2 = \gamma g\delta\,\ell = q\ell = q\min(\ell_D, L)$. ✓
+    **(c)** ⇒ If $\delta < \ell^2/D_0$: $H_2 = \gamma g\delta\,\ell = q\ell = q\min(\ell_D, L)$. ✓
 
-    ⇒ If $\delta > \ell^2/D$: $H_2 = \gamma g\ell^3/D = (\ell/\ell_g)^3$. With $\ell = \ell_\Delta$ (short $\Delta$) this is the free–localisation line; with $\ell = L$ it is the motional narrowing–localisation line. ✓
+    ⇒ If $\delta > \ell^2/D_0$: $H_2 = \gamma g\ell^3/D_0 = (\ell/\ell_g)^3$. With $\ell = \ell_\Delta$ (short $\Delta$) this is the free–localisation line; with $\ell = L$ it is the motional narrowing–localisation line. ✓
 
-    → On the long-pulse face $\ell_\Delta = \sqrt{D\Delta} = \sqrt{DT/2}$, so $\ell_\Delta/\ell_D = 1/\sqrt2$: same lines up to a constant.
+    → On the long-pulse face $\ell_\Delta = \sqrt{D_0\Delta} = \sqrt{D_0T/2}$, so $\ell_\Delta/\ell_D = 1/\sqrt2$: same lines up to a constant.
 
-    **(d)** ① Compute $\ell = \min(\sqrt{D\Delta}, L)$ with the largest pore size you want to fit, and $H_2 = \gamma g\ell\min(\delta, \ell^2/D)$ for your strongest gradient.
-    ② $H_2\le1$: the GPA formulas are safe to 5%. $1 < H_2\le3$ and $\Delta\gtrsim L^2/D$: probably fine, check one point with an exact method. $H_2 > 3$: do not use the GPA; use the matrix method (Chapter 2) or simulations (Chapters 4–5).
+    **(d)** ① Compute $\ell = \min(\sqrt{D_0\Delta}, L)$ with the largest pore size you want to fit, and $H_2 = \gamma g\ell\min(\delta, \ell^2/D_0)$ for your strongest gradient.
+    ② $H_2\le1$: the GPA formulas are safe to 5%. $1 < H_2\le3$ and $\Delta\gtrsim L^2/D_0$: probably fine, check one point with an exact method. $H_2 > 3$: do not use the GPA; use the matrix method (Chapter 2) or simulations (Chapters 4–5).
     ③ Check one protocol point against the exact MCF, as in this chapter, before trusting the fit.
     """)
     return
@@ -1374,18 +1374,18 @@ def _(mo):
 
     If the wall relaxes magnetization with relaxivity $\rho$ (µm/ms), the reflecting condition of Chapter 1 becomes the Robin condition
 
-    $$D\,\frac{\partial m}{\partial n} + \rho\,m = 0\quad\text{on the wall}.\tag{3.16}$$
+    $$D_0\,\frac{\partial m}{\partial n} + \rho\,m = 0\quad\text{on the wall}.\tag{3.16}$$
 
     The eigenmodes change, and with them the relaxation of the whole pore ([Brownstein & Tarr 1979](https://doi.org/10.1103/PhysRevA.19.2446)). For a slab, the slowest symmetric mode is $\cos\big(k(x - L/2)\big)$ with
 
-    $$\frac{kL}2\,\tan\frac{kL}2 = \frac{\rho L}{2D},\qquad \frac1{T_{2,\text{surf}}} = Dk^2 .\tag{3.17}$$
+    $$\frac{kL}2\,\tan\frac{kL}2 = \frac{\rho L}{2D_0},\qquad \frac1{T_{2,\text{surf}}} = D_0k^2 .\tag{3.17}$$
 
-    The new axis is $\rho L/D$, which compares how fast the wall removes spins with how fast diffusion brings them there:
+    The new axis is $\rho L/D_0$, which compares how fast the wall removes spins with how fast diffusion brings them there:
 
-    | $\rho L/D$ | Regime | Rate of the slowest mode | Decay |
+    | $\rho L/D_0$ | Regime | Rate of the slowest mode | Decay |
     | --- | --- | --- | --- |
     | $\ll1$ | **fast diffusion** (surface-limited) | $\rho\,S/V$ ($= 2\rho/L$ for a slab) | one exponential |
-    | $\gg1$ | **slow diffusion** (diffusion-limited) | $D\pi^2/L^2$ | several exponentials |
+    | $\gg1$ | **slow diffusion** (diffusion-limited) | $D_0\pi^2/L^2$ | several exponentials |
 
     The fast-diffusion limit is why NMR relaxometry measures $S/V$ in rocks and why relaxation and pore size are linked ([Brownstein & Tarr 1979](https://doi.org/10.1103/PhysRevA.19.2446)). For diffusion MRI, relaxing walls take spins out of the layer next to the wall, the same layer that carries the short-time correction of Section 3.1.4 and the localisation signal of Section 3.2. [Mitra et al. (1993)](https://doi.org/10.1103/PhysRevB.47.8565) show that $\rho$ enters $D(t)$ at order $t$.
     """)
@@ -1408,26 +1408,26 @@ def _(C_ALT, C_FREE, C_MAIN, mo, np, plt):
     _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(10.5, 3.6))
     _a1.loglog(_c, _rate, color=C_MAIN, lw=2.2, label="slowest mode, exact")
     _a1.loglog(_c, 2 * _c, color=C_ALT, lw=1.3, ls="--", label="fast diffusion: ρS/V = 2ρ/L")
-    _a1.axhline(np.pi**2, color=C_FREE, lw=1.3, ls="--", label="slow diffusion: Dπ²/L²")
-    _a1.set(ylim=(1e-3, 30), xlabel="ρL / D", ylabel="(L²/D) · 1/T₂,surf", title="Brownstein–Tarr: two regimes")
+    _a1.axhline(np.pi**2, color=C_FREE, lw=1.3, ls="--", label="slow diffusion: D₀π²/L²")
+    _a1.set(ylim=(1e-3, 30), xlabel="ρL / D₀", ylabel="(L²/D₀) · 1/T₂,surf", title="Brownstein–Tarr: two regimes")
     _a1.legend(frameon=False, fontsize=8, loc="upper left")
     _a2.semilogx(_c, _w0, color=C_MAIN, lw=2.2)
     _a2.axhline(8 / np.pi**2, color=C_FREE, lw=1.0, ls=":")
     _a2.text(2e2, 8 / np.pi**2 + 0.012, "8/π² = 0.81", fontsize=8, color="0.4")
-    _a2.set(ylim=(0.78, 1.01), xlabel="ρL / D", ylabel="weight of the slowest mode", title="Uniform start: how mono-exponential?")
+    _a2.set(ylim=(0.78, 1.01), xlabel="ρL / D₀", ylabel="weight of the slowest mode", title="Uniform start: how mono-exponential?")
     _fig.tight_layout()
-    mo.vstack([_fig, mo.md("Running example: with ρ = 0.01 µm/ms, ρL/D = 0.04 (fast diffusion), and T₂,surf = L/(2ρ) = 400 ms.")])
+    mo.vstack([_fig, mo.md("Running example: with ρ = 0.01 µm/ms, ρL/D₀ = 0.04 (fast diffusion), and T₂,surf = L/(2ρ) = 400 ms.")])
     return
 
 
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** Derive the eigenvalue condition $\frac{kL}2\tan\frac{kL}2 = \frac{\rho L}{2D}$ for the symmetric modes of a slab with the Robin condition at both walls. Then show that for $\rho L/D\ll1$ the slowest rate is $2\rho/L$, and for $\rho L/D\gg1$ it is $D\pi^2/L^2$.
+    **(a)** Derive the eigenvalue condition $\frac{kL}2\tan\frac{kL}2 = \frac{\rho L}{2D_0}$ for the symmetric modes of a slab with the Robin condition at both walls. Then show that for $\rho L/D_0\ll1$ the slowest rate is $2\rho/L$, and for $\rho L/D_0\gg1$ it is $D_0\pi^2/L^2$.
 
-    **(b)** In the fast-diffusion regime, show that $1/T_{2,\text{surf}} = \rho\,S/V$ for any pore shape, by integrating $\partial m/\partial t = D\nabla^2m$ over the pore with an almost uniform $m$.
+    **(b)** In the fast-diffusion regime, show that $1/T_{2,\text{surf}} = \rho\,S/V$ for any pore shape, by integrating $\partial m/\partial t = D_0\nabla^2m$ over the pore with an almost uniform $m$.
 
-    **(c)** Why does the fast-diffusion regime give a single exponential? Read the weight of the slowest mode off the right panel at $\rho L/D = 0.04$ and at $\rho L/D = 100$.
+    **(c)** Why does the fast-diffusion regime give a single exponential? Read the weight of the slowest mode off the right panel at $\rho L/D_0 = 0.04$ and at $\rho L/D_0 = 100$.
     """, "9 · Relaxing walls", why=r"""Surface relaxation makes $T_2$ depend on $S/V$: the basis of NMR relaxometry in rocks, and a confound in tissue. This exercise gives the two regimes and shows when relaxation and diffusion can be told apart.""")
     return
 
@@ -1435,15 +1435,15 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ Centre the slab: $x\in[-L/2, L/2]$, symmetric mode $u = \cos kx$. At $x = L/2$ the outward normal is $+x$: $D u' + \rho u = 0$ ⇒ $-Dk\sin\frac{kL}2 + \rho\cos\frac{kL}2 = 0$ ⇒ $k\tan\frac{kL}2 = \rho/D$. Multiply by $L/2$. ✓
+    **(a)** ⇒ Centre the slab: $x\in[-L/2, L/2]$, symmetric mode $u = \cos kx$. At $x = L/2$ the outward normal is $+x$: $D_0 u' + \rho u = 0$ ⇒ $-D_0k\sin\frac{kL}2 + \rho\cos\frac{kL}2 = 0$ ⇒ $k\tan\frac{kL}2 = \rho/D_0$. Multiply by $L/2$. ✓
 
-    ⇒ $\rho L/D\ll1$: $y = kL/2$ is small, $y\tan y\approx y^2 = \rho L/(2D)$, so $Dk^2 = 4Dy^2/L^2 = 2\rho/L$.
+    ⇒ $\rho L/D_0\ll1$: $y = kL/2$ is small, $y\tan y\approx y^2 = \rho L/(2D_0)$, so $D_0k^2 = 4D_0y^2/L^2 = 2\rho/L$.
 
-    ⇒ $\rho L/D\gg1$: $y\tan y$ is large only near the pole, $y\to\pi/2$, so $Dk^2\to D\pi^2/L^2$. The wall acts as a perfect sink (a Dirichlet condition).
+    ⇒ $\rho L/D_0\gg1$: $y\tan y$ is large only near the pole, $y\to\pi/2$, so $D_0k^2\to D_0\pi^2/L^2$. The wall acts as a perfect sink (a Dirichlet condition).
 
-    **(b)** ⇒ $\frac{d}{dt}\int_Vm = D\oint_S\partial_nm\,dS = -\rho\oint_Sm\,dS$, by the divergence theorem and the Robin condition. With $m\approx\bar m$ uniform: $V\dot{\bar m} = -\rho S\bar m$, so $\bar m\propto e^{-\rho(S/V)t}$. ✓
+    **(b)** ⇒ $\frac{d}{dt}\int_Vm = D_0\oint_S\partial_nm\,dS = -\rho\oint_Sm\,dS$, by the divergence theorem and the Robin condition. With $m\approx\bar m$ uniform: $V\dot{\bar m} = -\rho S\bar m$, so $\bar m\propto e^{-\rho(S/V)t}$. ✓
 
-    **(c)** ⇒ When diffusion is fast compared with the wall, $m$ stays uniform, and a uniform $m$ is almost exactly the slowest mode. The weight is 0.99999 at $\rho L/D = 0.04$ and 0.83 at 100, approaching $8/\pi^2 = 0.81$ for a perfect sink. The rest is spread over faster modes: the decay becomes multi-exponential.
+    **(c)** ⇒ When diffusion is fast compared with the wall, $m$ stays uniform, and a uniform $m$ is almost exactly the slowest mode. The weight is 0.99999 at $\rho L/D_0 = 0.04$ and 0.83 at 100, approaching $8/\pi^2 = 0.81$ for a perfect sink. The rest is spread over faster modes: the decay becomes multi-exponential.
     """)
     return
 
@@ -1461,7 +1461,7 @@ def _(mo):
 
     The new axis is $\Delta/\tau_{\text{ex}}$, with $1/\tau_{\text{ex}} = k_1 + k_2$. From Chapter 1, a barrier-limited membrane with permeability $\kappa$ gives $k_1 = \kappa\,(S/V)_1$.
 
-    → *Chapter 1 already contains this model as a set of slab modes* (the permeable-membrane figure and Exercise 10). With a membrane in the middle of a slab, the uniform mode stays, and the slowest odd mode, one half high and the other low, decays at $D\lambda\approx4\kappa/L$. That is $k_1 + k_2$: each half has $S/V = 2/L$, so $k_1 = k_2 = 2\kappa/L$. Kärger's two magnetizations are the projections on these two modes; the faster modes, which he neglects, are the ones that need $\kappa L/D\ll1$ to die out first. The model needs $\kappa L/D\ll1$ (the same condition as for tortuosity in Section 3.1.5), and each compartment must be inside its own cumulant region (Section 3.1.7). Filter-exchange imaging (FEXI) measures $\tau_{\text{ex}}$ this way ([Lasič et al. 2011](https://doi.org/10.1002/mrm.22782)).
+    → *Chapter 1 already contains this model as a set of slab modes* (the permeable-membrane figure and Exercise 10). With a membrane in the middle of a slab, the uniform mode stays, and the slowest odd mode, one half high and the other low, decays at $D_0\lambda\approx4\kappa/L$. That is $k_1 + k_2$: each half has $S/V = 2/L$, so $k_1 = k_2 = 2\kappa/L$. Kärger's two magnetizations are the projections on these two modes; the faster modes, which he neglects, are the ones that need $\kappa L/D_0\ll1$ to die out first. The model needs $\kappa L/D_0\ll1$ (the same condition as for tortuosity in Section 3.1.5), and each compartment must be inside its own cumulant region (Section 3.1.7). Filter-exchange imaging (FEXI) measures $\tau_{\text{ex}}$ this way ([Lasič et al. 2011](https://doi.org/10.1002/mrm.22782)).
     """)
     return
 
@@ -1514,7 +1514,7 @@ def _(exercise):
 
     **(b)** In between, fit two exponentials to the highlighted curve by eye. Do the "apparent fractions" equal $p_1$ and $p_2$? What does that mean for a two-compartment model fitted at one $\Delta$?
 
-    **(c)** For a slab compartment of width $L = 8$ µm with membranes of permeability $\kappa = 0.02$ µm/ms on both sides, compute the exit rate $k = \kappa S/V$ and the residence time $1/k$. Is the Kärger model justified ($\kappa L/D\ll1$)?
+    **(c)** For a slab compartment of width $L = 8$ µm with membranes of permeability $\kappa = 0.02$ µm/ms on both sides, compute the exit rate $k = \kappa S/V$ and the residence time $1/k$. Is the Kärger model justified ($\kappa L/D_0\ll1$)?
     """, "10 · Exchange", why=r"""When water exchanges, the fractions fitted from a bi-exponential depend on the diffusion time. This exercise shows when the fitted fractions are the true ones and when they are not.""")
     return
 
@@ -1530,7 +1530,7 @@ def _(answer):
 
     **(c)** ⇒ $S/V = 2/L = 0.25$ µm⁻¹, so $k = 0.02\times0.25 = 0.005$ /ms and $1/k = 200$ ms.
 
-    ⇒ $\kappa L/D = 0.02\times8/2 = 0.08\ll1$: the membrane is the bottleneck, and the compartment is well mixed on the time scale of exchange ($L^2/D = 32$ ms against 200 ms). Kärger is justified. For a typical $\Delta$ of 20–50 ms, $\Delta/\tau_{\text{ex}}$ is about 0.1–0.25: slow exchange, but measurable.
+    ⇒ $\kappa L/D_0 = 0.02\times8/2 = 0.08\ll1$: the membrane is the bottleneck, and the compartment is well mixed on the time scale of exchange ($L^2/D_0 = 32$ ms against 200 ms). Kärger is justified. For a typical $\Delta$ of 20–50 ms, $\Delta/\tau_{\text{ex}}$ is about 0.1–0.25: slow exchange, but measurable.
     """)
     return
 
@@ -1547,18 +1547,18 @@ def _(mo):
     | --- | --- | --- | --- | --- |
     | **Free**, any pulses | $\ell_D\ll L$, $\ell_D\lesssim\ell_g$ | $E = e^{-bD}$; PGSE $b = \gamma^2g^2\delta^2(\Delta-\delta/3)$ | same | Stejskal & Tanner 1965 |
     | Anisotropic free | Gaussian with tensor $\mathbf D$ | $E = e^{-\mathbf b:\mathbf D}$, $\ b_{ij} = q_iq_jt$ | same | Basser et al. 1994 |
-    | **Short times** (narrow pulses) | $Dt\lesssim0.1L^2$, $q\ell_D\lesssim1$ | $D(t)/D = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{Dt}}L$; $\ K\approx\frac{16}{5\sqrt\pi}\frac{\sqrt{Dt}}L$ | $1 - \frac4{3\sqrt\pi\,d}\frac SV\sqrt{Dt}$, $S/V = 2/R$ ($d = 2$), $3/R$ ($d = 3$) | Mitra et al. 1992 |
-    | **Long times**, closed pore | $Dt\gtrsim0.3L^2$ | $D(t) = L^2/(12t)$, $K = -3/5$ | $D(t) = R^2/(4t)$ / $R^2/(5t)$ | Robertson 1966; Tanner & Stejskal 1968 |
-    | **Form factor** | $Dt\gtrsim0.3L^2$ (dip $< 10^{-2}$ for $Dt > 0.36L^2$) | $\operatorname{sinc}^2(qL/2)$, zero at $qL = 2\pi$ | $[2J_1(qR)/qR]^2$, zero $qR = 3.832$ / $[3j_1(qR)/qR]^2$, zero $qR = 4.493$ | Tanner & Stejskal 1968; Callaghan et al. 1991 |
+    | **Short times** (narrow pulses) | $D_0t\lesssim0.1L^2$, $q\ell_D\lesssim1$ | $D(t)/D_0 = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}L$; $\ K\approx\frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}L$ | $1 - \frac4{3\sqrt\pi\,d}\frac SV\sqrt{D_0t}$, $S/V = 2/R$ ($d = 2$), $3/R$ ($d = 3$) | Mitra et al. 1992 |
+    | **Long times**, closed pore | $D_0t\gtrsim0.3L^2$ | $D(t) = L^2/(12t)$, $K = -3/5$ | $D(t) = R^2/(4t)$ / $R^2/(5t)$ | Robertson 1966; Tanner & Stejskal 1968 |
+    | **Form factor** | $D_0t\gtrsim0.3L^2$ (dip $< 10^{-2}$ for $D_0t > 0.36L^2$) | $\operatorname{sinc}^2(qL/2)$, zero at $qL = 2\pi$ | $[2J_1(qR)/qR]^2$, zero $qR = 3.832$ / $[3j_1(qR)/qR]^2$, zero $qR = 4.493$ | Tanner & Stejskal 1968; Callaghan et al. 1991 |
     | **Cumulant edge** (narrow pulses) | — | $qr_{\text{rms}}\lesssim1$; 5% at $(1.2/\lvert K\rvert)^{1/4}$; never past $qL = 2\pi$ | same rule with $r_{\text{rms}}$ of the pore | this chapter |
-    | Tortuosity | connected medium | $1/D_\infty = 1/D + 1/(\kappa L)$ | — | — |
+    | Tortuosity | connected medium | $1/D_\infty = 1/D_0 + 1/(\kappa L)$ | — | — |
     | Disorder | $t\to\infty$ | $D(t) - D_\infty\propto t^{-(p+d)/2}$; 1D short-range: $t^{-1/2}$ | — | Novikov et al. 2014 |
-    | **Free**, long pulses | $\ell_D < \ell_g, L$ | $\ln E = -\gamma^2g^2DT^3/12$ | same | Carr & Purcell 1954 |
-    | **Motional narrowing** | $L < \ell_g, \ell_D$; $DT\gtrsim3L^2$ | $\ln E = -\frac{\gamma^2g^2L^4}{120D}\big(T - \frac{17}{56}\frac{L^2}D\big)$ | $-\frac7{96}\frac{\gamma^2g^2R^4T}D$ / $-\frac8{175}\frac{\gamma^2g^2R^4T}D$ | Robertson 1966; Neuman 1974 |
-    | **Localisation** | $L/\ell_g\gtrsim4$, $\ell_D\gtrsim2\ell_g$ | $E\approx5.89\frac{\ell_g}Le^{-0.509\,DT/\ell_g^2}$ | rate $0.509\,D/\ell_g^2$ (locally flat wall) | Stoller et al. 1991; Hürlimann et al. 1995 |
-    | **GPA inside the box** | — | $H_2 = \gamma g\ell\min(\delta, \ell^2/D)\lesssim1$, $\ \ell = \min(\sqrt{D\Delta}, L)$ | same, with $L\to2R$ (untested) | this chapter |
-    | Relaxing walls | Robin condition | $\frac{kL}2\tan\frac{kL}2 = \frac{\rho L}{2D}$; fast diffusion $1/T_2 = \rho S/V$ | $\rho S/V$ in the fast-diffusion limit | Brownstein & Tarr 1979 |
-    | Exchange | $\kappa L/D\ll1$, narrow pulses | $E = (1,1)\,e^{-(b\mathbf D + \mathbf K\Delta)}\,\mathbf p$, $\ k_1 = \kappa(S/V)_1$ | same | Kärger 1985 |
+    | **Free**, long pulses | $\ell_D < \ell_g, L$ | $\ln E = -\gamma^2g^2D_0T^3/12$ | same | Carr & Purcell 1954 |
+    | **Motional narrowing** | $L < \ell_g, \ell_D$; $D_0T\gtrsim3L^2$ | $\ln E = -\frac{\gamma^2g^2L^4}{120D_0}\big(T - \frac{17}{56}\frac{L^2}{D_0}\big)$ | $-\frac7{96}\frac{\gamma^2g^2R^4T}D_0$ / $-\frac8{175}\frac{\gamma^2g^2R^4T}D_0$ | Robertson 1966; Neuman 1974 |
+    | **Localisation** | $L/\ell_g\gtrsim4$, $\ell_D\gtrsim2\ell_g$ | $E\approx5.89\frac{\ell_g}Le^{-0.509\,D_0T/\ell_g^2}$ | rate $0.509\,D_0/\ell_g^2$ (locally flat wall) | Stoller et al. 1991; Hürlimann et al. 1995 |
+    | **GPA inside the box** | — | $H_2 = \gamma g\ell\min(\delta, \ell^2/D_0)\lesssim1$, $\ \ell = \min(\sqrt{D_0\Delta}, L)$ | same, with $L\to2R$ (untested) | this chapter |
+    | Relaxing walls | Robin condition | $\frac{kL}2\tan\frac{kL}2 = \frac{\rho L}{2D_0}$; fast diffusion $1/T_2 = \rho S/V$ | $\rho S/V$ in the fast-diffusion limit | Brownstein & Tarr 1979 |
+    | Exchange | $\kappa L/D_0\ll1$, narrow pulses | $E = (1,1)\,e^{-(b\mathbf D + \mathbf K\Delta)}\,\mathbf p$, $\ k_1 = \kappa(S/V)_1$ | same | Kärger 1985 |
 
     → **Mnemonics.** The cylinder's 1.22 is the Airy disk of optics. The three long-pulse exponents are $6, 4{+}2, 2$ powers of $1/\ell_g$: free $(\ell_D/\ell_g)^6$, narrowing $(L/\ell_g)^4(\ell_D/\ell_g)^2$, localisation $(\ell_D/\ell_g)^2$.
 
@@ -1587,13 +1587,13 @@ def _(mo):
 
     | Idea | Formula |
     | --- | --- |
-    | The PGSE box | $\tilde\Delta = D\Delta/L^2$, $\ \tilde\delta = D\delta/L^2$, $\ \Gamma = \gamma gL^3/D = (L/\ell_g)^3$ |
-    | Narrow-pulse face | $E(q,t) = \langle e^{iqr}\rangle_{x,x_0} = \int\bar P(r,t)\,e^{iqr}dr = \sum_n e^{-D\lambda_nt}\lvert\tilde u_n(q)\rvert^2/L\ \ge0$ |
+    | The PGSE box | $\tilde\Delta = D_0\Delta/L^2$, $\ \tilde\delta = D_0\delta/L^2$, $\ \Gamma = \gamma gL^3/D_0 = (L/\ell_g)^3$ |
+    | Narrow-pulse face | $E(q,t) = \langle e^{iqr}\rangle_{x,x_0} = \int\bar P(r,t)\,e^{iqr}dr = \sum_n e^{-D_0\lambda_nt}\lvert\tilde u_n(q)\rvert^2/L\ \ge0$ |
     | Its four regions | free; short times ($S/V$); form factor; Gaussian cumulant, edge $qr_{\text{rms}}\approx1$ |
     | Long-pulse face | free $g^2T^3$; motional narrowing $g^2T$; localisation $g^{2/3}T$; triple point $\ell_D = \ell_g = L$ |
-    | Inside the box | GPA safe for $H_2 = \gamma g\ell\min(\delta, \ell^2/D)\lesssim1$, $\ell = \min(\sqrt{D\Delta}, L)$ |
+    | Inside the box | GPA safe for $H_2 = \gamma g\ell\min(\delta, \ell^2/D_0)\lesssim1$, $\ell = \min(\sqrt{D_0\Delta}, L)$ |
     | Lines vs regions | the lines give the shape; the constants shift the edges by factors 0.5–3; around the lines are crossover bands |
-    | Extra axes | $\rho L/D$ (relaxing walls), $\Delta/\tau_{\text{ex}}$ and $\kappa L/D$ (exchange) |
+    | Extra axes | $\rho L/D_0$ (relaxing walls), $\Delta/\tau_{\text{ex}}$ and $\kappa L/D_0$ (exchange) |
 
     ---
     ## Coming next
@@ -1623,7 +1623,7 @@ def _(mo):
 
     | Year | Reference | What it introduced |
     | --- | --- | --- |
-    | 1954 | [H. Y. Carr & E. M. Purcell, *Phys. Rev.* 94:630](https://doi.org/10.1103/PhysRev.94.630) | echo decay in a constant gradient, $e^{-\gamma^2g^2DT^3/12}$ |
+    | 1954 | [H. Y. Carr & E. M. Purcell, *Phys. Rev.* 94:630](https://doi.org/10.1103/PhysRev.94.630) | echo decay in a constant gradient, $e^{-\gamma^2g^2D_0T^3/12}$ |
     | 1965 | [E. O. Stejskal & J. E. Tanner, *J. Chem. Phys.* 42:288](https://doi.org/10.1063/1.1695690) | the PGSE sequence, its $b$-value, and the narrow-pulse limit |
     | 1966 | [B. Robertson, *Phys. Rev.* 151:273](https://doi.org/10.1103/PhysRev.151.273) | restricted diffusion in a slab; motional narrowing |
     | 1968 | [J. E. Tanner & E. O. Stejskal, *J. Chem. Phys.* 49:1768](https://doi.org/10.1063/1.1670306) | the narrow-pulse signal of a slab |

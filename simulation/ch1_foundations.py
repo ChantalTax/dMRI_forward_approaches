@@ -181,7 +181,7 @@ def _(mo):
 
     Chapters 2–5 each follow the same pattern: the **principle** (with its assumptions), then how different **toolboxes implement it**, then exercises.
 
-    **Units used throughout:** lengths in µm, times in ms, $D$ in µm²/ms (free water at 37 °C ≈ 3), gradients in mT/m.
+    **Units used throughout:** lengths in µm, times in ms, $D_0$ in µm²/ms (free water at 37 °C ≈ 3), gradients in mT/m.
     """)
     return
 
@@ -207,7 +207,9 @@ def _(mo):
     | $m(\mathbf x,t) = M_x + iM_y$ | transverse magnetization as one complex number | |
     | $\rho(\mathbf x)$, $\rho_n$ | density of molecules (spins) at $t=0$; constant $\rho_n$ in compartment $n$ | 1/µm³ |
     | $T_{2,n}$ | transverse relaxation time in compartment $n$ | ms |
-    | $D$, $\mathbf D$ | diffusion coefficient; diffusion tensor (3×3) | µm²/ms |
+    | $D_0$ | intrinsic diffusivity of the medium: free diffusion, without walls (water at body temperature ≈ 3 µm²/ms) | µm²/ms |
+    | $D(t)$, $D_{\text{eff}}$, $D_{\text{inst}}$ | time-dependent diffusivities: effective and instantaneous (Section 1.1.6) | µm²/ms |
+    | $\mathbf D$ | diffusion tensor (3×3) | µm²/ms |
     | $\kappa$ | membrane permeability | µm/ms |
     | $\varrho$ | surface absorption rate (for magnetization: surface relaxivity) | µm/ms |
     | $\gamma$ | gyromagnetic ratio of ¹H, $2.675\times10^{8}$ rad s⁻¹ T⁻¹ | |
@@ -217,7 +219,7 @@ def _(mo):
     | $\varphi$ | phase gathered by one spin | rad |
     | $\xi$ | Fourier variable of a characteristic function $\langle e^{i\xi r}\rangle$ (Section 1.1); in Section 1.2 it becomes $q$ | 1/µm |
     | $S$, $S_0$, $E = S/S_0$ | signal with and without diffusion weighting; normalised signal | |
-    | $\lambda_n$, $u_n(\mathbf x)$, $\tau_n$ | eigenvalue, eigenmode, decay time $1/(D\lambda_n)$ | 1/µm², –, ms |
+    | $\lambda_n$, $u_n(\mathbf x)$, $\tau_n$ | eigenvalue, eigenmode, decay time $1/(D_0\lambda_n)$ | 1/µm², –, ms |
     | $P(\mathbf x\mid\mathbf x_0,t)$ | propagator for a known start: probability density to be at $\mathbf x$ at $t$ after starting at $\mathbf x_0$ (one molecule, or many released together at $\mathbf x_0$) | 1/µm³ |
     | $\bar P(\mathbf r,t)$ | ensemble-average propagator: probability density of the displacement $\mathbf r$, over all molecules, weighted by their start density $\rho$ | 1/µm³ |
     | $G(r,t)$ | propagator without walls (free diffusion); it depends only on the displacement, $P(\mathbf x\mid\mathbf x_0,t) = \bar P(\mathbf r,t) = G(r,t)$ | 1/µm³ (1/µm in 1D) |
@@ -260,7 +262,7 @@ def _(mo):
     | Divergence theorem | $\int_V\nabla\cdot\mathbf J\,dV = \oint_S\mathbf J\cdot\mathbf n\,dS$ | the diffusion equation from conservation |
     | Integration by parts (1D) | $\int_a^b u\,v'\,dx = [u\,v]_a^b - \int_a^b u'\,v\,dx$ | eigenvalues are $\ge 0$; free-diffusion phase |
     | Green's identity (3D version) | $\int_\Omega u\,\nabla^2v\,d\mathbf x = \oint_{\partial\Omega} u\,\dfrac{\partial v}{\partial n}dS - \int_\Omega\nabla u\cdot\nabla v\,d\mathbf x$ | the same, in a pore of any shape |
-    | Product rule | $\nabla\cdot(D\nabla C) = D\nabla^2C$ when $D$ is constant | uniform diffusivity |
+    | Product rule | $\nabla\cdot(D_0\nabla C) = D_0\nabla^2C$ when $D_0$ is constant | uniform diffusivity |
     | Taylor expansion | $f(x-\zeta) = f(x) - \zeta f'(x) + \tfrac{\zeta^2}{2}f''(x) - \dots$; $\ e^{\varepsilon}\approx 1+\varepsilon$ | small time steps (Feynman–Kac) |
     | Euler's formula | $e^{i\theta} = \cos\theta + i\sin\theta$ | phases as rotating arrows |
     | Product of cosines | $\cos a\cos b = \tfrac12[\cos(a-b)+\cos(a+b)]$ | orthogonality of slab modes |
@@ -284,7 +286,7 @@ def _(maths):
     | symmetric matrix: real $\lambda_n$, orthonormal $\mathbf u_n$ | self-adjoint operator (here: $\nabla^2$ with reflecting walls): real $\lambda_n$, orthonormal $u_n$ |
     | components in the eigenbasis $c_n = \mathbf u_n\cdot\mathbf v$ | projection $c_n = \int u_n\,f\,dx$ |
     | inverse, $\mathbf v = \mathbf A^{-1}\mathbf b$ | Green's function: solve once for a point source $\delta(x - x_0)$, then superpose |
-    | $e^{-t\mathbf A}$ via eigenvalues | $e^{tD\nabla^2}$: the propagator $\sum_nu_n(x)\,u_n(x_0)\,e^{-D\lambda_nt}$ |
+    | $e^{-t\mathbf A}$ via eigenvalues | $e^{tD\nabla^2}$: the propagator $\sum_nu_n(x)\,u_n(x_0)\,e^{-D_0\lambda_nt}$ |
     | a matrix in a new basis, $\mathbf U^{\mathsf T}\mathbf A\mathbf U$ | $\int u_n\,x\,u_m\,dx$: the position in the mode basis (Exercise 5) |
     """, title="Functions as vectors: the linear algebra behind eigenmodes")
     return
@@ -322,8 +324,8 @@ def _(C_ALT, C_FREE, C_MAIN, np, plt):
 
     _stages = [
         (0.12, "① Free diffusion", "1.1.1", "0.45",
-         ["diffusion equation, Eq. (1.3)", "propagators $P$ and $\\bar P$", "free Gaussian, variance $2Dt$",
-          "diffusion length $\\ell_D\\sim\\sqrt{Dt}$"]),
+         ["diffusion equation, Eq. (1.3)", "propagators $P$ and $\\bar P$", "free Gaussian, variance $2D_0t$",
+          "diffusion length $\\ell_D\\sim\\sqrt{D_0t}$"]),
         (3.68, "② Restricted: walls reflect", "1.1.5 – 1.1.10", C_MAIN,
          ["1.1.5  eigenmodes $u_n$, $\\lambda_n$", "1.1.6  MSD, $D_{\\rm eff}$, $D_{\\rm inst}$", "1.1.7  position matrix $\\mathbf{B}$",
           "1.1.8  disk, sphere, surfaces", "1.1.9  cumulants: $D(t)$, $K(t)$", "1.1.10  short times: $S/V$"]),
@@ -412,15 +414,15 @@ def _(mo):
 
     **② Fick's law.** The flux points downhill, from high to low concentration:
 
-    $$\mathbf J = -D\,\nabla C .\tag{1.2}$$
+    $$\mathbf J = -D_0\,\nabla C .\tag{1.2}$$
 
-    **③ Combine.** Insert Eq. (1.2) into Eq. (1.1): $\partial C/\partial t = \nabla\cdot(D\nabla C)$. For uniform $D$ this is the **diffusion equation**
+    **③ Combine.** Insert Eq. (1.2) into Eq. (1.1): $\partial C/\partial t = \nabla\cdot(D_0\nabla C)$. For uniform $D_0$ this is the **diffusion equation**
 
-    $$\boxed{\ \frac{\partial C}{\partial t} = D\,\nabla^2 C\ }.\tag{1.3}$$
+    $$\boxed{\ \frac{\partial C}{\partial t} = D_0\,\nabla^2 C\ }.\tag{1.3}$$
 
-    → Keep the form $\nabla\cdot(D\nabla C)$ in mind: it is the one to use when $D$ differs between compartments.
+    → Keep the form $\nabla\cdot(D_0\nabla C)$ in mind: it is the one to use when $D_0$ differs between compartments.
 
-    [Fick (1855)](https://doi.org/10.1002/andp.18551700105) proposed the flux law by analogy with Fourier's law of heat conduction (Fourier 1822): the same equation describes heat, with temperature for $C$ and conductivity for $D$.
+    [Fick (1855)](https://doi.org/10.1002/andp.18551700105) proposed the flux law by analogy with Fourier's law of heat conduction (Fourier 1822): the same equation describes heat, with temperature for $C$ and conductivity for $D_0$.
     """)
     return
 
@@ -479,11 +481,11 @@ def _(exercise):
     exercise(r"""
     Without walls (1D), a molecule that starts at $x_0$ is found at time $t$ at $x$ with probability density
 
-    $$\boxed{\ P(x\mid x_0,t) = G(r,t) = \frac{1}{\sqrt{4\pi Dt}}\exp\!\left(-\frac{r^2}{4Dt}\right),\qquad r = x - x_0\ }\tag{1.8}$$
+    $$\boxed{\ P(x\mid x_0,t) = G(r,t) = \frac{1}{\sqrt{4\pi D_0t}}\exp\!\left(-\frac{r^2}{4D_0t}\right),\qquad r = x - x_0\ }\tag{1.8}$$
 
     It depends only on the displacement $r$, not on where the molecule started: without walls every start is equivalent. So $G$ is also the ensemble-average propagator, $\bar P(r,t) = G(r,t)$.
 
-    **(a)** Check that $G$ solves the diffusion equation, $\partial G/\partial t = D\,\partial^2 G/\partial r^2$ (the same as $D\,\partial^2/\partial x^2$ for fixed $x_0$).
+    **(a)** Check that $G$ solves the diffusion equation, $\partial G/\partial t = D_0\,\partial^2 G/\partial r^2$ (the same as $D_0\,\partial^2/\partial x^2$ for fixed $x_0$).
 
     **(b)** Check that it starts as a point: $G(r,t)\to\delta(r)$ as $t\to0$, so it has the initial condition of Eq. (1.5). The **Dirac delta** $\delta(r)$ is not an ordinary function but is defined by what it does under an integral. It has three properties:
 
@@ -491,7 +493,7 @@ def _(exercise):
 
     Property (iii) is the actual definition; (i) and (ii) are the picture: an infinitely narrow spike of unit area. Check each for $G$ as $t\to0$.
 
-    **(c)** Show that the mean displacement is zero and that its variance is $\langle r^2\rangle_{x\mid x_0} = \langle (x - x_0)^2\rangle_{x\mid x_0} = 2Dt$.
+    **(c)** Show that the mean displacement is zero and that its variance is $\langle r^2\rangle_{x\mid x_0} = \langle (x - x_0)^2\rangle_{x\mid x_0} = 2D_0t$.
     """, "1 · The free Gaussian", why=r"""Free diffusion is the reference every restricted case is compared with. It gives the diffusion length that decides when walls start to matter, it is the short-time limit of every propagator, and it is the step distribution of a Monte Carlo walker (Chapter 5).""")
     return
 
@@ -499,9 +501,9 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    (a) Write $G = A(t)\,e^{-u}$ with prefactor $A = (4\pi D t)^{-1/2}$ and exponent $u = r^2/(4Dt)$. Use the product rule, and the chain rule $\partial e^{-u} = -e^{-u}\,\partial u$.
+    (a) Write $G = A(t)\,e^{-u}$ with prefactor $A = (4\pi D_0 t)^{-1/2}$ and exponent $u = r^2/(4D_0t)$. Use the product rule, and the chain rule $\partial e^{-u} = -e^{-u}\,\partial u$.
 
-    (b) Substitute $r = \sqrt{4Dt}\,v$, so $dr = \sqrt{4Dt}\,dv$, and use the Gaussian integral $\int_{-\infty}^{\infty}e^{-v^2}dv = \sqrt\pi$.
+    (b) Substitute $r = \sqrt{4D_0t}\,v$, so $dr = \sqrt{4D_0t}\,dv$, and use the Gaussian integral $\int_{-\infty}^{\infty}e^{-v^2}dv = \sqrt\pi$.
 
     (c) For a probability density $P(r)$, the **mean** is $\langle r\rangle = \int r\,P(r)\,dr$ and the **variance** is the mean squared distance from the mean: $\operatorname{Var}(r) = \langle(r - \langle r\rangle)^2\rangle = \int(r - \langle r\rangle)^2P(r)\,dr = \langle r^2\rangle - \langle r\rangle^2$. Here $P = G$, and the average is over end points for a fixed start, $\langle\cdot\rangle_{x\mid x_0}$. Use the same substitution as in (b), and $\int_{-\infty}^{\infty}v^2e^{-v^2}dv = \frac{\sqrt\pi}2$.
     """)
@@ -511,37 +513,37 @@ def _(hint):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** Write $G = A\,e^{-u}$, $A = (4\pi Dt)^{-1/2}$, $u = r^2/(4Dt)$.
+    **(a)** Write $G = A\,e^{-u}$, $A = (4\pi D_0t)^{-1/2}$, $u = r^2/(4D_0t)$.
 
-    ⇒ Prefactor: $A = (4\pi D)^{-1/2}\,t^{-1/2}$, so $\dfrac{\partial A}{\partial t} = -\dfrac12(4\pi D)^{-1/2}\,t^{-3/2} = -\dfrac{A}{2t}$.
+    ⇒ Prefactor: $A = (4\pi D_0)^{-1/2}\,t^{-1/2}$, so $\dfrac{\partial A}{\partial t} = -\dfrac12(4\pi D_0)^{-1/2}\,t^{-3/2} = -\dfrac{A}{2t}$.
 
-    ⇒ Exponent: $\dfrac{\partial u}{\partial t} = -\dfrac{r^2}{4Dt^2}$, so $\dfrac{\partial e^{-u}}{\partial t} = -e^{-u}\dfrac{\partial u}{\partial t} = \dfrac{r^2}{4Dt^2}\,e^{-u}$.
+    ⇒ Exponent: $\dfrac{\partial u}{\partial t} = -\dfrac{r^2}{4D_0t^2}$, so $\dfrac{\partial e^{-u}}{\partial t} = -e^{-u}\dfrac{\partial u}{\partial t} = \dfrac{r^2}{4D_0t^2}\,e^{-u}$.
 
-    ⇒ Product rule: $\dfrac{\partial G}{\partial t} = \dfrac{\partial A}{\partial t}e^{-u} + A\dfrac{\partial e^{-u}}{\partial t} = G\left(-\dfrac{1}{2t} + \dfrac{r^2}{4Dt^2}\right)$.
+    ⇒ Product rule: $\dfrac{\partial G}{\partial t} = \dfrac{\partial A}{\partial t}e^{-u} + A\dfrac{\partial e^{-u}}{\partial t} = G\left(-\dfrac{1}{2t} + \dfrac{r^2}{4D_0t^2}\right)$.
 
-    ⇒ First space derivative: $A$ does not depend on $r$, and $\dfrac{\partial u}{\partial r} = \dfrac{2r}{4Dt} = \dfrac{r}{2Dt}$, so $\dfrac{\partial G}{\partial r} = -A\,e^{-u}\dfrac{\partial u}{\partial r} = -\dfrac{r}{2Dt}\,G$.
+    ⇒ First space derivative: $A$ does not depend on $r$, and $\dfrac{\partial u}{\partial r} = \dfrac{2r}{4D_0t} = \dfrac{r}{2D_0t}$, so $\dfrac{\partial G}{\partial r} = -A\,e^{-u}\dfrac{\partial u}{\partial r} = -\dfrac{r}{2D_0t}\,G$.
 
-    ⇒ Second space derivative, product rule on $-\dfrac{r}{2Dt}\cdot G$: $\dfrac{\partial^2 G}{\partial r^2} = -\dfrac{1}{2Dt}\,G - \dfrac{r}{2Dt}\dfrac{\partial G}{\partial r} = -\dfrac{1}{2Dt}\,G + \dfrac{r^2}{4D^2t^2}\,G$.
+    ⇒ Second space derivative, product rule on $-\dfrac{r}{2D_0t}\cdot G$: $\dfrac{\partial^2 G}{\partial r^2} = -\dfrac{1}{2D_0t}\,G - \dfrac{r}{2D_0t}\dfrac{\partial G}{\partial r} = -\dfrac{1}{2D_0t}\,G + \dfrac{r^2}{4D_0^2t^2}\,G$.
 
-    ⇒ Multiply by $D$: $D\,\dfrac{\partial^2 G}{\partial r^2} = G\left(\dfrac{r^2}{4Dt^2} - \dfrac{1}{2t}\right) = \dfrac{\partial G}{\partial t}$. ✓
+    ⇒ Multiply by $D_0$: $D_0\,\dfrac{\partial^2 G}{\partial r^2} = G\left(\dfrac{r^2}{4D_0t^2} - \dfrac{1}{2t}\right) = \dfrac{\partial G}{\partial t}$. ✓
 
     → For fixed $x_0$, $r = x - x_0$ gives $\partial r/\partial x = 1$, so $\partial/\partial r = \partial/\partial x$: this is the diffusion equation in $x$.
 
-    **(b)** ⇒ (i) For $r\neq0$: the prefactor grows as $t^{-1/2}$, but the exponential $e^{-r^2/4Dt}$ falls faster than any power of $t$. Write $s = 1/t$: $\sqrt s\,e^{-r^2s/4D}\to0$ as $s\to\infty$. So $G\to0$. ✓ (At $r = 0$, $G = (4\pi Dt)^{-1/2}\to\infty$: the spike.)
+    **(b)** ⇒ (i) For $r\neq0$: the prefactor grows as $t^{-1/2}$, but the exponential $e^{-r^2/4D_0t}$ falls faster than any power of $t$. Write $s = 1/t$: $\sqrt s\,e^{-r^2s/4D_0}\to0$ as $s\to\infty$. So $G\to0$. ✓ (At $r = 0$, $G = (4\pi D_0t)^{-1/2}\to\infty$: the spike.)
 
-    ⇒ (ii) Substitute $r = \sqrt{4Dt}\,v$: $\int G\,dr = \int\dfrac{1}{\sqrt{4\pi Dt}}\,e^{-v^2}\sqrt{4Dt}\,dv = \dfrac{1}{\sqrt\pi}\int e^{-v^2}dv = 1$ at every $t$, so also in the limit. ✓
+    ⇒ (ii) Substitute $r = \sqrt{4D_0t}\,v$: $\int G\,dr = \int\dfrac{1}{\sqrt{4\pi D_0t}}\,e^{-v^2}\sqrt{4D_0t}\,dv = \dfrac{1}{\sqrt\pi}\int e^{-v^2}dv = 1$ at every $t$, so also in the limit. ✓
 
-    ⇒ (iii) The same substitution: $\int f(r)\,G\,dr = \dfrac{1}{\sqrt\pi}\int f\big(\sqrt{4Dt}\,v\big)\,e^{-v^2}dv$. As $t\to0$ the argument $\sqrt{4Dt}\,v\to0$ for every $v$, so $f(\sqrt{4Dt}\,v)\to f(0)$ and the integral $\to f(0)\cdot\frac{1}{\sqrt\pi}\sqrt\pi = f(0)$. ✓
+    ⇒ (iii) The same substitution: $\int f(r)\,G\,dr = \dfrac{1}{\sqrt\pi}\int f\big(\sqrt{4D_0t}\,v\big)\,e^{-v^2}dv$. As $t\to0$ the argument $\sqrt{4D_0t}\,v\to0$ for every $v$, so $f(\sqrt{4D_0t}\,v)\to f(0)$ and the integral $\to f(0)\cdot\frac{1}{\sqrt\pi}\sqrt\pi = f(0)$. ✓
 
     → $G(r,0) = \delta(r)$, i.e. $C(x,0) = \delta(x - x_0)$: with (a), $G$ is the propagator of Eq. (1.5) for a domain without walls.
 
     **(c)** ⇒ Mean: $G$ is even in $r$, so $r\,G$ is odd and $\langle r\rangle_{x\mid x_0} = \int r\,G\,dr = 0$. The variance is therefore just $\langle r^2\rangle_{x\mid x_0}$.
 
-    ⇒ With $r = \sqrt{4Dt}\,v$: $\langle r^2\rangle_{x\mid x_0} = \int r^2G\,dr = 4Dt\cdot\dfrac{1}{\sqrt\pi}\int v^2e^{-v^2}dv = 4Dt\cdot\dfrac12 = 2Dt$. ✓
+    ⇒ With $r = \sqrt{4D_0t}\,v$: $\langle r^2\rangle_{x\mid x_0} = \int r^2G\,dr = 4D_0t\cdot\dfrac{1}{\sqrt\pi}\int v^2e^{-v^2}dv = 4D_0t\cdot\dfrac12 = 2D_0t$. ✓
 
-    → Shortcut: $G$ is a normal distribution $\frac{1}{\sqrt{2\pi\sigma^2}}e^{-r^2/2\sigma^2}$ with $2\sigma^2 = 4Dt$, whose variance is $\sigma^2 = 2Dt$. This is per axis; in 3D, $\langle\lvert\mathbf r\rvert^2\rangle = 6Dt$.
+    → Shortcut: $G$ is a normal distribution $\frac{1}{\sqrt{2\pi\sigma^2}}e^{-r^2/2\sigma^2}$ with $2\sigma^2 = 4D_0t$, whose variance is $\sigma^2 = 2D_0t$. This is per axis; in 3D, $\langle\lvert\mathbf r\rvert^2\rangle = 6D_0t$.
 
-    → This is the same $\sqrt{2Dt}$ spread you get from a random walk. The equation for the *concentration* and the random walk of *one molecule* describe the same thing. [Einstein (1905)](https://doi.org/10.1002/andp.19053220806) made exactly this link, deriving $\langle r^2\rangle = 2Dt$ from the random motion of suspended particles. Section 1.2 builds on exactly that.
+    → This is the same $\sqrt{2D_0t}$ spread you get from a random walk. The equation for the *concentration* and the random walk of *one molecule* describe the same thing. [Einstein (1905)](https://doi.org/10.1002/andp.19053220806) made exactly this link, deriving $\langle r^2\rangle = 2D_0t$ from the random motion of suspended particles. Section 1.2 builds on exactly that.
     """)
     return
 
@@ -549,7 +551,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **See it: from coin flips to a Gaussian.** Each of 4000 walkers starts at $x_0$ and takes $n$ equal steps of $\pm a$ in a time $t$, with $a = \sqrt{2D\,t/n}$, so every walk has the same variance $2Dt$. With one step the displacements $r = x - x_0$ sit at two points; with more steps their histogram approaches $G(r,t)$ (left), and their variance grows as $2Dt$ (right): the two results of Exercise 1.
+    **See it: from coin flips to a Gaussian.** Each of 4000 walkers starts at $x_0$ and takes $n$ equal steps of $\pm a$ in a time $t$, with $a = \sqrt{2D_0\,t/n}$, so every walk has the same variance $2D_0t$. With one step the displacements $r = x - x_0$ sit at two points; with more steps their histogram approaches $G(r,t)$ (left), and their variance grows as $2D_0t$ (right): the two results of Exercise 1.
     """)
     return
 
@@ -557,7 +559,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     rw_t = mo.ui.slider(0.5, 20.0, step=0.5, value=5.0, label="t (ms)", show_value=True)
-    rw_D = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D (µm²/ms)", show_value=True)
+    rw_D = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D₀ (µm²/ms)", show_value=True)
     rw_n = mo.ui.dropdown(options=["1", "2", "5", "20", "200"], value="20", label="steps per walk n")
     mo.hstack([rw_t, rw_D, rw_n], justify="start", gap=2, wrap=True)
     return rw_D, rw_n, rw_t
@@ -592,7 +594,7 @@ def _(C_ALT, C_MAIN, mo, np, plt, rw_D, rw_n, rw_t):
     _tk = _t * np.arange(1, _n + 1) / _n
     _var = (_paths**2).mean(axis=0)
     _tl = np.linspace(0, 20, 50)
-    _a2.plot(_tl, 2 * _D * _tl, color=C_ALT, lw=2, label="2Dt")
+    _a2.plot(_tl, 2 * _D * _tl, color=C_ALT, lw=2, label="2D₀t")
     _a2.plot(_tk, _var, "o", color=C_MAIN, ms=4 if _n > 20 else 6, label="walkers ⟨r²⟩")
     _a2.set(xlabel="t (ms)", ylabel="⟨r²⟩ (µm²)", xlim=(0, 20), ylim=(0, 2 * _D * 20 * 1.05),
             title="Variance grows linearly")
@@ -600,7 +602,7 @@ def _(C_ALT, C_MAIN, mo, np, plt, rw_D, rw_n, rw_t):
 
     _fig.tight_layout()
     mo.vstack([_fig, mo.md(
-        f"Step length a = {_a:.2f} µm. Walkers: ⟨r²⟩ = **{(_x**2).mean():.2f}** µm², against 2Dt = **{2 * _D * _t:.2f}** µm²."
+        f"Step length a = {_a:.2f} µm. Walkers: ⟨r²⟩ = **{(_x**2).mean():.2f}** µm², against 2D₀t = **{2 * _D * _t:.2f}** µm²."
     )])
     return
 
@@ -608,7 +610,7 @@ def _(C_ALT, C_MAIN, mo, np, plt, rw_D, rw_n, rw_t):
 @app.cell(hide_code=True)
 def _(takeaway):
     takeaway(r"""
-    Conservation plus Fick's law give the diffusion equation, Eq. (1.3). Its solution for a point start is the propagator; averaged over the start density it is the ensemble-average propagator $\bar P(\mathbf r,t)$. Without walls both are the Gaussian $G(r,t)$, with variance $2Dt$ per axis → in a time $t$ a molecule gets about a **diffusion length** $\ell_D\sim\sqrt{Dt}$ away (rms $\sqrt{2Dt}$ = 4.5 µm per axis in 5 ms at $D$ = 2 µm²/ms). Walls start to matter once $\ell_D$ is comparable to the pore size.
+    Conservation plus Fick's law give the diffusion equation, Eq. (1.3). Its solution for a point start is the propagator; averaged over the start density it is the ensemble-average propagator $\bar P(\mathbf r,t)$. Without walls both are the Gaussian $G(r,t)$, with variance $2D_0t$ per axis → in a time $t$ a molecule gets about a **diffusion length** $\ell_D\sim\sqrt{D_0t}$ away (rms $\sqrt{2D_0t}$ = 4.5 µm per axis in 5 ms at $D_0$ = 2 µm²/ms). Walls start to matter once $\ell_D$ is comparable to the pore size.
     """)
     return
 
@@ -712,13 +714,13 @@ def _(mo):
 
     **Initial condition.** At the start the molecules are in equilibrium and spread evenly: $C(\mathbf x,0)=\rho$, a constant (or one constant per compartment).
 
-    **Interface conditions** on cell walls and membranes $\Gamma_{nm}$ ($\partial/\partial n$: derivative along the outward normal). Each one is a statement about the flux into the wall, which by Fick's law is $\mathbf J\cdot\mathbf n = -D\,\partial C/\partial n$: zero, set by the jump across a membrane, or proportional to $C$ at the wall.
+    **Interface conditions** on cell walls and membranes $\Gamma_{nm}$ ($\partial/\partial n$: derivative along the outward normal). Each one is a statement about the flux into the wall, which by Fick's law is $\mathbf J\cdot\mathbf n = -D_0\,\partial C/\partial n$: zero, set by the jump across a membrane, or proportional to $C$ at the wall.
 
     | Interface | Condition | What it means | In a random walk |
     | --- | --- | --- | --- |
     | Impermeable, inert | $\dfrac{\partial C}{\partial n}=0$ (Neumann type) | no flux through the wall | the walker is reflected |
     | Permeable membrane | $D_n\dfrac{\partial C_n}{\partial n_n} = -D_m\dfrac{\partial C_m}{\partial n_m} = \kappa\,(C_m - C_n)$ (transmission) | the flux is continuous; the jump in $C$ across the membrane is set by the permeability $\kappa$ | the walker crosses with a small probability, else it is reflected |
-    | Partially absorbing wall | $D\dfrac{\partial C}{\partial n} + \varrho\, C = 0$ (Robin type) | molecules that touch the wall bind or react there with a small probability, so the flux into the wall is proportional to $C$ at the wall, with rate $\varrho$ | the walker is removed with a small probability |
+    | Partially absorbing wall | $D_0\dfrac{\partial C}{\partial n} + \varrho\, C = 0$ (Robin type) | molecules that touch the wall bind or react there with a small probability, so the flux into the wall is proportional to $C$ at the wall, with rate $\varrho$ | the walker is removed with a small probability |
     | Perfect sink | $C = 0$ (Dirichlet type) | every molecule that touches the wall is lost: the limit $\varrho\to\infty$ | the walker is removed at its first touch |
 
     Two limits of the permeable membrane are worth remembering: $\kappa = 0$ gives an impermeable wall on both sides, and $\kappa\to\infty$ forces $C_n = C_m$, as if the membrane were not there.
@@ -758,7 +760,7 @@ def _(mo):
 
     → **Why the factors $c_{nm}$?** Compartments can hold different amounts of water at equilibrium, $\rho_n\ne\rho_m$. The plain condition $\kappa(C_m - C_n)$ would then drive a flux even at equilibrium and slowly even out the two densities, which real tissue does not do. The factors make the equilibrium state, $C_n = \rho_n$ in every compartment, a state without flux: $c_{nm}\rho_m - c_{mn}\rho_n = 0$ (check it). For equal densities $c_{nm} = 1$, and the condition is the one in the table.
 
-    → **The step to one compartment.** Most of this chapter, and Chapters 2 and 3, work with a single pore: uniform $D$, reflecting walls, $\rho = 1$. That is the full problem with every interface made impermeable: each compartment then evolves on its own, and the block is a collection of single pores. Membranes come back where they are the point: the exchange mode below (Exercises 10 and 11), exchange in Chapter 3, and the simulators of Chapters 4 and 5, which solve the full problem.
+    → **The step to one compartment.** Most of this chapter, and Chapters 2 and 3, work with a single pore: uniform $D_0$, reflecting walls, $\rho = 1$. That is the full problem with every interface made impermeable: each compartment then evolves on its own, and the block is a collection of single pores. Membranes come back where they are the point: the exchange mode below (Exercises 10 and 11), exchange in Chapter 3, and the simulators of Chapters 4 and 5, which solve the full problem.
     """)
     return
 
@@ -766,7 +768,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(takeaway):
     takeaway(r"""
-    The full problem is one diffusion equation per compartment, Eq. (1.9), coupled by the membrane conditions of Eq. (1.10), whose factors $c_{nm}$ keep unequal densities at equilibrium → with every interface impermeable it falls apart into single pores with uniform $D$ and reflecting walls: the case used in most of this course.
+    The full problem is one diffusion equation per compartment, Eq. (1.9), coupled by the membrane conditions of Eq. (1.10), whose factors $c_{nm}$ keep unequal densities at equilibrium → with every interface impermeable it falls apart into single pores with uniform $D_0$ and reflecting walls: the case used in most of this course.
     """)
     return
 
@@ -778,12 +780,12 @@ def _(mo):
 
     Put the diffusion equation in a bounded domain $\Omega$: one pore, or several compartments joined by membranes, with any of the interface and boundary conditions of the tables above. Some concentration patterns keep their **shape** and only fade in amplitude. These are the **eigenmodes** $u_n(\mathbf x)$ of the domain. Any initial concentration can be written as a sum of eigenmodes, and each one fades at its own rate:
 
-    $$\boxed{\ C(\mathbf x,t) = \sum_n c_n\, u_n(\mathbf x)\, e^{-D\lambda_n t}, \qquad -\nabla^2 u_n = \lambda_n u_n \ \text{in } \Omega, \qquad \text{with the same wall and interface conditions as } C\ }.\tag{1.11}$$
+    $$\boxed{\ C(\mathbf x,t) = \sum_n c_n\, u_n(\mathbf x)\, e^{-D_0\lambda_n t}, \qquad -\nabla^2 u_n = \lambda_n u_n \ \text{in } \Omega, \qquad \text{with the same wall and interface conditions as } C\ }.\tag{1.11}$$
 
     The derivation below shows why the conditions on $C$ carry over to every $u_n$ unchanged. For the reflecting walls of most of this chapter, that is $\partial u_n/\partial n = 0$.
 
     - With reflecting or periodic walls (membranes allowed): $\lambda_0 = 0$ with $u_0$ constant, the uniform state. It never fades, because no molecules are lost. With absorbing walls or sinks even the slowest mode fades: $\lambda_0 > 0$ (see "When the interfaces are not reflecting").
-    - Every other mode fades with time constant $\tau_n = 1/(D\lambda_n)$. Finer patterns have larger $\lambda_n$ and fade faster.
+    - Every other mode fades with time constant $\tau_n = 1/(D_0\lambda_n)$. Finer patterns have larger $\lambda_n$ and fade faster.
     - The geometry enters **only** through $\lambda_n$ and $u_n$. Once you have them, you have solved diffusion in that pore for every starting condition and every time.
     - Separation of variables and expansion in modes go back to Fourier (1822); the general theory of such eigenproblems is Sturm–Liouville theory (Sturm 1836; Liouville 1836).
     """)
@@ -793,28 +795,28 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(maths):
     maths(r"""
-    ⇒ **Try a product.** Guess $C(\mathbf x,t)=u(\mathbf x)\,T(t)$ and put it in $\partial C/\partial t = D\nabla^2 C$:
+    ⇒ **Try a product.** Guess $C(\mathbf x,t)=u(\mathbf x)\,T(t)$ and put it in $\partial C/\partial t = D_0\nabla^2 C$:
 
-    $$u\,T' = D\,T\,\nabla^2 u .\tag{1.12}$$
+    $$u\,T' = D_0\,T\,\nabla^2 u .\tag{1.12}$$
 
-    ⇒ **Separate.** Divide by $D\,u\,T$:
+    ⇒ **Separate.** Divide by $D_0\,u\,T$:
 
-    $$\frac{T'}{D\,T} = \frac{\nabla^2 u}{u}.\tag{1.13}$$
+    $$\frac{T'}{D_0\,T} = \frac{\nabla^2 u}{u}.\tag{1.13}$$
 
     The left side depends only on $t$, the right only on $\mathbf x$. Both must equal the same constant; call it $-\lambda$.
 
-    ⇒ **Time part:** $T' = -D\lambda T$, so $T(t) = e^{-D\lambda t}$.
+    ⇒ **Time part:** $T' = -D_0\lambda T$, so $T(t) = e^{-D_0\lambda t}$.
 
     ⇒ **Space part, and this is where the boundary conditions go in:** $-\nabla^2 u = \lambda u$. Every wall and interface condition in the tables above is **linear and homogeneous**: a combination of $C$ and its normal derivative set equal to zero. Put $C = u\,T$ into one of them, for example the absorbing wall:
 
-    $$D\frac{\partial C}{\partial n} + \varrho\,C = T(t)\Big[D\frac{\partial u}{\partial n} + \varrho\,u\Big] = 0\quad\text{for all } t\quad\Longrightarrow\quad D\frac{\partial u}{\partial n} + \varrho\,u = 0 .\tag{1.14}$$
+    $$D_0\frac{\partial C}{\partial n} + \varrho\,C = T(t)\Big[D_0\frac{\partial u}{\partial n} + \varrho\,u\Big] = 0\quad\text{for all } t\quad\Longrightarrow\quad D_0\frac{\partial u}{\partial n} + \varrho\,u = 0 .\tag{1.14}$$
 
     $T(t)$ drops out, and $u$ inherits exactly the condition of $C$:
 
     | Condition on $C$ | Condition on every mode $u_n$ |
     | --- | --- |
     | reflecting, $\partial C/\partial n = 0$ | $\partial u_n/\partial n = 0$ |
-    | partially absorbing, $D\,\partial C/\partial n + \varrho C = 0$ | $D\,\partial u_n/\partial n + \varrho u_n = 0$ |
+    | partially absorbing, $D_0\,\partial C/\partial n + \varrho C = 0$ | $D_0\,\partial u_n/\partial n + \varrho u_n = 0$ |
     | perfect sink, $C = 0$ | $u_n = 0$ |
     | membrane: continuous flux $= \kappa\times$ jump | the same two conditions for $u_n$ on both sides |
     | periodic | $u_n$ and its derivative match on opposite faces |
@@ -825,7 +827,7 @@ def _(maths):
 
     ⇒ **The eigenvalues.** The equation $-\nabla^2u = \lambda u$ has a nonzero solution that obeys these conditions only for special values $\lambda_n$: the eigenvalues. The conditions decide which values (Exercise 2 for a reflecting slab, the recipe before Exercise 10 for membranes and absorbing walls). They are never negative: multiply by $u$, integrate, and use Green's identity,
 
-    $$\lambda\int_\Omega u^2\,d\mathbf x = \int_\Omega\lvert\nabla u\rvert^2\,d\mathbf x + \frac\varrho D\oint_{\text{absorbing walls}}u^2\,dS + \frac\kappa D\oint_{\text{membranes}}(u^- - u^+)^2\,dS\ \ge0 .\tag{1.15}$$
+    $$\lambda\int_\Omega u^2\,d\mathbf x = \int_\Omega\lvert\nabla u\rvert^2\,d\mathbf x + \frac\varrho D_0\oint_{\text{absorbing walls}}u^2\,dS + \frac\kappa D_0\oint_{\text{membranes}}(u^- - u^+)^2\,dS\ \ge0 .\tag{1.15}$$
 
     Each term is zero exactly when its effect is absent: no gradient inside, no absorbing wall, no jump across a membrane. So $\lambda_0 = 0$ needs a constant mode and walls that lose nothing.
 
@@ -835,7 +837,7 @@ def _(maths):
 
     ⇒ **Point source.** Start with one molecule at $\mathbf x_0$: $C(\mathbf x,0) = \delta(\mathbf x - \mathbf x_0)$. Then $c_n = u_n(\mathbf x_0)$, and the solution is the **propagator**, the probability density of being at $\mathbf x$ at time $t$ after starting at $\mathbf x_0$:
 
-    $$\boxed{\ P(\mathbf x\mid\mathbf x_0,t) = \sum_n u_n(\mathbf x)\,u_n(\mathbf x_0)\,e^{-D\lambda_n t}\ }.\tag{1.17}$$
+    $$\boxed{\ P(\mathbf x\mid\mathbf x_0,t) = \sum_n u_n(\mathbf x)\,u_n(\mathbf x_0)\,e^{-D_0\lambda_n t}\ }.\tag{1.17}$$
 
     → Why a point source if molecules start everywhere? Because every other start is a sum of point sources: $C(\mathbf x,t) = \int P(\mathbf x|\mathbf x_0,t)\,C(\mathbf x_0,0)\,d\mathbf x_0$. One propagator serves all initial conditions.
     """, title="Derivation: separation of variables")
@@ -864,7 +866,7 @@ def _(mo):
     mo.md(r"""
     ### See it: modes and the propagator in a slab
 
-    First the picture, then the derivation: Exercise 2 below derives the modes of a slab that are shown here. Top: how much each mode has faded, $e^{-D\lambda_nt}$, against time; the dots mark the time $t$, set with the slider or typed in milliseconds in the box next to it. Bottom left: the $N$ terms of the mode sum, $u_n(x_0)\,e^{-D\lambda_nt}\,u_n(x)$: each mode, weighted by where the molecule started and by how much it has faded. Bottom right: their sum, the propagator of a molecule released at $x_0$. Make $t$ short and $N$ small, and watch the sum fail; move $t$ to the right, and watch the dots of the higher modes drop to zero one by one.
+    First the picture, then the derivation: Exercise 2 below derives the modes of a slab that are shown here. Top: how much each mode has faded, $e^{-D_0\lambda_nt}$, against time; the dots mark the time $t$, set with the slider or typed in milliseconds in the box next to it. Bottom left: the $N$ terms of the mode sum, $u_n(x_0)\,e^{-D_0\lambda_nt}\,u_n(x)$: each mode, weighted by where the molecule started and by how much it has faded. Bottom right: their sum, the propagator of a molecule released at $x_0$. Make $t$ short and $N$ small, and watch the sum fail; move $t$ to the right, and watch the dots of the higher modes drop to zero one by one.
     """)
     return
 
@@ -893,7 +895,7 @@ def _(get_t1, mo, set_t1):
 @app.cell(hide_code=True)
 def _(mo):
     L1 = mo.ui.slider(4, 20, step=1, value=10, label="Slab width L (µm)", show_value=True)
-    D1 = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D (µm²/ms)", show_value=True)
+    D1 = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D₀ (µm²/ms)", show_value=True)
     N1 = mo.ui.slider(1, 80, step=1, value=6, label="Number of modes N", show_value=True)
     x01 = mo.ui.slider(0.0, 1.0, step=0.01, value=0.3, label="Start x₀ / L", show_value=True)
     return D1, L1, N1, x01
@@ -950,7 +952,7 @@ def _(
     _a0.axhline(np.exp(-5), color="k", lw=0.7, ls=":")
     _a0.text(1.1e-2, np.exp(-5) + 0.015, "e⁻⁵ < 1%: faded", fontsize=8, va="bottom")
     _a0.set_xscale("log")
-    _a0.set(xlim=(1e-2, 1e2), ylim=(-0.03, 1.12), xlabel="t (ms)", ylabel=r"$e^{-D\lambda_n t}$",
+    _a0.set(xlim=(1e-2, 1e2), ylim=(-0.03, 1.12), xlabel="t (ms)", ylabel=r"$e^{-D_0\lambda_n t}$",
             title=f"How much each mode has faded (n = 0 on top, never fades; lighter = higher n)")
     _u0 = slab_modes(np.array([_x0]), _L, _N)[0][:, 0]
     _terms = (_u0 * np.exp(-_D * _lam * _t))[:, None] * _U
@@ -961,7 +963,7 @@ def _(
         _a1.plot(_x, _terms[_n], color=_shade, lw=1.6 if _n < 3 else 1.0, label=_lab)
     _a1.axvline(_x0, color="k", lw=0.8, ls=":")
     _ylim1 = 1.15 * max(np.abs(_terms).max(), 1.0 / _L)
-    _a1.set(xlabel="x (µm)", ylabel=r"$u_n(x_0)\,e^{-D\lambda_n t}\,u_n(x)$  (1/µm)", ylim=(-_ylim1, _ylim1),
+    _a1.set(xlabel="x (µm)", ylabel=r"$u_n(x_0)\,e^{-D_0\lambda_n t}\,u_n(x)$  (1/µm)", ylim=(-_ylim1, _ylim1),
             title=f"The {_N} terms of the sum (dark: n = 0, light: n = {_N - 1})")
     _a1.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2,
                title=None if _N <= 4 else f"(+ {_N - 4} more terms, not labelled)", title_fontsize=7.5)
@@ -985,8 +987,8 @@ def _(
         [
             _fig,
             mo.md(
-                f"Spread so far √(2Dt) = **{np.sqrt(2 * _D * _t):.2f} µm** against L = {_L} µm. "
-                f"Modes with Dλₙt < 5 still matter at this time: about **{_n_needed}** of them."
+                f"Spread so far √(2D₀t) = **{np.sqrt(2 * _D * _t):.2f} µm** against L = {_L} µm. "
+                f"Modes with D₀λₙt < 5 still matter at this time: about **{_n_needed}** of them."
             ),
         ]
     )
@@ -1039,9 +1041,9 @@ def _(answer):
 
     **(d)** ⇒ Insert into the general propagator:
 
-    $$\boxed{\ P(x\,|\,x_0,t) = \frac1L + \frac2L\sum_{n=1}^{\infty}\cos\frac{n\pi x}{L}\cos\frac{n\pi x_0}{L}\,e^{-D(n\pi/L)^2 t}\ }.$$
+    $$\boxed{\ P(x\,|\,x_0,t) = \frac1L + \frac2L\sum_{n=1}^{\infty}\cos\frac{n\pi x}{L}\cos\frac{n\pi x_0}{L}\,e^{-D_0(n\pi/L)^2 t}\ }.$$
 
-    → The first term is the uniform long-time state, $1/L$. The slowest mode that still carries information fades with $\tau_1 = L^2/(\pi^2 D)$: 3.2 ms for $L = 8$ µm and $D = 2$ µm²/ms.
+    → The first term is the uniform long-time state, $1/L$. The slowest mode that still carries information fades with $\tau_1 = L^2/(\pi^2 D_0)$: 3.2 ms for $L = 8$ µm and $D_0 = 2$ µm²/ms.
     """)
     return
 
@@ -1049,7 +1051,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** The mode sum, Eq. (1.17), is cut off after $N$ terms. With too few, the curve shows ripples that come from the cut-off, not from diffusion. *Enough modes* means that adding more no longer changes the curve visibly. Predict first: for $L = 10$ µm and $D = 2$ µm²/ms, about how many modes are enough at $t = 0.1$ ms? And at $t = 10$ ms? Check by typing these times in the box and moving the $N$ slider.
+    **(a)** The mode sum, Eq. (1.17), is cut off after $N$ terms. With too few, the curve shows ripples that come from the cut-off, not from diffusion. *Enough modes* means that adding more no longer changes the curve visibly. Predict first: for $L = 10$ µm and $D_0 = 2$ µm²/ms, about how many modes are enough at $t = 0.1$ ms? And at $t = 10$ ms? Check by typing these times in the box and moving the $N$ slider.
 
     **(b)** At short times the walls have not been felt yet. Which curve should the propagator then match?
 
@@ -1061,13 +1063,13 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ Mode $n$ still changes the curve while $e^{-D\lambda_n t}$ is not negligible, say $D\lambda_n t \lesssim 5$ ($e^{-5} < 1\%$). Modes beyond that have faded; leaving them out changes nothing visible.
-    ⇒ With $\lambda_n = (n\pi/L)^2$: $n \lesssim \dfrac{L}{\pi}\sqrt{\dfrac{5}{Dt}}$.
+    **(a)** ⇒ Mode $n$ still changes the curve while $e^{-D_0\lambda_n t}$ is not negligible, say $D_0\lambda_n t \lesssim 5$ ($e^{-5} < 1\%$). Modes beyond that have faded; leaving them out changes nothing visible.
+    ⇒ With $\lambda_n = (n\pi/L)^2$: $n \lesssim \dfrac{L}{\pi}\sqrt{\dfrac{5}{D_0t}}$.
     ⇒ $t = 0.1$ ms: $n \approx \frac{10}{\pi}\sqrt{25} \approx 16$. $\ t = 10$ ms: $n \approx \frac{10}{\pi}\sqrt{0.25} \approx 2$.
 
-    **(b)** The free Gaussian of Exercise 1, centred at $x_0$, as long as $\sqrt{2Dt}$ is small compared with the distance from $x_0$ to the nearest wall. Move $x_0$ close to a wall and you see the reflected part appear first there.
+    **(b)** The free Gaussian of Exercise 1, centred at $x_0$, as long as $\sqrt{2D_0t}$ is small compared with the distance from $x_0$ to the nearest wall. Move $x_0$ close to a wall and you see the reflected part appear first there.
 
-    **(c)** ⇒ From (a), $N\propto L/\sqrt{Dt}$: the number of modes, and with it the computing time, grows as the time gets shorter.
+    **(c)** ⇒ From (a), $N\propto L/\sqrt{D_0t}$: the number of modes, and with it the computing time, grows as the time gets shorter.
     ⇒ At long times only a handful of modes survive, so eigenmode methods are cheap exactly where diffusion has explored the whole pore. At short times you need many modes to build a narrow peak. There, a free Gaussian (or a random walk) is the natural description. You will see this trade-off again in Chapters 2 and 5.
     """)
     return
@@ -1076,7 +1078,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(takeaway):
     takeaway(r"""
-    In a bounded domain every concentration pattern is a sum of eigenmodes $u_n$, each fading as $e^{-D\lambda_nt}$ → the geometry and the interface conditions go into the modes, the initial condition only into their weights. The propagator follows, Eq. (1.17), and the slowest non-uniform mode sets the time $\tau_1 = 1/(D\lambda_1)$ after which the pore has been explored.
+    In a bounded domain every concentration pattern is a sum of eigenmodes $u_n$, each fading as $e^{-D_0\lambda_nt}$ → the geometry and the interface conditions go into the modes, the initial condition only into their weights. The propagator follows, Eq. (1.17), and the slowest non-uniform mode sets the time $\tau_1 = 1/(D_0\lambda_1)$ after which the pore has been explored.
     """)
     return
 
@@ -1086,7 +1088,7 @@ def _(mo):
     mo.md(r"""
     ## 1.1.6 Mean-squared displacement and diffusivity
 
-    With the propagator in hand, every average over the molecules is an integral. The simplest is the **mean-squared displacement** (MSD): the squared displacement $r = x(t) - x_0$, averaged over all molecules, $\langle r^2\rangle_{x,x_0} = \int r^2\,\bar P(r,t)\,dr$. It says how far, on average, the molecules have spread after a time $t$. Without walls it grows as $2Dt$ for ever (Exercise 1); between two walls it cannot.
+    With the propagator in hand, every average over the molecules is an integral. The simplest is the **mean-squared displacement** (MSD): the squared displacement $r = x(t) - x_0$, averaged over all molecules, $\langle r^2\rangle_{x,x_0} = \int r^2\,\bar P(r,t)\,dr$. It says how far, on average, the molecules have spread after a time $t$. Without walls it grows as $2D_0t$ for ever (Exercise 1); between two walls it cannot.
 
     A **diffusivity** turns the MSD back into µm²/ms. With walls the MSD is no longer a straight line in $t$, and there are two ways to read a diffusivity off it.
 
@@ -1106,7 +1108,7 @@ def _(mo):
 
     $$D_{\text{eff}}(t) = \frac1t\int_0^tD_{\text{inst}}(t')\,dt' .\tag{1.20}$$
 
-    → The effective diffusivity is the **running average** of the instantaneous one. It remembers the whole history since $t = 0$, so it changes more slowly. Without walls both equal $D$ at all times.
+    → The effective diffusivity is the **running average** of the instantaneous one. It remembers the whole history since $t = 0$, so it changes more slowly. Without walls both equal $D_0$ at all times.
 
     → $D_{\text{eff}}$ is what a measurement with diffusion time $t$ and short pulses gives (Section 1.2, Chapter 3). $D_{\text{inst}}$ shows more directly *when* the structure is felt ([Novikov et al. 2019](https://doi.org/10.1002/nbm.3998)).
     """)
@@ -1122,11 +1124,11 @@ def _(exercise):
 
     Using the propagator, show that
 
-    $$\langle (x - x_0)^2\rangle_{x,x_0}(t) = \frac{L^2}{6} - \frac{16L^2}{\pi^4}\sum_{n\ \text{odd}}\frac{e^{-D(n\pi/L)^2 t}}{n^4},\tag{1.22}$$
+    $$\langle (x - x_0)^2\rangle_{x,x_0}(t) = \frac{L^2}{6} - \frac{16L^2}{\pi^4}\sum_{n\ \text{odd}}\frac{e^{-D_0(n\pi/L)^2 t}}{n^4},\tag{1.22}$$
 
     and that it tends to $L^2/6$ at long times. (In the random-walk notebook the walkers between two walls levelled off at $L^2/6$. Here is where that number comes from.) This is part **(a)**.
 
-    **(b)** From Eq. (1.22), find $D_{\text{inst}}(t)$ and $D_{\text{eff}}(t)$ for the slab. Check that both start at $D$. How does each fall at long times?
+    **(b)** From Eq. (1.22), find $D_{\text{inst}}(t)$ and $D_{\text{eff}}(t)$ for the slab. Check that both start at $D_0$. How does each fall at long times?
     """, "4 · Mean-squared displacement and diffusivities in a slab", why=r"""The MSD and the diffusivities read off it are what a diffusion measurement reports. Computing them exactly for a slab shows how walls make the diffusivity depend on time, where the $L^2/6$ plateau comes from, and gives a check for any simulation.""")
     return
 
@@ -1136,7 +1138,7 @@ def _(hint):
     hint(r"""
     - Expand the square: $\langle(x-x_0)^2\rangle_{x,x_0} = \langle x^2\rangle_{x,x_0} + \langle x_0^2\rangle_{x,x_0} - 2\langle x\,x_0\rangle_{x,x_0}$.
     - Uniform start and reflecting walls mean the walkers stay uniform at all times, so $\langle x^2\rangle_{x,x_0} = \langle x_0^2\rangle_{x,x_0} = L^2/3$.
-    - $\langle x\,x_0\rangle_{x,x_0} = \frac1L\iint x\,x_0\,P(x|x_0,t)\,dx\,dx_0$. Insert the mode sum: each mode contributes $\frac1L\big(\int_0^L x\,u_n\,dx\big)^2 e^{-D\lambda_n t}$.
+    - $\langle x\,x_0\rangle_{x,x_0} = \frac1L\iint x\,x_0\,P(x|x_0,t)\,dx\,dx_0$. Insert the mode sum: each mode contributes $\frac1L\big(\int_0^L x\,u_n\,dx\big)^2 e^{-D_0\lambda_n t}$.
     - (b) Differentiate term by term for Eq. (1.19). At $t = 0$ you need $\sum_{n\ \text{odd}}n^{-2} = \pi^2/8$. At long times, which term of each expression is left?
     """)
     return
@@ -1147,7 +1149,7 @@ def _(answer):
     answer(r"""
     **(a)** ⇒ $\langle x^2\rangle_{x,x_0} = \langle x_0^2\rangle_{x,x_0} = \frac1L\int_0^L x^2dx = \frac{L^2}{3}$.
 
-    ⇒ $\langle x\,x_0\rangle_{x,x_0} = \frac1L\sum_n e^{-D\lambda_n t}\left(\int_0^L x\,u_n(x)\,dx\right)^2$.
+    ⇒ $\langle x\,x_0\rangle_{x,x_0} = \frac1L\sum_n e^{-D_0\lambda_n t}\left(\int_0^L x\,u_n(x)\,dx\right)^2$.
 
     ⇒ $n=0$: $\int_0^L x/\sqrt L\,dx = L^{3/2}/2$, giving $\frac1L\cdot\frac{L^3}{4} = \frac{L^2}{4}$.
 
@@ -1155,19 +1157,19 @@ def _(answer):
 
     ⇒ Put together:
 
-    $$\langle(x-x_0)^2\rangle_{x,x_0} = \frac{2L^2}{3} - 2\left[\frac{L^2}{4} + \sum_{n\ \text{odd}}\frac{8L^2}{(n\pi)^4}e^{-D\lambda_n t}\right] = \frac{L^2}{6} - \frac{16L^2}{\pi^4}\sum_{n\ \text{odd}}\frac{e^{-D\lambda_n t}}{n^4}.$$
+    $$\langle(x-x_0)^2\rangle_{x,x_0} = \frac{2L^2}{3} - 2\left[\frac{L^2}{4} + \sum_{n\ \text{odd}}\frac{8L^2}{(n\pi)^4}e^{-D_0\lambda_n t}\right] = \frac{L^2}{6} - \frac{16L^2}{\pi^4}\sum_{n\ \text{odd}}\frac{e^{-D_0\lambda_n t}}{n^4}.$$
 
     → Check $t=0$: $\sum_{n\ \text{odd}} n^{-4} = \pi^4/96$, so the MSD is $L^2/6 - L^2/6 = 0$. ✓
     → $t\to\infty$: all exponentials vanish and the MSD is $L^2/6$: start and end positions have become independent, each uniform in the slab.
     → The weights $8L^2/(n\pi)^4$ fall as $n^{-4}$: the first mode carries 98.6% of the total. Remember this. Exercise 5 shows where they come from, and Chapter 2 meets the same weights again.
 
-    **(b)** ⇒ Instantaneous: $\dfrac{d}{dt}e^{-D(n\pi/L)^2t} = -D\dfrac{n^2\pi^2}{L^2}e^{-D(n\pi/L)^2t}$, so
+    **(b)** ⇒ Instantaneous: $\dfrac{d}{dt}e^{-D_0(n\pi/L)^2t} = -D_0\dfrac{n^2\pi^2}{L^2}e^{-D_0(n\pi/L)^2t}$, so
 
-    $$D_{\text{inst}}(t) = \frac12\cdot\frac{16L^2}{\pi^4}\sum_{n\ \text{odd}}\frac{D\,n^2\pi^2}{L^2\,n^4}e^{-D(n\pi/L)^2t} = \frac{8D}{\pi^2}\sum_{n\ \text{odd}}\frac{e^{-D(n\pi/L)^2t}}{n^2}.$$
+    $$D_{\text{inst}}(t) = \frac12\cdot\frac{16L^2}{\pi^4}\sum_{n\ \text{odd}}\frac{D_0\,n^2\pi^2}{L^2\,n^4}e^{-D_0(n\pi/L)^2t} = \frac{8D_0}{\pi^2}\sum_{n\ \text{odd}}\frac{e^{-D_0(n\pi/L)^2t}}{n^2}.$$
 
-    ⇒ $t = 0$: $\frac{8D}{\pi^2}\cdot\frac{\pi^2}{8} = D$. ✓ Long times: only $n = 1$ is left, $D_{\text{inst}}\approx\frac{8D}{\pi^2}e^{-t/\tau_1}$ with $\tau_1 = L^2/(\pi^2D)$: an **exponential** decay to zero.
+    ⇒ $t = 0$: $\frac{8D_0}{\pi^2}\cdot\frac{\pi^2}{8} = D_0$. ✓ Long times: only $n = 1$ is left, $D_{\text{inst}}\approx\frac{8D_0}{\pi^2}e^{-t/\tau_1}$ with $\tau_1 = L^2/(\pi^2D_0)$: an **exponential** decay to zero.
 
-    ⇒ Effective: divide Eq. (1.22) by $2t$. For small $t$ it is $D$ (the MSD starts as $2Dt$). At long times the sum has faded and $D_{\text{eff}}\approx\dfrac{L^2}{12\,t}$: only a **power-law** decay, $\propto1/t$.
+    ⇒ Effective: divide Eq. (1.22) by $2t$. For small $t$ it is $D_0$ (the MSD starts as $2D_0t$). At long times the sum has faded and $D_{\text{eff}}\approx\dfrac{L^2}{12\,t}$: only a **power-law** decay, $\propto1/t$.
 
     → The cloud stops spreading after a few $\tau_1$, and $D_{\text{inst}}$ shows that at once. $D_{\text{eff}}$ keeps averaging over the early free spreading, so it falls only as $1/t$ (Eq. 1.20).
     """)
@@ -1177,7 +1179,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(mo):
     msd_L = mo.ui.slider(4, 20, step=1, value=8, label="Slab width L (µm)", show_value=True)
-    msd_D = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D (µm²/ms)", show_value=True)
+    msd_D = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D₀ (µm²/ms)", show_value=True)
     msd_t = mo.ui.slider(0.05, 3.0, step=0.05, value=0.5, label="time t / τ₁", show_value=True)
     mo.hstack([msd_L, msd_D, msd_t], justify="start", gap=2, wrap=True)
     return msd_D, msd_L, msd_t
@@ -1202,7 +1204,7 @@ def _(C_ALT, C_FREE, C_MAIN, mo, msd_D, msd_L, msd_t, np, plt):
     _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(10.5, 3.9))
     # left: linear axes, chord and tangent at the chosen time
     _tl = np.linspace(1e-4, 3.2 * _tau1, 400)
-    _a1.plot(_tl, 2 * _D * _tl, color=C_FREE, ls="--", lw=1, label="free: 2Dt")
+    _a1.plot(_tl, 2 * _D * _tl, color=C_FREE, ls="--", lw=1, label="free: 2D₀t")
     _a1.plot(_tl, _msd(_tl), color=C_MAIN, lw=2.2, label="slab, Eq. (1.22)")
     _a1.axhline(_L**2 / 6, color="0.5", lw=1, ls=":", label="L²/6")
     _a1.plot([0, _t0], [0, _m0], color=C_ALT, lw=1.6, label=f"chord: slope 2D_eff")
@@ -1214,17 +1216,17 @@ def _(C_ALT, C_FREE, C_MAIN, mo, msd_D, msd_L, msd_t, np, plt):
 
     # right: both diffusivities against time
     _tt = np.logspace(np.log10(0.01 * _tau1), np.log10(30 * _tau1), 400)
-    _a2.semilogx(_tt, _msd(_tt) / (2 * _tt) / _D, color=C_ALT, lw=2.2, label="D_eff / D  (chord), Eq. (1.18)")
-    _a2.semilogx(_tt, _dinst(_tt) / _D, color="k", lw=1.6, label="D_inst / D  (tangent), Eq. (1.19)")
+    _a2.semilogx(_tt, _msd(_tt) / (2 * _tt) / _D, color=C_ALT, lw=2.2, label="D_eff / D₀  (chord), Eq. (1.18)")
+    _a2.semilogx(_tt, _dinst(_tt) / _D, color="k", lw=1.6, label="D_inst / D₀  (tangent), Eq. (1.19)")
     _a2.semilogx(_tt, _L**2 / (12 * _tt) / _D, color=C_ALT, lw=0.8, ls=":", label="L²/(12t): long-time D_eff")
     _a2.axvline(_tau1, color="0.5", lw=0.8, ls=":")
     _a2.text(_tau1, 1.02, " τ₁", fontsize=9, color="0.4")
     _a2.plot([_t0, _t0], [_de0 / _D, _di0 / _D], "o", color=C_ALT, mec="k", ms=6)
-    _a2.set(xlabel="t (ms)", ylabel="diffusivity / D", ylim=(0, 1.1), title="Effective and instantaneous diffusivity")
+    _a2.set(xlabel="t (ms)", ylabel="diffusivity / D₀", ylim=(0, 1.1), title="Effective and instantaneous diffusivity")
     _a2.legend(frameon=False, fontsize=7.5, loc="lower left")
     _fig.tight_layout()
     mo.vstack([_fig, mo.md(
-        f"τ₁ = L²/(π²D) = **{_tau1:.2f} ms**; at t = **{_t0:.2f} ms**: D_eff = **{_de0:.2f}** µm²/ms, D_inst = **{_di0:.2f}** µm²/ms."
+        f"τ₁ = L²/(π²D₀) = **{_tau1:.2f} ms**; at t = **{_t0:.2f} ms**: D_eff = **{_de0:.2f}** µm²/ms, D_inst = **{_di0:.2f}** µm²/ms."
     )])
     return
 
@@ -1232,7 +1234,7 @@ def _(C_ALT, C_FREE, C_MAIN, mo, msd_D, msd_L, msd_t, np, plt):
 @app.cell(hide_code=True)
 def _(takeaway):
     takeaway(r"""
-    Two diffusivities come from the MSD: the effective one, MSD$/2t$ (chord), and the instantaneous one, half its slope (tangent); the first is the running average of the second → in a slab the MSD levels off at $L^2/6$, so $D_{\text{inst}}$ drops to zero exponentially, with one time scale $\tau_1 = L^2/(\pi^2D)$ (the first mode carries 98.6%), while $D_{\text{eff}}$ falls only as $L^2/(12t)$.
+    Two diffusivities come from the MSD: the effective one, MSD$/2t$ (chord), and the instantaneous one, half its slope (tangent); the first is the running average of the second → in a slab the MSD levels off at $L^2/6$, so $D_{\text{inst}}$ drops to zero exponentially, with one time scale $\tau_1 = L^2/(\pi^2D_0)$ (the first mode carries 98.6%), while $D_{\text{eff}}$ falls only as $L^2/(12t)$.
     """)
     return
 
@@ -1275,7 +1277,7 @@ def _(maths):
 
     → **The Laplacian in the same basis.** $-\nabla^2u_m = \lambda_mu_m$, so $\int u_n(-\nabla^2u_m)\,dx = \lambda_m\delta_{nm}$: a diagonal matrix $\Lambda$. That is why the modes were chosen: diffusion does not mix them.
 
-    → The gradient term of the signal multiplies the magnetization by $x$ (Section 1.2), so it acts through $\mathbf B$, which is not diagonal. The Bloch–Torrey equation then becomes $d\mathbf c/dt = -(D\Lambda + i\gamma g(t)\,\mathbf B)\,\mathbf c$: the matrix method of Chapter 2, Eq. (2.2). Keeping $N$ modes makes these $N\times N$ matrices (Exercise 3).
+    → The gradient term of the signal multiplies the magnetization by $x$ (Section 1.2), so it acts through $\mathbf B$, which is not diagonal. The Bloch–Torrey equation then becomes $d\mathbf c/dt = -(D_0\Lambda + i\gamma g(t)\,\mathbf B)\,\mathbf c$: the matrix method of Chapter 2, Eq. (2.2). Keeping $N$ modes makes these $N\times N$ matrices (Exercise 3).
     """, title="Recap: projecting onto the eigenbasis")
     return
 
@@ -1374,12 +1376,12 @@ def _(mo):
 
     | Geometry | Eigenmodes | Wall condition fixes | Eigenvalues | Radial normalisation | First non-zero root | Slowest time $\tau_1$ |
     | --- | --- | --- | --- | --- | --- | --- |
-    | Slab $0\le x\le L$ | $\cos\dfrac{n\pi x}{L}$ | $\sin(n\pi)=0$ | $\left(\dfrac{n\pi}{L}\right)^2$ | $\int_0^L\cos^2 = L/2$ | $\pi$ (with $L$) | $\dfrac{L^2}{\pi^2 D}=0.101\,\dfrac{L^2}{D}$ |
-    | Cylinder, radius $R$ (cross-section) | $J_m\!\left(\dfrac{\alpha_{mk}s}{R}\right)\cos m\theta,\ \sin m\theta$ | $J_m'(\alpha_{mk})=0$ | $\left(\dfrac{\alpha_{mk}}{R}\right)^2$ | $\int_0^R J_m^2\,s\,ds = \dfrac{R^2}{2}\left(1-\dfrac{m^2}{\alpha^2}\right)J_m(\alpha)^2$ | $\alpha_{11} = 1.8412$ | $\dfrac{R^2}{1.8412^2 D}=0.295\,\dfrac{R^2}{D}$ |
-    | Cylindrical surface, radius $R$ (the circle across the axis) | $\cos n\phi,\ \sin n\phi$ (each $\lambda$ twice) | periodic in $\phi$: there is no wall | $\dfrac{n^2}{R^2}$ | $\int_0^{2\pi R}\cos^2 n\phi\,d\ell = \pi R$ | $n = 1$ | $\dfrac{R^2}{D}$ |
-    | Concentric cylindrical surfaces $R_1 < \dots < R_N$, impermeable | the modes of each circle separately | periodic on each circle | $\dfrac{n^2}{R_i^2}$; $\lambda = 0$ once per layer | share of molecules in layer $i$: $w_i = R_i/\sum_jR_j$ | $n = 1$ on the outer layer | $\dfrac{R_N^2}{D}$ |
-    | Annulus $R_{\text{in}}\le s\le R_{\text{out}}$ (a layer of finite thickness) | $\big[J_m(ks)Y_m'(kR_{\text{in}}) - Y_m(ks)J_m'(kR_{\text{in}})\big]\cos m\theta$ | $\partial_su = 0$ at both radii | $k^2$ | numerical | thin layer: $k\to1/R$ | thin layer: $\to R^2/D$ |
-    | Sphere, radius $R$ | $j_l\!\left(\dfrac{\alpha_{lk}s}{R}\right)Y_{lm}(\theta,\phi)$ | $j_l'(\alpha_{lk})=0$ | $\left(\dfrac{\alpha_{lk}}{R}\right)^2$ | $\int_0^R j_l^2\,s^2ds = \dfrac{R^3}{2}\left(1-\dfrac{l(l+1)}{\alpha^2}\right)j_l(\alpha)^2$ | $\alpha_{11} = 2.0816$ | $\dfrac{R^2}{2.0816^2 D}=0.231\,\dfrac{R^2}{D}$ |
+    | Slab $0\le x\le L$ | $\cos\dfrac{n\pi x}{L}$ | $\sin(n\pi)=0$ | $\left(\dfrac{n\pi}{L}\right)^2$ | $\int_0^L\cos^2 = L/2$ | $\pi$ (with $L$) | $\dfrac{L^2}{\pi^2 D_0}=0.101\,\dfrac{L^2}{D_0}$ |
+    | Cylinder, radius $R$ (cross-section) | $J_m\!\left(\dfrac{\alpha_{mk}s}{R}\right)\cos m\theta,\ \sin m\theta$ | $J_m'(\alpha_{mk})=0$ | $\left(\dfrac{\alpha_{mk}}{R}\right)^2$ | $\int_0^R J_m^2\,s\,ds = \dfrac{R^2}{2}\left(1-\dfrac{m^2}{\alpha^2}\right)J_m(\alpha)^2$ | $\alpha_{11} = 1.8412$ | $\dfrac{R^2}{1.8412^2 D_0}=0.295\,\dfrac{R^2}{D_0}$ |
+    | Cylindrical surface, radius $R$ (the circle across the axis) | $\cos n\phi,\ \sin n\phi$ (each $\lambda$ twice) | periodic in $\phi$: there is no wall | $\dfrac{n^2}{R^2}$ | $\int_0^{2\pi R}\cos^2 n\phi\,d\ell = \pi R$ | $n = 1$ | $\dfrac{R^2}{D_0}$ |
+    | Concentric cylindrical surfaces $R_1 < \dots < R_N$, impermeable | the modes of each circle separately | periodic on each circle | $\dfrac{n^2}{R_i^2}$; $\lambda = 0$ once per layer | share of molecules in layer $i$: $w_i = R_i/\sum_jR_j$ | $n = 1$ on the outer layer | $\dfrac{R_N^2}{D_0}$ |
+    | Annulus $R_{\text{in}}\le s\le R_{\text{out}}$ (a layer of finite thickness) | $\big[J_m(ks)Y_m'(kR_{\text{in}}) - Y_m(ks)J_m'(kR_{\text{in}})\big]\cos m\theta$ | $\partial_su = 0$ at both radii | $k^2$ | numerical | thin layer: $k\to1/R$ | thin layer: $\to R^2/D_0$ |
+    | Sphere, radius $R$ | $j_l\!\left(\dfrac{\alpha_{lk}s}{R}\right)Y_{lm}(\theta,\phi)$ | $j_l'(\alpha_{lk})=0$ | $\left(\dfrac{\alpha_{lk}}{R}\right)^2$ | $\int_0^R j_l^2\,s^2ds = \dfrac{R^3}{2}\left(1-\dfrac{l(l+1)}{\alpha^2}\right)j_l(\alpha)^2$ | $\alpha_{11} = 2.0816$ | $\dfrac{R^2}{2.0816^2 D_0}=0.231\,\dfrac{R^2}{D_0}$ |
 
     $J_m$, $Y_m$ are Bessel functions of the first and second kind, $j_l$ spherical Bessel functions, $Y_{lm}$ spherical harmonics. Along a cylinder's axis diffusion is free, so a cylinder is a disk in the cross-section times free diffusion along $z$. The surface rows are explained at the end of this section.
 
@@ -1489,7 +1491,7 @@ def _(jn_zeros, jnp_zeros, jv, np, plt):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    Take $D = 2$ µm²/ms. Compute the slowest decay time $\tau_1$ for
+    Take $D_0 = 2$ µm²/ms. Compute the slowest decay time $\tau_1$ for
     (i) a slab with $L = 8$ µm, (ii) a cylinder with **radius** $R = 5$ µm, (iii) a sphere with radius $R = 5$ µm.
 
     In which pores have the molecules explored the whole pore after 20 ms? What does that mean for what any observation at 20 ms can tell you about pore *size*?
@@ -1500,9 +1502,9 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    ⇒ Slab: $\tau_1 = L^2/(\pi^2 D) = 64/(9.87\times 2) = $ **3.2 ms**.
-    ⇒ Cylinder: $\tau_1 = R^2/(\alpha_{11}^2 D) = 25/(3.390\times 2) = $ **3.7 ms**.
-    ⇒ Sphere: $\tau_1 = R^2/(\alpha_{11}^2 D) = 25/(4.333\times 2) = $ **2.9 ms**.
+    ⇒ Slab: $\tau_1 = L^2/(\pi^2 D_0) = 64/(9.87\times 2) = $ **3.2 ms**.
+    ⇒ Cylinder: $\tau_1 = R^2/(\alpha_{11}^2 D_0) = 25/(3.390\times 2) = $ **3.7 ms**.
+    ⇒ Sphere: $\tau_1 = R^2/(\alpha_{11}^2 D_0) = 25/(4.333\times 2) = $ **2.9 ms**.
 
     → All three are much shorter than 20 ms: after a few $\tau_1$ every non-uniform mode has faded and the molecules have explored the whole pore: the long-time (**fully restricted**) regime. Their positions are then uniform and independent of where they started, so an observation depends on size only through a few numbers such as $\langle x^2\rangle_x$ in the pore, not through details of the shape.
 
@@ -1526,9 +1528,9 @@ def _(mo, t_check):
     if t_check.value is None:
         _out = mo.md("")
     elif t_check.value == "It grows 4×":
-        _out = mo.callout(mo.md("**Yes.** τ₁ ∝ L²/D: diffusion covers a distance ℓ in a time ∝ ℓ². Twice the size needs four times as long."), kind="success")
+        _out = mo.callout(mo.md("**Yes.** τ₁ ∝ L²/D₀: diffusion covers a distance ℓ in a time ∝ ℓ². Twice the size needs four times as long."), kind="success")
     else:
-        _out = mo.callout(mo.md("**Not quite.** Look at the table: every τ₁ is (size)²/D times a number. Check it with the L slider above."), kind="warn")
+        _out = mo.callout(mo.md("**Not quite.** Look at the table: every τ₁ is (size)²/D₀ times a number. Check it with the L slider above."), kind="warn")
     _out
     return
 
@@ -1544,7 +1546,7 @@ def _(mo):
 
     $$u_0 = \frac{1}{\sqrt{2\pi R}},\qquad u_n = \frac{\cos n\phi}{\sqrt{\pi R}},\ \frac{\sin n\phi}{\sqrt{\pi R}},\qquad \lambda_n = \frac{n^2}{R^2}\quad(n\ge1,\ \text{each twice}).\tag{1.27}$$
 
-    The slowest decay time is $\tau_1 = R^2/D$, about 3.4 times longer than for the inside of a disk of the same radius ($0.295\,R^2/D$): a molecule on the rim cannot cut across, it has to go around.
+    The slowest decay time is $\tau_1 = R^2/D_0$, about 3.4 times longer than for the inside of a disk of the same radius ($0.295\,R^2/D_0$): a molecule on the rim cannot cut across, it has to go around.
 
     **Concentric layers.** The walls between layers are impermeable, so the modes of the whole sheath are simply the modes of each circle, and every layer keeps its own uniform mode (the $\kappa = 0$ case of the next section). A uniform start puts in layer $i$ a share of the molecules proportional to its circumference, and anything summed over the sheath is a weighted sum over the layers:
 
@@ -1590,7 +1592,7 @@ def _(C_ALT, C_MAIN, gratio5, mo, nlay5, np, plt, rout5):
     _a2.bar(_r, _w, width=0.7 * (_rout - _rin) / max(_N - 1, 1), color=C_MAIN, alpha=0.7, label="weight w_i = R_i / Σ R_j")
     _a2.set(xlabel="layer radius R_i (µm)", ylabel="share of the molecules", title="Outer layers weigh more, and are slower")
     _t2 = _a2.twinx()
-    _t2.plot(_r, _tau, "o-", color=C_ALT, ms=3, label="τ₁ = r²/D")
+    _t2.plot(_r, _tau, "o-", color=C_ALT, ms=3, label="τ₁ = r²/D₀")
     _t2.set_ylabel("slowest decay time τ₁ (ms)", color=C_ALT)
     _t2.grid(False)
     _h1, _l1 = _a2.get_legend_handles_labels()
@@ -1604,7 +1606,7 @@ def _(C_ALT, C_MAIN, gratio5, mo, nlay5, np, plt, rout5):
             _fig,
             mo.md(
                 f"Radius-weighted mean Σwᵢrᵢ (the 2025 effective-radius approximation) = **{_rw:.3f} µm**, against the plain mean (r_in + r_out)/2 = "
-                f"{(_rin + _rout) / 2:.3f} µm. τ₁ runs from {_tau[0]:.2f} to {_tau[-1]:.2f} ms with D = {_D} µm²/ms. "
+                f"{(_rin + _rout) / 2:.3f} µm. τ₁ runs from {_tau[0]:.2f} to {_tau[-1]:.2f} ms with D₀ = {_D} µm²/ms. "
                 f"With 7.5 nm between layers, this sheath would hold about **{int(round((_rout - _rin) / 0.0075)) + 1} layers**."
             ),
         ]
@@ -1619,7 +1621,7 @@ def _(exercise):
 
     **(b)** Molecules are spread uniformly over a stack of concentric cylindrical surfaces of equal length. Show that layer $i$ holds a share $w_i = R_i/\sum_j R_j$ of them.
 
-    **(c)** For $R = 1$ µm and $D = 0.8$ µm²/ms, compare $\tau_1$ on the surface with $\tau_1$ inside a solid cylinder of the same radius.
+    **(c)** For $R = 1$ µm and $D_0 = 0.8$ µm²/ms, compare $\tau_1$ on the surface with $\tau_1$ inside a solid cylinder of the same radius.
     """, "7 · Modes on a cylindrical surface", why=r"""Myelin water diffuses on thin wrapped layers, not in a volume. This exercise shows how the same mode machinery handles a surface and how to weight many layers: the basis for models of the myelin sheath radius.""")
     return
 
@@ -1635,7 +1637,7 @@ def _(answer):
     **(b)** ⇒ The number of molecules in a layer is density × area, and the area of a cylindrical surface of length $H$ is $2\pi R_iH$. With equal density and length, layer $i$ holds a fraction $2\pi R_iH/\sum_j 2\pi R_jH = R_i/\sum_j R_j$.
     ⇒ The layers do not exchange molecules, so anything summed over the sheath is the weighted sum of the layer values.
 
-    **(c)** ⇒ Surface: $\tau_1 = R^2/D = 1/0.8 = 1.25$ ms. Solid cylinder: $\tau_1 = R^2/(1.8412^2 D) = 1/(3.39\times0.8) = 0.37$ ms.
+    **(c)** ⇒ Surface: $\tau_1 = R^2/D_0 = 1/0.8 = 1.25$ ms. Solid cylinder: $\tau_1 = R^2/(1.8412^2 D_0) = 1/(3.39\times0.8) = 0.37$ ms.
     → The surface is 3.4 times slower to "forget" where a molecule started. In the long-time limit the variance of $x$ is $R^2/2$ on the surface and $R^2/4$ inside the cylinder, so the surface also looks larger. Water on the sheath and water inside the axon diffuse differently, even at the same radius.
     """)
     return
@@ -1674,7 +1676,7 @@ def _(mo):
 
     ① A Gaussian has $\kappa_n = 0$ for every $n\ge3$. The higher cumulants therefore measure directly how far a distribution is from a Gaussian.
 
-    ② Cumulants **add** for independent contributions: if $r = r_a + r_b$ with $r_a$, $r_b$ independent, then $\kappa_n = \kappa_n^{(a)} + \kappa_n^{(b)}$ (panel below); moments do not. A free walk over a time $t$ is a sum of independent steps, so its variance grows in proportion to $t$: the $2Dt$ of Exercise 1. Relative to the variance, the higher cumulants of a sum of $N$ steps shrink as $N^{1-n/2}$: the **central limit theorem**, which is why free random walks look Gaussian. Walls make later steps depend on earlier ones, and that is how they produce a non-Gaussian shape.
+    ② Cumulants **add** for independent contributions: if $r = r_a + r_b$ with $r_a$, $r_b$ independent, then $\kappa_n = \kappa_n^{(a)} + \kappa_n^{(b)}$ (panel below); moments do not. A free walk over a time $t$ is a sum of independent steps, so its variance grows in proportion to $t$: the $2D_0t$ of Exercise 1. Relative to the variance, the higher cumulants of a sum of $N$ steps shrink as $N^{1-n/2}$: the **central limit theorem**, which is why free random walks look Gaussian. Walls make later steps depend on earlier ones, and that is how they produce a non-Gaussian shape.
 
     ③ They are what a measurement gives: Section 1.2 shows that the logarithm of the signal is the cumulant series of Eq. (1.31), order by order.
 
@@ -1716,7 +1718,7 @@ def _(C_ALT, C_FREE, C_MAIN, mo, np, plt):
     _fig.legend(*_a1.get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False, fontsize=8)
     _fig.tight_layout(rect=(0, 0.08, 1, 1))
     mo.vstack([_fig, mo.md(
-        "All three have variance $\\sigma^2 = 1$, so the same $\\kappa_2$ and the same $D$. Only $\\kappa_4$, and so $K$, tells them apart. "
+        "All three have variance $\\sigma^2 = 1$, so the same $\\kappa_2$ and the same diffusivity. Only $\\kappa_4$, and so $K$, tells them apart. "
         "The mix (positive $K$) is what two pools with different diffusivities give (Sections 1.1.10 and 1.1.12); "
         "the triangle (negative $K$) is the distribution of $x - x_0$ when both are uniform in a slab, the long-time limit of Exercise 8."
     )])
@@ -1776,7 +1778,7 @@ def _(maths):
 
     ⇒ Expand: $\langle r^2\rangle_{x,x_0} = 2\langle y^2\rangle_{x,x_0} - 2\langle y\,y_0\rangle_{x,x_0}$ and $\langle r^4\rangle_{x,x_0} = 2\langle y^4\rangle_{x,x_0} - 8\langle y^3y_0\rangle_{x,x_0} + 6\langle y^2y_0^2\rangle_{x,x_0}$ (using $\langle y^3y_0\rangle_{x,x_0} = \langle y\,y_0^3\rangle_{x,x_0}$, because $P$ is symmetric in $x$ and $x_0$).
 
-    ⇒ Each mixed average is a mode sum, as in Exercise 4: $\langle f(y)\,g(y_0)\rangle_{x,x_0} = \frac1L\sum_n e^{-D\lambda_n t}\,f_n\,g_n$, with $f_n = \int f\,u_n\,dx$.
+    ⇒ Each mixed average is a mode sum, as in Exercise 4: $\langle f(y)\,g(y_0)\rangle_{x,x_0} = \frac1L\sum_n e^{-D_0\lambda_n t}\,f_n\,g_n$, with $f_n = \int f\,u_n\,dx$.
 
     ⇒ The coefficients of $y$, $y^2$, $y^3$ follow from integrating by parts. With $k_n = n\pi/L$:
 
@@ -1784,7 +1786,7 @@ def _(maths):
 
     and zero otherwise; for $n=0$ only $(y^2)_0 = L^{5/2}/12$ survives.
 
-    → $D(t)/D$ and $K(t)$ depend on $t$ only through $Dt/L^2$: one curve for all slabs.
+    → $D(t)/D_0$ and $K(t)$ depend on $t$ only through $D_0t/L^2$: one curve for all slabs.
     """, title="Computing D(t) and K(t) from the modes")
     return
 
@@ -1834,7 +1836,7 @@ def _(get_cut, mo, set_cut):
 @app.cell(hide_code=True)
 def _(cut_box, cut_slider, mo):
     cu_L = mo.ui.slider(4, 20, step=1, value=10, label="Slab width L (µm)", show_value=True)
-    cu_D = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D (µm²/ms)", show_value=True)
+    cu_D = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D₀ (µm²/ms)", show_value=True)
     mo.vstack([mo.hstack([cu_L, cu_D], justify="start", gap=2), mo.hstack([cut_slider, cut_box], justify="start", gap=2)])
     return cu_D, cu_L
 
@@ -1858,7 +1860,7 @@ def _(C_ALT, C_FREE, C_MAIN, cu_D, cu_L, get_cut, mo, np, plt, slab_cumulants):
     _same = np.exp(-_rr**2 / (2 * _var)) / np.sqrt(2 * np.pi * _var)
 
     _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(11, 4.1), gridspec_kw={"width_ratios": [1, 1.1]})
-    _a1.plot(_rr, _free, color=C_FREE, lw=1.4, ls="--", label="free Gaussian, variance 2Dt")
+    _a1.plot(_rr, _free, color=C_FREE, lw=1.4, ls="--", label="free Gaussian, variance 2D₀t")
     _a1.plot(_rr, _same, color=C_ALT, lw=1.4, ls=":", label="Gaussian with the slab's variance")
     _a1.fill_between(_r, _P, color=C_MAIN, alpha=0.15, lw=0)
     _a1.plot(_r, _P, color=C_MAIN, lw=2.2, label="slab: P̄(r, t)")
@@ -1871,14 +1873,14 @@ def _(C_ALT, C_FREE, C_MAIN, cu_D, cu_L, get_cut, mo, np, plt, slab_cumulants):
 
     _t = np.logspace(-2, 2.7, 300)
     _d, _K = slab_cumulants(_D * _t / _L**2)
-    _a2.semilogx(_t, _d, color=C_MAIN, lw=2, label="D(t) / D")
+    _a2.semilogx(_t, _d, color=C_MAIN, lw=2, label="D(t) / D₀")
     _a2.semilogx(_t, _K, color=C_ALT, lw=2, label="K(t)")
     _tau = _D * _t / _L**2
     _sh = _tau < 0.1
     _a2.semilogx(_t[_sh], 1 - 8 / (3 * np.sqrt(np.pi)) * np.sqrt(_tau[_sh]), color="k", lw=1.0, ls=(0, (4, 3)),
-                 zorder=4, label="short times: 1 − (8/3√π)√(Dt)/L (on top of D)")
+                 zorder=4, label="short times: 1 − (8/3√π)√(D₀t)/L (on top of D₀)")
     _a2.semilogx(_t[_sh], 16 / (5 * np.sqrt(np.pi)) * np.sqrt(_tau[_sh]), color=C_ALT, lw=1.1, ls="--",
-                 label="short times: (16/5√π)√(Dt)/L")
+                 label="short times: (16/5√π)√(D₀t)/L")
     _a2.axhline(0, color=C_FREE, lw=0.8)
     _a2.axhline(-0.6, color=C_ALT, lw=0.8, ls=":", label="−3/5")
     _a2.axvline(_L**2 / (np.pi**2 * _D), color="k", lw=0.8, ls=":")
@@ -1890,8 +1892,8 @@ def _(C_ALT, C_FREE, C_MAIN, cu_D, cu_L, get_cut, mo, np, plt, slab_cumulants):
     _a2.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     _fig.tight_layout()
     mo.vstack([_fig, mo.md(
-        f"t = **{_t0:.3g} ms**, $Dt/L^2$ = **{_tau0:.3g}**, $\\tau_1$ = {_L**2 / (np.pi**2 * _D):.2f} ms: "
-        f"D(t)/D = **{_d0[0]:.3f}**, K(t) = **{_K0[0]:+.3f}**. "
+        f"t = **{_t0:.3g} ms**, $D_0t/L^2$ = **{_tau0:.3g}**, $\\tau_1$ = {_L**2 / (np.pi**2 * _D):.2f} ms: "
+        f"D(t)/D₀ = **{_d0[0]:.3f}**, K(t) = **{_K0[0]:+.3f}**. "
         "Left: the slab's distribution of displacements, from the modes averaged over a uniform start. "
         "Short times: it is the free Gaussian, slightly sharper (K > 0) because molecules near the walls are held back. "
         "Long times: it becomes the triangle with corners at r = ±L (K = −3/5): no displacement can exceed the slab width."
@@ -1902,7 +1904,7 @@ def _(C_ALT, C_FREE, C_MAIN, cu_D, cu_L, get_cut, mo, np, plt, slab_cumulants):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** *Free diffusion first.* Show that the characteristic function of the free Gaussian $G(r,t)$ is $\langle e^{i\xi r}\rangle_{x\mid x_0} = \int e^{i\xi r}\,G(r,t)\,dr = e^{-\xi^2Dt}$. What does this tell you about all cumulants beyond the variance, and about $K$?
+    **(a)** *Free diffusion first.* Show that the characteristic function of the free Gaussian $G(r,t)$ is $\langle e^{i\xi r}\rangle_{x\mid x_0} = \int e^{i\xi r}\,G(r,t)\,dr = e^{-\xi^2D_0t}$. What does this tell you about all cumulants beyond the variance, and about $K$?
 
     **(b)** At long times the start and end positions are independent, and each is uniform in the slab. Show that $r = x - x_0$ then has a **triangular** distribution on $[-L, L]$, and that its excess kurtosis is $K_\infty = -3/5$.
 
@@ -1916,10 +1918,10 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - **(a)** Complete the square in the exponent: $i\xi r - \frac{r^2}{4Dt} = -\frac{(r - 2i\xi Dt)^2}{4Dt} - \xi^2Dt$. The remaining Gaussian integrates to 1.
+    - **(a)** Complete the square in the exponent: $i\xi r - \frac{r^2}{4D_0t} = -\frac{(r - 2i\xi D_0t)^2}{4D_0t} - \xi^2D_0t$. The remaining Gaussian integrates to 1.
     - **(b)** The density of a sum of two independent variables is the convolution of their densities: two boxes give a triangle. For the moments use symmetry, $\langle r^4\rangle_{x,x_0} = 2\int_0^L r^4\,\frac{L - r}{L^2}\,dr$.
     - **(c)** The characteristic function of a sum of independent variables is the product of theirs. You need $\ln\operatorname{sinc}z = -z^2/6 - z^4/180 - \dots$
-    - **(d)** Split the molecules into two groups: those far from both walls, and those within about $\sqrt{Dt}$ of one.
+    - **(d)** Split the molecules into two groups: those far from both walls, and those within about $\sqrt{D_0t}$ of one.
     """)
     return
 
@@ -1927,11 +1929,11 @@ def _(hint):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ Complete the square: $\langle e^{i\xi r}\rangle_{x\mid x_0} = e^{-\xi^2Dt}\int\frac{1}{\sqrt{4\pi Dt}}e^{-(r - 2i\xi Dt)^2/4Dt}\,dr = e^{-\xi^2Dt}$.
+    **(a)** ⇒ Complete the square: $\langle e^{i\xi r}\rangle_{x\mid x_0} = e^{-\xi^2D_0t}\int\frac{1}{\sqrt{4\pi D_0t}}e^{-(r - 2i\xi D_0t)^2/4D_0t}\,dr = e^{-\xi^2D_0t}$.
 
-    ⇒ Its logarithm, $-\xi^2Dt = -\frac{\xi^2}{2}\,(2Dt)$, stops at $\xi^2$. Only the second cumulant, the variance $2Dt$, is nonzero; every higher cumulant is zero, so $K = 0$ at all times.
+    ⇒ Its logarithm, $-\xi^2D_0t = -\frac{\xi^2}{2}\,(2D_0t)$, stops at $\xi^2$. Only the second cumulant, the variance $2D_0t$, is nonzero; every higher cumulant is zero, so $K = 0$ at all times.
 
-    → Without walls every start is equivalent, so the same holds for all molecules together, $\langle e^{i\xi r}\rangle_{x,x_0} = e^{-\xi^2Dt}$. Any nonzero kurtosis must come from the walls and the structure around the molecules.
+    → Without walls every start is equivalent, so the same holds for all molecules together, $\langle e^{i\xi r}\rangle_{x,x_0} = e^{-\xi^2D_0t}$. Any nonzero kurtosis must come from the walls and the structure around the molecules.
 
     **(b)** ⇒ $x$ and $x_0$ are independent and uniform on $[0, L]$, so $r$ has the convolution of two boxes of height $1/L$:
 
@@ -1951,11 +1953,11 @@ def _(answer):
 
     ⇒ Compare with $-\frac{\xi^2}{2}\kappa_2 + \frac{\xi^4}{24}\kappa_4$: $\kappa_2 = L^2/6$ and $\kappa_4 = -L^4/60$, so $K = \kappa_4/\kappa_2^2 = -36/60 = -3/5$. ✓
 
-    **(d)** ⇒ **Short times.** Most molecules are far from the walls and diffuse freely, with variance $2Dt$. Molecules within about $\sqrt{Dt}$ of a wall are held back and spread less. A mixture of zero-mean Gaussians with different variances $\sigma^2$ has $K = 3\,\mathrm{Var}(\sigma^2)/\langle\sigma^2\rangle^2 > 0$: a sharper peak and heavier tails than one Gaussian. The hindered fraction is about $(S/V)\sqrt{Dt}$, so $K$ grows like $\sqrt t$ at first, just as $D(t)$ first drops like $\sqrt t$ ([Mitra et al. 1992](https://doi.org/10.1103/PhysRevLett.68.3555)).
+    **(d)** ⇒ **Short times.** Most molecules are far from the walls and diffuse freely, with variance $2D_0t$. Molecules within about $\sqrt{D_0t}$ of a wall are held back and spread less. A mixture of zero-mean Gaussians with different variances $\sigma^2$ has $K = 3\,\mathrm{Var}(\sigma^2)/\langle\sigma^2\rangle^2 > 0$: a sharper peak and heavier tails than one Gaussian. The hindered fraction is about $(S/V)\sqrt{D_0t}$, so $K$ grows like $\sqrt t$ at first, just as $D(t)$ first drops like $\sqrt t$ ([Mitra et al. 1992](https://doi.org/10.1103/PhysRevLett.68.3555)).
 
     ⇒ **Long times.** Every molecule feels both walls, and the bounded triangle of (b) takes over: $K\to-3/5$.
 
-    → In between, $K$ peaks at about $+0.2$ near $Dt \approx 0.03\,L^2$ and crosses zero near $Dt \approx 0.08\,L^2$. The same geometry gives both signs: a kurtosis measured at one diffusion time cannot tell heterogeneity from restriction on its own.
+    → In between, $K$ peaks at about $+0.2$ near $D_0t \approx 0.03\,L^2$ and crosses zero near $D_0t \approx 0.08\,L^2$. The same geometry gives both signs: a kurtosis measured at one diffusion time cannot tell heterogeneity from restriction on its own.
     """)
     return
 
@@ -1973,28 +1975,30 @@ def _(mo):
     mo.md(r"""
     ## 1.1.10 Short times: the walls are felt through $S/V$
 
-    **Two pools of water.** At short times a molecule only feels a wall if it starts within about one diffusion length $\ell_D = \sqrt{Dt}$ of it. That splits the water into two pools (figure below):
+    **Two pools of water.** At short times a molecule only feels a wall if it starts within about one diffusion length $\ell_D = \sqrt{D_0t}$ of it. That splits the water into two pools (figure below):
 
-    - the **bulk pool**, further than $\ell_D$ from any wall: it does not know the walls are there and diffuses freely, with $D$;
+    - the **bulk pool**, further than $\ell_D$ from any wall: it does not know the walls are there and diffuses freely, with $D_0$;
     - the **surface pool**, a thin layer of thickness $\ell_D$ along the walls: part of its motion towards the wall is turned back, so it spreads less.
 
     ⇒ The layer holds a fraction $f\approx\ell_D\,S/V$ of the water: wall area times thickness, divided by the volume. This is where the **surface-to-volume ratio** $S/V$ comes in.
 
-    ⇒ The overall diffusivity is the bulk value minus what the surface pool loses, which is a fixed fraction of its share: $D(t)/D\approx1 - c\,f = 1 - c\,(S/V)\sqrt{Dt}$. The picture gives the form; the constant $c$ needs a calculation (Exercise 9).
+    ⇒ The bulk pool spreads freely. The surface pool spreads less: the wall takes away some fraction $\beta$ of its free spreading. Averaged over all the water, the spreading is reduced by $\beta$ times the share of the surface pool: $D(t)/D_0\approx1 - \beta f = 1 - \beta\,(S/V)\sqrt{D_0t}$.
+
+    → The picture gives the form; the number $\beta$ needs a calculation (Exercise 9).
 
     The exact result holds for every pore shape with smooth walls ([Mitra, Sen, Schwartz & Le Doussal, *Phys. Rev. Lett.* 68:3555, 1992](https://doi.org/10.1103/PhysRevLett.68.3555)):
 
-    $$\boxed{\ \frac{D(t)}{D} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{Dt} + O(t)\qquad\text{in } d \text{ dimensions}\ }.\tag{1.33}$$
+    $$\boxed{\ \frac{D(t)}{D_0} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{D_0t} + O(t)\qquad\text{in } d \text{ dimensions}\ }.\tag{1.33}$$
 
-    | Pore | $S/V$ | $d$ | $D(t)/D$ at short times |
+    | Pore | $S/V$ | $d$ | $D(t)/D_0$ at short times |
     | --- | --- | --- | --- |
-    | slab, width $L$ | $2/L$ | 1 | $1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{Dt}}L$ |
-    | cylinder, radius $R$ (cross-section) | $2/R$ | 2 | $1 - \frac{4}{3\sqrt\pi}\frac{\sqrt{Dt}}R$ |
-    | sphere, radius $R$ | $3/R$ | 3 | $1 - \frac{4}{3\sqrt\pi}\frac{\sqrt{Dt}}R$ |
+    | slab, width $L$ | $2/L$ | 1 | $1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}L$ |
+    | cylinder, radius $R$ (cross-section) | $2/R$ | 2 | $1 - \frac{4}{3\sqrt\pi}\frac{\sqrt{D_0t}}R$ |
+    | sphere, radius $R$ | $3/R$ | 3 | $1 - \frac{4}{3\sqrt\pi}\frac{\sqrt{D_0t}}R$ |
 
     → The first correction knows only $S/V$, nothing else about the shape. Curvature and absorbing walls appear one order later, in the $O(t)$ term ([Mitra, Sen & Schwartz 1993](https://doi.org/10.1103/PhysRevB.47.8565)). Measuring $D(t)$ at short times therefore gives $S/V$ directly; this was first done in porous rocks ([Latour et al. 1993](https://doi.org/10.1006/jmra.1993.1056)).
 
-    → The kurtosis grows at the same order: for a slab $K(t)\approx\frac{16}{5\sqrt\pi}\frac{\sqrt{Dt}}L$, the positive short-time kurtosis of Exercise 8(d): two pools that spread differently make a mixture of two Gaussians. Both slab laws are the dashed lines in the cumulant figure. Exercise 9 derives them, first with the two-pool picture and then exactly, with the method of images. [Callaghan (2011)](https://doi.org/10.1093/acprof:oso/9780199556984.001.0001) gives a clear account of the same boundary-layer picture.
+    → The kurtosis grows at the same order: for a slab $K(t)\approx\frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}L$, the positive short-time kurtosis of Exercise 8(d): two pools that spread differently make a mixture of two Gaussians. Both slab laws are the dashed lines in the cumulant figure. Exercise 9 derives them, first with the two-pool picture and then exactly, with the method of images. [Callaghan (2011)](https://doi.org/10.1093/acprof:oso/9780199556984.001.0001) gives a clear account of the same boundary-layer picture.
     """)
     return
 
@@ -2049,10 +2053,10 @@ def _(C_ALT, C_FREE, C_MAIN, get_mt, mo, np, plt):
     _a1.fill(_Xi, _Yi, color=C_MAIN, alpha=0.18, lw=0)
     _a1.plot(_X, _Y, color=C_MAIN, lw=2.5)
     _a1.plot(_Xi, _Yi, color=C_ALT, lw=1, ls="--")
-    _a1.text(0, 0.4, "bulk pool\nfree, D", ha="center", fontsize=10)
+    _a1.text(0, 0.4, "bulk pool\nfree, D₀", ha="center", fontsize=10)
     _j = 0
     _a1.annotate("", xy=(_X[_j], _Y[_j]), xytext=(_Xi[_j], _Yi[_j]), arrowprops=dict(arrowstyle="<->", lw=1.2, color="k"))
-    _a1.text(_Xi[_j] - 0.3, _Yi[_j] - 0.9, r"$\ell_D = \sqrt{Dt}$", fontsize=10, ha="right")
+    _a1.text(_Xi[_j] - 0.3, _Yi[_j] - 0.9, r"$\ell_D = \sqrt{D_0t}$", fontsize=10, ha="right")
     _a1.text(_X[480] + 0.3, _Y[480] - 1.0, "surface pool:\nfeels the wall", fontsize=9, color=C_ALT)
     _a1.set(aspect="equal", xticks=[], yticks=[], title=f"t = {_t:.3g} ms: surface pool {100 * _f_true:.0f}% of the water")
     for _sp in _a1.spines.values():
@@ -2065,18 +2069,18 @@ def _(C_ALT, C_FREE, C_MAIN, get_mt, mo, np, plt):
     _msd = _L**2 / 6 - 16 * _L**2 / np.pi**4 * (np.exp(-_D * (_n * np.pi / _L) ** 2 * _tt) / _n**4).sum(0)
     _u = np.sqrt(_D * _tt) / _L
     _a2.plot(_u, _msd / (2 * _D * _tt), color=C_MAIN, lw=2.4, label="exact (modes)")
-    _a2.plot(_u, 1 - 8 / (3 * np.sqrt(np.pi)) * _u, color="k", lw=1.1, ls="--", label=r"Mitra: $1 - \frac{4}{3\sqrt{\pi}}\frac{S}{V}\sqrt{Dt}$")
-    _a2.plot(_u, 1 - _u, color=C_ALT, lw=1.4, ls=":", label=r"two pools, half the normal motion lost: $1 - \frac{1}{2}\frac{S}{V}\sqrt{Dt}$")
+    _a2.plot(_u, 1 - 8 / (3 * np.sqrt(np.pi)) * _u, color="k", lw=1.1, ls="--", label=r"Mitra: $1 - \frac{4}{3\sqrt{\pi}}\frac{S}{V}\sqrt{D_0t}$")
+    _a2.plot(_u, 1 - _u, color=C_ALT, lw=1.4, ls=":", label=r"two pools, half the normal motion lost: $1 - \frac{1}{2}\frac{S}{V}\sqrt{D_0t}$")
     _u0 = _ell / _L
     _m0 = (_L**2 / 6 - 16 * _L**2 / np.pi**4 * (np.exp(-_D * (_n[:, 0] * np.pi / _L) ** 2 * _t) / _n[:, 0] ** 4).sum()) / (2 * _D * _t)
     _a2.plot(_u0, _m0, "o", color=C_MAIN, ms=7, mec="k", mew=0.5)
-    _a2.set(xlabel=r"$\sqrt{Dt}/L$ (slab, $S/V = 2/L$)", ylabel="D(t) / D", xlim=(0, 0.35), ylim=(0.4, 1.02),
+    _a2.set(xlabel=r"$\sqrt{D_0t}/L$ (slab, $S/V = 2/L$)", ylabel="D(t) / D₀", xlim=(0, 0.35), ylim=(0.4, 1.02),
             title="Slab of width L = 10 µm")
     _a2.legend(frameon=False, fontsize=7.5, loc="lower left")
     _fig.tight_layout()
     mo.vstack([_fig, mo.md(
         f"Pore: the surface pool is **{100 * _f_true:.1f}%** of the water; the estimate $\\ell_D S/V$ gives **{100 * _f_est:.1f}%** "
-        f"(they part as $\\ell_D$ approaches the radius of curvature of the wall). Slab: D(t)/D = **{_m0:.3f}** at the dot."
+        f"(they part as $\\ell_D$ approaches the radius of curvature of the wall). Slab: D(t)/D₀ = **{_m0:.3f}** at the dot."
     )])
     return
 
@@ -2084,23 +2088,23 @@ def _(C_ALT, C_FREE, C_MAIN, get_mt, mo, np, plt):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** *The two-pool picture.* Split the water at time $t$ into a surface pool within $\ell_D = \sqrt{Dt}$ of a wall and a bulk pool that diffuses freely.
+    **(a)** *The two-pool picture.* Split the water at time $t$ into a surface pool within $\ell_D = \sqrt{D_0t}$ of a wall and a bulk pool that diffuses freely.
 
     (i) Show that the surface pool holds a fraction $f\approx\ell_D\,S/V$ of the water.
 
-    (ii) Suppose the surface pool loses a fraction $\beta$ of its mean-squared displacement. Show that $D(t)/D\approx1 - \beta\,(S/V)\sqrt{Dt}$: the form of Eq. (1.33).
+    (ii) In the bulk pool every molecule spreads freely: in $d$ dimensions its mean-squared displacement is $2dDt$ ($2D_0t$ per direction, Exercise 1). In the surface pool the wall turns part of the motion back, so these molecules spread less. Write their mean-squared displacement as $(1 - \beta)\,2dDt$, where $\beta$ (between 0 and 1) is the fraction of the free spreading that the wall takes away. Show that $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$: the form of Eq. (1.33).
 
-    (iii) A wall only stops motion along its normal, one of the $d$ directions. Estimate $\beta$ if a molecule in the layer loses half of its motion along the normal, and compare with the exact $4/(3\sqrt\pi\,d)$. Use the figure.
+    (iii) Estimate $\beta$. A wall only hinders motion along its normal, which is one of the $d$ directions; motion along the wall stays free. Suppose a molecule in the surface pool loses about half of its spreading along the normal. What is $\beta$? Compare with the exact constant $4/(3\sqrt\pi\,d)$ of Eq. (1.33), and look at the figure above to see the difference.
 
-    For (b)–(e), take one flat reflecting wall at $x = 0$, a molecule starting at height $x_0 > 0$, and a free Brownian increment $W\sim\mathcal N(0, 2Dt)$. By the method of images the reflected walker ends at $\lvert x_0 + W\rvert$, so its displacement is $r = \lvert x_0 + W\rvert - x_0$.
+    For (b)–(e), take one flat reflecting wall at $x = 0$, a molecule starting at height $x_0 > 0$, and a free Brownian increment $W\sim\mathcal N(0, 2D_0t)$. By the method of images the reflected walker ends at $\lvert x_0 + W\rvert$, so its displacement is $r = \lvert x_0 + W\rvert - x_0$.
 
-    **(b)** Show that $r^2 - W^2 = 4x_0^2 + 4x_0W$ when $x_0 + W < 0$, and $0$ otherwise. Average over $W$ and over $x_0$ (uniform, per unit wall area) to find the deficit $\int_0^\infty\langle r^2 - W^2\rangle_W\,dx_0$. Then put two such walls on a slab of width $L$, with the molecules spread uniformly, and recover $D(t)/D = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{Dt}}{L}$.
+    **(b)** Show that $r^2 - W^2 = 4x_0^2 + 4x_0W$ when $x_0 + W < 0$, and $0$ otherwise. Average over $W$ and over $x_0$ (uniform, per unit wall area) to find the deficit $\int_0^\infty\langle r^2 - W^2\rangle_W\,dx_0$. Then put two such walls on a slab of width $L$, with the molecules spread uniformly, and recover $D(t)/D_0 = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}{L}$.
 
-    **(c)** *Any shape, any dimension.* Take a pore in $d$ dimensions with a smooth wall, and define $D(t) = \langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0}/(2dt)$. Argue that at short times (i) only molecules within a few $\sqrt{Dt}$ of the wall are affected, (ii) each of them sees a flat wall, and (iii) only the displacement component normal to that wall changes. Use the deficit of (b) to derive Mitra's law.
+    **(c)** *Any shape, any dimension.* Take a pore in $d$ dimensions with a smooth wall, and define $D(t) = \langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0}/(2dt)$. Argue that at short times (i) only molecules within a few $\sqrt{D_0t}$ of the wall are affected, (ii) each of them sees a flat wall, and (iii) only the displacement component normal to that wall changes. Use the deficit of (b) to derive Mitra's law.
 
-    **(d)** Do the same as in (b) for $r^4 - W^4$, and show that the slab kurtosis grows as $K(t) \approx \frac{16}{5\sqrt\pi}\frac{\sqrt{Dt}}{L}$.
+    **(d)** Do the same as in (b) for $r^4 - W^4$, and show that the slab kurtosis grows as $K(t) \approx \frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}{L}$.
 
-    **(e)** In the cumulant figure, up to which $Dt/L^2$ does each dashed line stay within 5% of the exact curve? (Read $Dt/L^2$ off with the sliders: for $L = 10$ µm and $D = 2$ µm²/ms, $Dt/L^2 = 0.01$ is $t = 0.5$ ms.) Why does the kurtosis line fail first?
+    **(e)** In the cumulant figure, up to which $D_0t/L^2$ does each dashed line stay within 5% of the exact curve? (Read $D_0t/L^2$ off with the sliders: for $L = 10$ µm and $D_0 = 2$ µm²/ms, $D_0t/L^2 = 0.01$ is $t = 0.5$ ms.) Why does the kurtosis line fail first?
     """, "9 · The surface-to-volume law", why=r"""The short-time law holds for any pore shape, and it is how $S/V$ is measured in practice. Deriving it, first from a picture and then exactly, shows what a short diffusion time can and cannot tell you about the walls.""")
     return
 
@@ -2108,8 +2112,8 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - (a) The volume of a thin layer is its area times its thickness. For (ii), write the mean-squared displacement as a weighted sum over the two pools.
-    - (b)–(d): scale lengths by $\sigma = \sqrt{2Dt}$: $x_0 = \sigma u$, $W = \sigma w$. The deficits become $\sigma^3 I_2$ and $\sigma^5 I_4$, with pure numbers $I_2$ and $I_4$.
+    - (a) (i) The volume of a thin layer is its area times its thickness. (ii) The mean-squared displacement of all the water is the average over both pools, each weighted by its share of the water. (iii) Split the spreading of a surface molecule into the $d$ directions.
+    - (b)–(d): scale lengths by $\sigma = \sqrt{2D_0t}$: $x_0 = \sigma u$, $W = \sigma w$. The deficits become $\sigma^3 I_2$ and $\sigma^5 I_4$, with pure numbers $I_2$ and $I_4$.
     - Swap the order of integration: for each $w < 0$, integrate over $u$ from 0 to $-w$ first. You need $\int_{-\infty}^0 \lvert w\rvert^k\,\phi(w)\,dw$ with $\phi$ the standard normal density: $\frac12, \frac1{\sqrt{2\pi}}, \frac12, \frac{2}{\sqrt{2\pi}}, \frac32, \frac{8}{\sqrt{2\pi}}$ for $k = 0..5$.
     - (c) With uniform density $1/V$, the number of molecules per unit wall area, within reach of the wall, is the same as in (b). How much wall is there per unit volume?
     - (d) Expand $\langle r^4\rangle_{x,x_0}/\langle r^2\rangle_{x,x_0}^2 - 3$ to first order in the small deficits.
@@ -2120,49 +2124,115 @@ def _(hint):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ (i) When $\ell_D$ is much smaller than the radius of curvature of the wall, the layer is a thin shell: volume $\approx S\,\ell_D$, so $f\approx S\ell_D/V$.
+    **(a)** (i) ⇒ The surface pool is the layer of water within $\ell_D$ of a wall.
 
-    ⇒ (ii) Mean-squared displacement, weighted over the pools: $(1 - f)\cdot2dDt + f\cdot(1 - \beta)\,2dDt = 2dDt\,(1 - \beta f)$. Divide by $2dt$: $D(t)/D\approx1 - \beta f = 1 - \beta\,(S/V)\sqrt{Dt}$. ✓
+    ⇒ When $\ell_D$ is much smaller than the radius of curvature of the wall, this layer is a thin shell, and the volume of a thin shell is its area times its thickness: $V_{\text{surface}}\approx S\,\ell_D$.
 
-    ⇒ (iii) The $d - 1$ directions along the wall are free; only the normal one is hindered, so the loss is $1/d$ of a loss along the normal. Losing half of the normal motion gives $\beta\approx\frac{1}{2d}$. The exact constant is $\frac{4}{3\sqrt\pi\,d}\approx\frac{0.75}{d}$: the same form, about 1.5 times larger.
+    ⇒ The water is spread uniformly, so the share of water in the layer is its share of the volume: $f = V_{\text{surface}}/V\approx S\,\ell_D/V = (S/V)\sqrt{D_0t}$. ✓
+
+    (ii) ⇒ The mean-squared displacement of all the water is the average over both pools, each weighted by its share:
+
+    $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = (1 - f)\,\langle\lvert\mathbf r\rvert^2\rangle_{\text{bulk}} + f\,\langle\lvert\mathbf r\rvert^2\rangle_{\text{surface}}$.
+
+    ⇒ Insert the two pools: free spreading $2dDt$ for the bulk, $(1 - \beta)\,2dDt$ for the surface:
+
+    $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = (1 - f)\,2dDt + f\,(1 - \beta)\,2dDt$.
+
+    ⇒ Take out the common factor $2dDt$ and collect: $(1 - f) + f(1 - \beta) = 1 - \beta f$, so $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = 2dDt\,(1 - \beta f)$.
+
+    ⇒ The effective diffusivity in $d$ dimensions is the mean-squared displacement divided by $2dt$ (Eq. 1.18): $D(t) = D_0\,(1 - \beta f)$.
+
+    ⇒ Insert $f$ from (i): $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$. ✓
+
+    → The only unknown left is the number $\beta$. The picture fixes how the correction depends on time ($\sqrt t$) and on the geometry ($S/V$); it cannot fix the constant.
+
+    (iii) ⇒ Split the spreading of a surface molecule into its $d$ directions. The $d - 1$ directions along the wall are free and give $2D_0t$ each. The normal direction is hindered.
+
+    ⇒ If the normal direction keeps half of its spreading, it gives $\frac12\cdot2D_0t$ instead of $2D_0t$. In total: $(d - 1)\,2D_0t + \frac12\,2D_0t = 2dDt - D_0t = 2dDt\,\big(1 - \frac{1}{2d}\big)$.
+
+    ⇒ Compare with $(1 - \beta)\,2dDt$ from (ii): $\beta\approx\frac{1}{2d}$.
+
+    ⇒ The exact constant is $\frac{4}{3\sqrt\pi\,d}\approx\frac{0.75}{d}$, against $\frac{0.5}{d}$ from the picture: the same form, about 1.5 times larger.
 
     → The picture gets everything except the number: the $\sqrt t$, the $S/V$ and the $1/d$. The number is larger because molecules somewhat beyond $\ell_D$ still reach the wall, and those very close lose more than half. The method of images below counts both exactly.
 
-    **(b)** ⇒ If $x_0 + W\ge0$ nothing is reflected and $r = W$. If $x_0 + W < 0$, $r = -2x_0 - W$, so $r^2 - W^2 = 4x_0^2 + 4x_0W$.
+    **(b)** ⇒ *Case 1*, $x_0 + W\ge0$: the free walker stays on the right side of the wall, nothing is reflected, and $r = W$. So $r^2 - W^2 = 0$.
 
-    ⇒ Scale with $\sigma$: deficit $= \sigma^3 I_2$, $\ I_2 = \int_{-\infty}^0\phi(w)\int_0^{-w}(4u^2 + 4uw)\,du\,dw$. The inner integral is $\frac43\lvert w\rvert^3 - 2\lvert w\rvert^3 = -\frac23\lvert w\rvert^3$, so $I_2 = -\frac23\cdot\frac{2}{\sqrt{2\pi}} = -\frac{4}{3\sqrt{2\pi}}$.
+    ⇒ *Case 2*, $x_0 + W < 0$: the free walker would end behind the wall, at $x_0 + W$. Its mirror image ends at $-(x_0 + W)$, so the displacement is $r = -(x_0 + W) - x_0 = -2x_0 - W$.
 
-    ⇒ Two walls, molecules spread over $L$ with density $1/L$: $\langle r^2\rangle_{x,x_0} = \sigma^2 + 2\sigma^3I_2/L$, so
+    ⇒ Square it: $r^2 = (2x_0 + W)^2 = 4x_0^2 + 4x_0W + W^2$, so $r^2 - W^2 = 4x_0^2 + 4x_0W$. ✓
 
-    $$\frac{D(t)}{D} = \frac{\langle r^2\rangle_{x,x_0}}{\sigma^2} = 1 + \frac{2\sigma I_2}{L} = 1 - \frac{8}{3\sqrt{2\pi}}\frac{\sqrt{2Dt}}{L} = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{Dt}}{L}. \checkmark$$
+    ⇒ Average over the step $W$ at a fixed start $x_0$, with $p(W)$ the Gaussian density of $W$. Only case 2, $W < -x_0$, contributes:
 
-    → The deficit per unit wall area, $\sigma^3I_2 = -\frac{8}{3\sqrt\pi}(Dt)^{3/2}$, is all that (c) needs.
+    $\langle r^2 - W^2\rangle_W = \int_{-\infty}^{-x_0}(4x_0^2 + 4x_0W)\,p(W)\,dW$.
 
-    **(c)** ⇒ (i) A molecule further than a few $\sigma$ from the wall does not reach it: the Gaussian tail beyond is exponentially small. (ii) On the scale $\sigma$ a smooth wall with radius of curvature $\gg\sigma$ is flat. (iii) Split the step into a normal part and $d - 1$ tangential parts. They are independent, and a flat wall reflects only the normal part, so each tangential part keeps its free $2Dt$ and the normal part gives $2Dt$ plus the deficit of (a).
+    ⇒ Add up over all starting heights, per unit wall area (uniform density): deficit $= \int_0^\infty\langle r^2 - W^2\rangle_W\,dx_0$.
 
-    ⇒ With density $1/V$, the molecules near a piece of wall of area $dS$ give the deficit $\sigma^3I_2\,dS/V$. Summed over the wall:
+    ⇒ Scale all lengths by $\sigma = \sqrt{2D_0t}$: $x_0 = \sigma u$, $W = \sigma w$. Then $p(W)\,dW = \phi(w)\,dw$ with $\phi$ the standard normal density, the bracket gives $\sigma^2$ and $dx_0 = \sigma\,du$ gives one more $\sigma$:
 
-    $$\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = 2dDt + \frac SV\,\sigma^3I_2 = 2dDt - \frac{8}{3\sqrt\pi}\,\frac SV\,(Dt)^{3/2}.$$
+    deficit $= \sigma^3I_2$, with $I_2 = \int_0^\infty du\int_{-\infty}^{-u}(4u^2 + 4uw)\,\phi(w)\,dw$.
+
+    ⇒ Swap the order of integration. The region "$u\ge0$ and $w\le-u$" is the same as "$w\le0$ and $0\le u\le\lvert w\rvert$":
+
+    $I_2 = \int_{-\infty}^0\phi(w)\int_0^{\lvert w\rvert}(4u^2 + 4uw)\,du\,dw$.
+
+    ⇒ Inner integral, using $w = -\lvert w\rvert$: $\Big[\frac43u^3 + 2u^2w\Big]_0^{\lvert w\rvert} = \frac43\lvert w\rvert^3 - 2\lvert w\rvert^3 = -\frac23\lvert w\rvert^3$.
+
+    ⇒ Outer integral, using $\int_{-\infty}^0\lvert w\rvert^3\phi(w)\,dw = \frac{2}{\sqrt{2\pi}}$: $I_2 = -\frac23\cdot\frac{2}{\sqrt{2\pi}} = -\frac{4}{3\sqrt{2\pi}}$.
+
+    ⇒ Two walls, molecules spread over the width $L$ with density $1/L$. Every molecule has the free $\sigma^2$, and each wall subtracts its deficit $\sigma^3I_2$ shared over the width $L$:
+
+    $\langle r^2\rangle_{x,x_0} = \sigma^2 + 2\,\sigma^3I_2/L$.
+
+    ⇒ Divide by $\sigma^2 = 2D_0t$ to get the diffusivity, then insert $\sigma = \sqrt{2D_0t}$ and $I_2$:
+
+    $$\frac{D(t)}{D_0} = \frac{\langle r^2\rangle_{x,x_0}}{\sigma^2} = 1 + \frac{2\sigma I_2}{L} = 1 - \frac{8}{3\sqrt{2\pi}}\frac{\sqrt{2D_0t}}{L} = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}{L}. \checkmark$$
+
+    → The deficit per unit wall area, $\sigma^3I_2 = (2D_0t)^{3/2}\cdot\big(-\frac{4}{3\sqrt{2\pi}}\big) = -\frac{8}{3\sqrt\pi}(D_0t)^{3/2}$, is all that (c) needs.
+
+    **(c)** ⇒ (i) A molecule further than a few $\sigma$ from the wall does not reach it: the Gaussian tail beyond is exponentially small. (ii) On the scale $\sigma$ a smooth wall with radius of curvature $\gg\sigma$ is flat. (iii) Split the step into a normal part and $d - 1$ tangential parts. They are independent, and a flat wall reflects only the normal part, so each tangential part keeps its free $2D_0t$ and the normal part gives $2D_0t$ plus the deficit of (a).
+
+    ⇒ With density $1/V$, the molecules near a piece of wall of area $dS$ give the deficit $\sigma^3I_2\,dS/V$, with $\sigma^3I_2$ from (b). Summed over all the wall, of area $S$, and added to the free spreading $2dDt$:
+
+    $$\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = 2dDt + \frac SV\,\sigma^3I_2 = 2dDt - \frac{8}{3\sqrt\pi}\,\frac SV\,(D_0t)^{3/2}.$$
 
     ⇒ Divide by $2dDt$:
 
-    $$\frac{D(t)}{D} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{Dt}. \checkmark$$
+    $$\frac{D(t)}{D_0} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{D_0t}. \checkmark$$
 
     ⇒ Slab: $S/V = 2/L$ and $d = 1$ give (b) back. ✓
 
     → The steps (i)–(iii) are exactly what fails one order later: curvature on the scale $\sigma$, and corners, give the $O(t)$ term. For a flat wall that term vanishes, and the slab line is exact until molecules from one wall reach the other.
 
-    **(d)** ⇒ For $x_0 + W < 0$: $r^4 - W^4 = (2x_0 + W)^4 - W^4$. The inner integral over $u\in[0,\lvert w\rvert]$ of $(2u + w)^4 - w^4$ is $\frac{(2u+w)^5}{10}\Big|_0^{\lvert w\rvert} - \lvert w\rvert^5 = \frac{\lvert w\rvert^5}{10} + \frac{\lvert w\rvert^5}{10} - \lvert w\rvert^5 = -\frac45\lvert w\rvert^5$, so $I_4 = -\frac45\cdot\frac{8}{\sqrt{2\pi}} = -\frac{32}{5\sqrt{2\pi}}$.
+    **(d)** ⇒ The same two cases as in (b): $r^4 - W^4 = 0$ in case 1, and $r^4 - W^4 = (2x_0 + W)^4 - W^4$ in case 2.
 
-    ⇒ $\langle r^4\rangle_{x,x_0} = 3\sigma^4 + 2\sigma^5I_4/L$ and $\langle r^2\rangle_{x,x_0}^2 = \sigma^4(1 + 4\sigma I_2/L + \dots)$, so
+    ⇒ Scaled as in (b): the deficit per unit wall area is $\sigma^5I_4$, with $I_4 = \int_{-\infty}^0\phi(w)\int_0^{\lvert w\rvert}\big[(2u + w)^4 - w^4\big]\,du\,dw$.
 
-    $$K = \frac{3 + 2\sigma I_4/L}{1 + 4\sigma I_2/L} - 3 \approx \frac{2\sigma}{L}\big(I_4 - 6I_2\big) = \frac{2\sigma}{L}\cdot\frac{8/5}{\sqrt{2\pi}} = \frac{16}{5\sqrt\pi}\frac{\sqrt{Dt}}{L} = 1.805\,\frac{\sqrt{Dt}}{L}.$$
+    ⇒ First term of the inner integral: the antiderivative of $(2u + w)^4$ is $(2u + w)^5/10$. At $u = \lvert w\rvert$, $2\lvert w\rvert + w = \lvert w\rvert$, giving $\lvert w\rvert^5/10$; at $u = 0$ it is $w^5/10 = -\lvert w\rvert^5/10$. Difference: $\lvert w\rvert^5/5$.
 
-    The mode sums give 1.79 at $Dt = 10^{-4}L^2$ and 1.75 at $10^{-3}L^2$, approaching 1.805.
+    ⇒ Second term: $w^4$ does not depend on $u$, so it gives $w^4\cdot\lvert w\rvert = \lvert w\rvert^5$.
 
-    **(e)** ⇒ $D(t)$: the line is exact (to $10^{-6}$) up to $Dt\approx0.03\,L^2$ and still within 0.2% at $0.08\,L^2$. The two walls act independently until the molecules from one wall reach the other. $K(t)$: within 5% only up to $Dt\approx 2\times10^{-3}L^2$; it peaks at $+0.20$ near $0.03\,L^2$ and changes sign near $0.08\,L^2$, on its way to $-3/5$.
+    ⇒ Inner integral: $\frac15\lvert w\rvert^5 - \lvert w\rvert^5 = -\frac45\lvert w\rvert^5$.
 
-    → The kurtosis is a small excess divided by $\langle r^2\rangle_{x,x_0}^2$. Its next correction is already of relative order $\sqrt{Dt}/L$, while for $D(t)$ next to a flat wall the next correction is exponentially small.
+    ⇒ Outer integral, using $\int_{-\infty}^0\lvert w\rvert^5\phi(w)\,dw = \frac{8}{\sqrt{2\pi}}$: $I_4 = -\frac45\cdot\frac{8}{\sqrt{2\pi}} = -\frac{32}{5\sqrt{2\pi}}$.
+
+    ⇒ Two walls, as in (b). A free Gaussian has $\langle W^4\rangle = 3\sigma^4$, so $\langle r^4\rangle_{x,x_0} = 3\sigma^4 + 2\sigma^5I_4/L$.
+
+    ⇒ Square the second moment of (b) and keep only the first order in the small term: $\langle r^2\rangle_{x,x_0}^2 = \sigma^4\big(1 + 2\sigma I_2/L\big)^2\approx\sigma^4\big(1 + 4\sigma I_2/L\big)$.
+
+    ⇒ Divide, using $1/(1 + \varepsilon)\approx1 - \varepsilon$ for small $\varepsilon$, and keep first order:
+
+    $\dfrac{\langle r^4\rangle_{x,x_0}}{\langle r^2\rangle_{x,x_0}^2}\approx\Big(3 + \dfrac{2\sigma I_4}{L}\Big)\Big(1 - \dfrac{4\sigma I_2}{L}\Big)\approx3 + \dfrac{2\sigma}{L}\big(I_4 - 6I_2\big)$.
+
+    ⇒ Subtract 3 to get the excess kurtosis, and use $I_4 - 6I_2 = \big(-\frac{32}{5} + 8\big)\frac{1}{\sqrt{2\pi}} = \frac{8/5}{\sqrt{2\pi}}$. Insert $\sigma = \sqrt{2D_0t}$:
+
+    $$K\approx\frac{2\sigma}{L}\big(I_4 - 6I_2\big) = \frac{2\sqrt{2D_0t}}{L}\cdot\frac{8/5}{\sqrt{2\pi}} = \frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}{L} = 1.805\,\frac{\sqrt{D_0t}}{L}.$$
+
+    The mode sums give 1.79 at $D_0t = 10^{-4}L^2$ and 1.75 at $10^{-3}L^2$, approaching 1.805.
+
+    **(e)** ⇒ $D(t)$: the line is exact (to $10^{-6}$) up to $D_0t\approx0.03\,L^2$ and still within 0.2% at $0.08\,L^2$. The two walls act independently until the molecules from one wall reach the other. $K(t)$: within 5% only up to $D_0t\approx 2\times10^{-3}L^2$; it peaks at $+0.20$ near $0.03\,L^2$ and changes sign near $0.08\,L^2$, on its way to $-3/5$.
+
+    → The kurtosis is a small excess divided by $\langle r^2\rangle_{x,x_0}^2$. Its next correction is already of relative order $\sqrt{D_0t}/L$, while for $D(t)$ next to a flat wall the next correction is exponentially small.
     """)
     return
 
@@ -2170,7 +2240,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(takeaway):
     takeaway(r"""
-    At short times only a layer of thickness $\sim\sqrt{Dt}$ along the walls feels them, and that layer holds a fraction $\propto\sqrt{Dt}\,S/V$ of the water → $D(t)/D = 1 - \frac{4}{3\sqrt\pi\,d}\frac SV\sqrt{Dt}$, Eq. (1.33), for any shape: a short-time measurement gives $S/V$.
+    At short times only a layer of thickness $\sim\sqrt{D_0t}$ along the walls feels them, and that layer holds a fraction $\propto\sqrt{D_0t}\,S/V$ of the water → $D(t)/D_0 = 1 - \frac{4}{3\sqrt\pi\,d}\frac SV\sqrt{D_0t}$, Eq. (1.33), for any shape: a short-time measurement gives $S/V$.
     """)
     return
 
@@ -2183,13 +2253,13 @@ def _(mo):
     Everything so far assumed impermeable walls. The recipe for the eigenmodes stays the same, $-\nabla^2u = \lambda u$, but the condition at the interfaces changes, and with it the modes:
 
     - **Permeable membranes.** The compartments are no longer separate problems. The eigenmodes belong to the **whole domain**: each mode spans both sides of a membrane, with a continuous flux and a jump in value set by $\kappa$. With $\kappa = 0$ every compartment has its own uniform mode ($\lambda = 0$ once per compartment). Opening the membrane turns all but one of these into slowly decaying **exchange modes**. Their rate is the exchange rate between compartments, the basis of the [Kärger (1985)](<https://doi.org/10.1016/0001-8686(85)80018-X>) model (Chapter 3).
-    - **Partially absorbing walls.** The lowest eigenvalue is no longer zero. Even the most uniform mode fades: molecules are lost at the walls. For weak absorption its rate is $D\lambda_0 \approx \varrho\,S/V$, the surface-to-volume ratio times the absorption rate ([Brownstein & Tarr 1979](https://doi.org/10.1103/PhysRevA.19.2446)).
+    - **Partially absorbing walls.** The lowest eigenvalue is no longer zero. Even the most uniform mode fades: molecules are lost at the walls. For weak absorption its rate is $D_0\lambda_0 \approx \varrho\,S/V$, the surface-to-volume ratio times the absorption rate ([Brownstein & Tarr 1979](https://doi.org/10.1103/PhysRevA.19.2446)).
     - **Perfect sinks.** All modes vanish at the wall, and the slowest one fades with $\lambda_0 = (\pi/L)^2$ in a slab: nothing survives.
     - **Periodic boundaries.** The modes become $\cos(2\pi n x/L)$ and $\sin(2\pi n x/L)$, each eigenvalue appearing twice. The uniform mode survives: nothing is lost, it just leaves on one side and re-enters on the other.
 
     The modes remain orthonormal in all these cases, so everything in the previous sections (projection, propagator, time scales) carries over unchanged.
 
-    Try it in a slab of $L = 8$ µm with $D = 2$ µm²/ms, a membrane in the middle, and a choice of outer walls. The modes are computed numerically (a fine grid with the interface rules built in), so you can compare them with the formulas of the next exercise.
+    Try it in a slab of $L = 8$ µm with $D_0 = 2$ µm²/ms, a membrane in the middle, and a choice of outer walls. The modes are computed numerically (a fine grid with the interface rules built in), so you can compare them with the formulas of the next exercise.
     """)
     return
 
@@ -2199,7 +2269,7 @@ def _(maths):
     maths(r"""
     The slab modes of Exercise 2 came from one smooth function on one interval. With a membrane, the domain is cut into pieces, and the recipe gains one step: gluing the pieces together. In 1D, for a slab with a membrane at $x = 0$ between $[-a, 0]$ and $[0, a]$:
 
-    ① **Solve piece by piece.** On each piece $D$ is constant and $-u'' = \lambda u$, so with $k = \sqrt\lambda$
+    ① **Solve piece by piece.** On each piece $D_0$ is constant and $-u'' = \lambda u$, so with $k = \sqrt\lambda$
 
     $$u = A_1\cos kx + B_1\sin kx\ \ (x < 0),\qquad u = A_2\cos kx + B_2\sin kx\ \ (x > 0).\tag{1.34}$$
 
@@ -2210,23 +2280,23 @@ def _(maths):
     | Wall | Condition at $x = \pm a$ |
     | --- | --- |
     | reflecting | $u' = 0$ |
-    | partially absorbing | $D\,\partial u/\partial n = -\varrho\,u$, i.e. $Du'(a) = -\varrho u(a)$ and $Du'(-a) = +\varrho u(-a)$ |
+    | partially absorbing | $D_0\,\partial u/\partial n = -\varrho\,u$, i.e. $D_0u'(a) = -\varrho u(a)$ and $D_0u'(-a) = +\varrho u(-a)$ |
     | perfect sink | $u = 0$ |
     | periodic | $u(-a) = u(a)$ and $u'(-a) = u'(a)$ (two conditions, no membrane needed) |
 
-    ③ **The membrane: two conditions.** The flux is continuous, $Du'(0^-) = Du'(0^+)$, and it is driven by the jump, $-Du'(0) = \kappa\,\big(u(0^-) - u(0^+)\big)$.
+    ③ **The membrane: two conditions.** The flux is continuous, $D_0u'(0^-) = D_0u'(0^+)$, and it is driven by the jump, $-D_0u'(0) = \kappa\,\big(u(0^-) - u(0^+)\big)$.
 
-    ④ **The eigenvalue condition.** Four conditions on four unknowns, all linear and with no right-hand side: $\mathbf M(k)\,\mathbf c = 0$. A mode exists only if the system has a nonzero solution, $\det\mathbf M(k) = 0$. That is a **transcendental equation** for $k$, with infinitely many roots $k_0 < k_1 < \dots$, and $\lambda_n = k_n^2$. Symmetry halves the work: for a membrane in the middle, the even modes do not see it and the odd ones give $k\tan(ka) = 2\kappa/D$ (Exercise 10). One absorbing wall on each side of a plain slab gives $k\tan(ka) = \varrho/D$ for the even modes.
+    ④ **The eigenvalue condition.** Four conditions on four unknowns, all linear and with no right-hand side: $\mathbf M(k)\,\mathbf c = 0$. A mode exists only if the system has a nonzero solution, $\det\mathbf M(k) = 0$. That is a **transcendental equation** for $k$, with infinitely many roots $k_0 < k_1 < \dots$, and $\lambda_n = k_n^2$. Symmetry halves the work: for a membrane in the middle, the even modes do not see it and the odd ones give $k\tan(ka) = 2\kappa/D_0$ (Exercise 10). One absorbing wall on each side of a plain slab gives $k\tan(ka) = \varrho/D_0$ for the even modes.
 
     ⑤ **Normalise** over all pieces together: $\int_{-a}^0u^2\,dx + \int_0^au^2\,dx = 1$.
 
-    ⑥ **Orthogonality comes for free.** Integrate $u_mu_n'' - u_nu_m''$ over each piece: what is left are boundary terms $[u_mu_n' - u_nu_m']$. At a reflecting, absorbing or periodic wall they cancel, because both modes obey the same condition. At the membrane write $f_n = -Du_n'(0)$ for the flux of mode $n$. The two sides together give $-\frac1D\big[f_n(u_m^- - u_m^+) - f_m(u_n^- - u_n^+)\big] = -\frac1D\big[\frac{f_nf_m}{\kappa} - \frac{f_mf_n}{\kappa}\big] = 0$. So $(\lambda_m - \lambda_n)\int u_mu_n = 0$, and modes with different eigenvalues are orthogonal.
+    ⑥ **Orthogonality comes for free.** Integrate $u_mu_n'' - u_nu_m''$ over each piece: what is left are boundary terms $[u_mu_n' - u_nu_m']$. At a reflecting, absorbing or periodic wall they cancel, because both modes obey the same condition. At the membrane write $f_n = -D_0u_n'(0)$ for the flux of mode $n$. The two sides together give $-\frac1{D_0}\big[f_n(u_m^- - u_m^+) - f_m(u_n^- - u_n^+)\big] = -\frac1{D_0}\big[\frac{f_nf_m}{\kappa} - \frac{f_mf_n}{\kappa}\big] = 0$. So $(\lambda_m - \lambda_n)\int u_mu_n = 0$, and modes with different eigenvalues are orthogonal.
 
-    ⑦ **Propagator, as before:** $P(x\mid x_0,t) = \sum_nu_n(x)\,u_n(x_0)\,e^{-D\lambda_nt}$.
+    ⑦ **Propagator, as before:** $P(x\mid x_0,t) = \sum_nu_n(x)\,u_n(x_0)\,e^{-D_0\lambda_nt}$.
 
-    → With a different $D$ on each side, solve $-(Du')' = \mu u$ instead; $\mu_n$ are then the decay rates themselves, and the same steps go through.
+    → With a different $D_0$ on each side, solve $-(D_0u')' = \mu u$ instead; $\mu_n$ are then the decay rates themselves, and the same steps go through.
 
-    → **What the figure does instead.** Cut $[0, L]$ into small cells and let each face between two cells carry a conductance: $D/h$ in the bulk, $1/(h/D + 1/\kappa)$ at the membrane (the two half cells and the membrane as resistances in series), $1/(h/2D + 1/\varrho)$ at an absorbing wall. The eigenvectors of the resulting matrix are the modes, without solving any transcendental equation. Chapter 4 explains this method in full.
+    → **What the figure does instead.** Cut $[0, L]$ into small cells and let each face between two cells carry a conductance: $D_0/h$ in the bulk, $1/(h/D_0 + 1/\kappa)$ at the membrane (the two half cells and the membrane as resistances in series), $1/(h/2D_0 + 1/\varrho)$ at an absorbing wall. The eigenvectors of the resulting matrix are the modes, without solving any transcendental equation. Chapter 4 explains this method in full.
     """, title="Recipe: modes with membranes and absorbing walls")
     return
 
@@ -2297,7 +2367,7 @@ def _(C_FREE, fv_modes, logkappa3, logrho3, membrane3, mo, np, outer3, plt):
 
     _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(10.5, 3.8), gridspec_kw={"width_ratios": [1.4, 1]})
     for _j in range(4):
-        _a1.plot(_x, _V[:, _j] * np.sqrt(_L), lw=2 if _j == 1 else 1.3, label=f"mode {_j}: Dλ = {abs(_D * _lam[_j]):.4f} /ms")
+        _a1.plot(_x, _V[:, _j] * np.sqrt(_L), lw=2 if _j == 1 else 1.3, label=f"mode {_j}: D₀λ = {abs(_D * _lam[_j]):.4f} /ms")
     if membrane3.value:
         _a1.axvline(_L / 2, color="k", lw=2, alpha=0.6)
         _a1.text(_L / 2, 1.85, f" membrane, κ = {_kappa:.3g} µm/ms", fontsize=8)
@@ -2307,7 +2377,7 @@ def _(C_FREE, fv_modes, logkappa3, logrho3, membrane3, mo, np, outer3, plt):
     _idx = np.arange(6)
     _a2.bar(_idx, _D * _lam, color="#2a6fdb", alpha=0.7, label="this case")
     _a2.plot(_idx, _D * _ref, "o", color=C_FREE, ms=6, label="reflecting slab, no membrane")
-    _a2.set(xlabel="mode number", ylabel="decay rate Dλ (1/ms)", title="Decay rates")
+    _a2.set(xlabel="mode number", ylabel="decay rate D₀λ (1/ms)", title="Decay rates")
     _a2.legend(frameon=False, fontsize=8)
     _fig.tight_layout()
 
@@ -2328,17 +2398,17 @@ def _(C_FREE, fv_modes, logkappa3, logrho3, membrane3, mo, np, outer3, plt):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    A slab $-a \le x \le a$ (so $L = 2a$) with reflecting outer walls and a permeable membrane at $x = 0$, the same $D$ on both sides.
+    A slab $-a \le x \le a$ (so $L = 2a$) with reflecting outer walls and a permeable membrane at $x = 0$, the same $D_0$ on both sides.
 
     **(a)** Explain why every mode is either even or odd in $x$, and show that the even modes do not notice the membrane.
 
     **(b)** For the odd modes, try $u = \cos k(a - x)$ for $x>0$ and $u = -\cos k(a + x)$ for $x<0$. Use the membrane condition to show that
 
-    $$k\tan(ka) = \frac{2\kappa}{D}.\tag{1.35}$$
+    $$k\tan(ka) = \frac{2\kappa}{D_0}.\tag{1.35}$$
 
     **(c)** Check the limits $\kappa\to 0$ and $\kappa\to\infty$ against what you expect.
 
-    **(d)** For small $\kappa$, show that the slowest odd mode decays at the rate $D\lambda \approx 4\kappa/L$, and interpret it.
+    **(d)** For small $\kappa$, show that the slowest odd mode decays at the rate $D_0\lambda \approx 4\kappa/L$, and interpret it.
     """, "10 · Eigenmodes with a permeable membrane", why=r"""Real membranes leak. This exercise shows how a membrane enters the modes and how its permeability $\kappa$ becomes an exchange rate: the link between the membrane and the exchange times that exchange models fit to data.""")
     return
 
@@ -2347,7 +2417,7 @@ def _(exercise):
 def _(hint):
     hint(r"""
     - (a) The problem looks the same after $x\to -x$. An even mode has $u'(0) = 0$ from both sides and no jump: the membrane carries no flux and sees no jump.
-    - (b) Both trial functions already satisfy the outer wall conditions $u'(\pm a) = 0$. The flux at the membrane is $-D\,u'(0)$; the jump is $u(0^+) - u(0^-)$.
+    - (b) Both trial functions already satisfy the outer wall conditions $u'(\pm a) = 0$. The flux at the membrane is $-D_0\,u'(0)$; the jump is $u(0^+) - u(0^-)$.
     - (d) For small $ka$, $\tan(ka)\approx ka$.
     """)
     return
@@ -2360,19 +2430,19 @@ def _(answer):
 
     **(b)** ⇒ For $x > 0$: $u = \cos k(a-x)$, $u' = k\sin k(a-x)$, so $u'(a) = 0$ ✓ and $u'(0^+) = k\sin ka$. The odd partner has the same slope at 0, so the flux is continuous ✓.
     ⇒ The jump is $u(0^+) - u(0^-) = 2\cos ka$.
-    ⇒ The flux from left to right, $-D\,u'(0)$, must equal $\kappa\,[u(0^-) - u(0^+)]$:
+    ⇒ The flux from left to right, $-D_0\,u'(0)$, must equal $\kappa\,[u(0^-) - u(0^+)]$:
 
-    $$-Dk\sin ka = -2\kappa\cos ka \quad\Longrightarrow\quad k\tan(ka) = \frac{2\kappa}{D}.$$
+    $$-D_0k\sin ka = -2\kappa\cos ka \quad\Longrightarrow\quad k\tan(ka) = \frac{2\kappa}{D_0}.$$
 
     **(c)** ⇒ $\kappa\to0$: $\tan ka = 0$, so $ka = n\pi$, including $k = 0$. The odd mode with $k=0$ is "$+1$ on the right, $-1$ on the left": together with the even uniform mode, each half has its own uniform mode. Two separate compartments. ✓
     ⇒ $\kappa\to\infty$: $\cos ka = 0$, so $ka = (n+\tfrac12)\pi$, i.e. $k = (2n+1)\pi/L$: the odd modes of a single slab without membrane. ✓
 
-    **(d)** ⇒ For small $\kappa$ the lowest odd root has small $ka$: $k\cdot ka \approx 2\kappa/D$, so $\lambda = k^2 \approx 2\kappa/(Da)$ and
+    **(d)** ⇒ For small $\kappa$ the lowest odd root has small $ka$: $k\cdot ka \approx 2\kappa/D_0$, so $\lambda = k^2 \approx 2\kappa/(D_0a)$ and
 
-    $$D\lambda \approx \frac{2\kappa}{a} = \frac{4\kappa}{L}.$$
+    $$D_0\lambda \approx \frac{2\kappa}{a} = \frac{4\kappa}{L}.$$
 
     → Interpretation: a molecule in one half crosses at a rate $\kappa\,S/V = \kappa/a$. The difference between the two halves decays at the sum of the two crossing rates, $2\kappa/a$. That is exactly the exchange rate of a two-compartment (Kärger) model. With $\kappa = 0.03$ µm/ms and $L = 8$ µm it is 0.015 /ms: an exchange time of about 70 ms. Check it with the sliders.
-    → The same steps with a partially absorbing wall instead of a membrane give $k\tan(kL/2) = \varrho/D$ for the lowest mode, and $D\lambda_0 \approx 2\varrho/L = \varrho\,S/V$ for weak absorption.
+    → The same steps with a partially absorbing wall instead of a membrane give $k\tan(kL/2) = \varrho/D_0$ for the lowest mode, and $D_0\lambda_0 \approx 2\varrho/L = \varrho\,S/V$ for weak absorption.
     """)
     return
 
@@ -2398,9 +2468,9 @@ def _(mo):
 
     ⇒ **One mode fades slowly:** the exchange mode, one half high and the other low, at the rate $\approx4\kappa/L$. It is the only mode that needs molecules to cross the membrane.
 
-    ⇒ **All other modes fade fast:** they are patterns *inside* a half, and the slowest of them fades at $D(2\pi/L)^2$. When the membrane is the bottleneck, $\kappa L/D\ll1$, there is a wide gap between $4\kappa/L$ and these rates.
+    ⇒ **All other modes fade fast:** they are patterns *inside* a half, and the slowest of them fades at $D_0(2\pi/L)^2$. When the membrane is the bottleneck, $\kappa L/D_0\ll1$, there is a wide gap between $4\kappa/L$ and these rates.
 
-    → After a time of order $L^2/(4\pi^2D)$ only the first two modes are left. The concentration is then flat inside each half, and two numbers describe everything: the amounts in the two halves. Their equation is the mode equation cut down to those two modes. **The two slowest modes of the full problem become a 2×2 rate matrix** (Exercise 11a).
+    → After a time of order $L^2/(4\pi^2D_0)$ only the first two modes are left. The concentration is then flat inside each half, and two numbers describe everything: the amounts in the two halves. Their equation is the mode equation cut down to those two modes. **The two slowest modes of the full problem become a 2×2 rate matrix** (Exercise 11a).
 
     ### 1.1.12.2 From closed halves to Gaussian compartments
 
@@ -2436,7 +2506,7 @@ def _(C_ALT, C_FREE, C_MAIN, brentq, np, plt):
     _kap = np.logspace(-4, 1.5, 120)
 
     def _odd(kappa, n):
-        """n-th odd mode of the slab [-a, a] with a membrane at 0: k tan(ka) = 2κ/D."""
+        """n-th odd mode of the slab [-a, a] with a membrane at 0: k tan(ka) = 2κ/D₀."""
         f = lambda z: z * np.tan(z) - 2 * kappa * _a / _D      # z = k a
         return brentq(f, n * np.pi + 1e-12, n * np.pi + np.pi / 2 - 1e-12) / _a
 
@@ -2450,11 +2520,11 @@ def _(C_ALT, C_FREE, C_MAIN, brentq, np, plt):
     _ax.loglog(_kap, _odd1, color=C_FREE, lw=1.6, ls="--", label="second odd mode")
     _ax.loglog(_kap, 4 * _kap / _L, color=C_ALT, lw=1.1, ls=":", label="4κ/L")
     _ax.axvline(_D / _L, color="k", lw=0.8, ls=":")
-    _ax.text(_D / _L * 1.15, 6, "κL/D = 1", fontsize=8.5)
+    _ax.text(_D / _L * 1.15, 6, "κL/D₀ = 1", fontsize=8.5)
     _ax.fill_between(_kap, _ex, _even1, where=_kap < 0.1 * _D / _L, color=C_MAIN, alpha=0.08, lw=0)
     _ax.text(3e-4, 0.03, "the gap", fontsize=9, color=C_MAIN)
-    _ax.set(xlabel="membrane permeability κ (µm/ms)", ylabel="decay rate Dλ (1/ms)", ylim=(1e-4, 20),
-            title=f"Mode rates of a slab with a membrane (L = {_L:g} µm, D = {_D:g} µm²/ms)")
+    _ax.set(xlabel="membrane permeability κ (µm/ms)", ylabel="decay rate D₀λ (1/ms)", ylim=(1e-4, 20),
+            title=f"Mode rates of a slab with a membrane (L = {_L:g} µm, D₀ = {_D:g} µm²/ms)")
     _ax.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
     _fig.tight_layout()
     _fig
@@ -2762,7 +2832,7 @@ def _(mo):
 
     Precession alone turns each arrow at its own rate: $\partial m/\partial t = -i\gamma\,\mathbf g(t)\cdot\mathbf x\,m$. The spins also diffuse, and magnetization is carried with them exactly like the concentration in Section 1.1. [Torrey (1956)](https://doi.org/10.1103/PhysRev.104.563) added the two effects to [Bloch's (1946)](https://doi.org/10.1103/PhysRev.70.460) equations:
 
-    $$\boxed{\ \frac{\partial m}{\partial t} = D\,\nabla^2 m \;-\; i\gamma\,\mathbf g(t)\cdot\mathbf x\; m\ }\qquad m(\mathbf x,0) = \rho,\qquad \frac{\partial m}{\partial n}=0 \text{ on impermeable interfaces}.\tag{1.38}$$
+    $$\boxed{\ \frac{\partial m}{\partial t} = D_0\,\nabla^2 m \;-\; i\gamma\,\mathbf g(t)\cdot\mathbf x\; m\ }\qquad m(\mathbf x,0) = \rho,\qquad \frac{\partial m}{\partial n}=0 \text{ on impermeable interfaces}.\tag{1.38}$$
 
     - **Diffusion** smooths phase differences out; the **gradient** winds them up. Every regime in this course is a contest between those two.
     - $\mathbf g(t)$ is the effective gradient, so the 180° pulse is already in the equation.
@@ -2808,7 +2878,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    With transverse relaxation the equation reads $\partial m/\partial t = D\nabla^2 m - i\gamma\,\mathbf g\cdot\mathbf x\,m - m/T_2$.
+    With transverse relaxation the equation reads $\partial m/\partial t = D_0\nabla^2 m - i\gamma\,\mathbf g\cdot\mathbf x\,m - m/T_2$.
     Show that, for a uniform $T_2$, relaxation only multiplies the signal by $e^{-T/T_2}$, so that it cancels in $E = S/S_0$ when $S_0$ is measured at the same echo time.
     """, "12 · Where did T₂ go?", why=r"""Relaxation is always present in a real experiment. This exercise shows when a simulation can leave it out, by normalising to $S_0$, and when it cannot: when compartments have different $T_2$.""")
     return
@@ -2819,7 +2889,7 @@ def _(answer):
     answer(r"""
     ⇒ Substitute $m = e^{-t/T_2}\,\tilde m$. Then $\partial m/\partial t = e^{-t/T_2}\left(\partial\tilde m/\partial t - \tilde m/T_2\right)$.
 
-    ⇒ The $-\tilde m/T_2$ terms on both sides cancel, leaving $\partial\tilde m/\partial t = D\nabla^2\tilde m - i\gamma\,\mathbf g\cdot\mathbf x\,\tilde m$: the equation without relaxation.
+    ⇒ The $-\tilde m/T_2$ terms on both sides cancel, leaving $\partial\tilde m/\partial t = D_0\nabla^2\tilde m - i\gamma\,\mathbf g\cdot\mathbf x\,\tilde m$: the equation without relaxation.
 
     ⇒ So $S(T) = e^{-T/T_2}\tilde S(T)$, and $S_0$ (no gradient, same $T$) carries the same factor. It cancels in the ratio.
 
@@ -2835,22 +2905,22 @@ def _(mo):
 
     The Bloch–Torrey equation makes a demand at every point: both sides must be equal everywhere in $\Omega$. The same problem can be stated as a demand on **averages** instead. That second statement, the weak form, is where most numerical methods start, and it shows how the boundary conditions enter them.
 
-    ⇒ Write the equation as residual $= 0$ (one compartment for now): $\ \partial_tm - \nabla\cdot(D\nabla m) + i\gamma f(t)\,(\mathbf g\cdot\mathbf x)\,m = 0$.
+    ⇒ Write the equation as residual $= 0$ (one compartment for now): $\ \partial_tm - \nabla\cdot(D_0\nabla m) + i\gamma f(t)\,(\mathbf g\cdot\mathbf x)\,m = 0$.
 
     ⇒ Multiply by an arbitrary **test function** $w(\mathbf x)$ and integrate over $\Omega$. If the result is zero for every $w$, the residual itself must be zero.
 
     ⇒ Integrate the diffusion term by parts (Green's identity). Half of the derivatives move onto $w$, and a boundary term appears:
 
-    $$\boxed{\ \int_\Omega w\,\partial_tm\,d\mathbf x + \int_\Omega D\,\nabla w\cdot\nabla m\,d\mathbf x + i\gamma f(t)\int_\Omega w\,(\mathbf g\cdot\mathbf x)\,m\,d\mathbf x = \oint_{\partial\Omega}w\,D\,\frac{\partial m}{\partial n}\,dS\qquad\text{for every } w\ }.\tag{1.40}$$
+    $$\boxed{\ \int_\Omega w\,\partial_tm\,d\mathbf x + \int_\Omega D_0\,\nabla w\cdot\nabla m\,d\mathbf x + i\gamma f(t)\int_\Omega w\,(\mathbf g\cdot\mathbf x)\,m\,d\mathbf x = \oint_{\partial\Omega}w\,D_0\,\frac{\partial m}{\partial n}\,dS\qquad\text{for every } w\ }.\tag{1.40}$$
 
     This is the **weak form**. It needs only first derivatives of $m$, so $m$ may have kinks, which the equation itself would not allow.
 
-    ⇒ **The boundary term holds the wall conditions.** Look at what $D\,\partial m/\partial n$ is on each kind of wall:
+    ⇒ **The boundary term holds the wall conditions.** Look at what $D_0\,\partial m/\partial n$ is on each kind of wall:
 
     | Wall | Condition | Boundary term $\oint wD\,\partial m/\partial n$ |
     | --- | --- | --- |
-    | impermeable | $D\,\partial m/\partial n = 0$ | $0$: **nothing to add** |
-    | relaxing | $D\,\partial m/\partial n = -\varrho\,m$ | $-\varrho\oint w\,m\,dS$ |
+    | impermeable | $D_0\,\partial m/\partial n = 0$ | $0$: **nothing to add** |
+    | relaxing | $D_0\,\partial m/\partial n = -\varrho\,m$ | $-\varrho\oint w\,m\,dS$ |
     | membrane between $\Omega_n$ and $\Omega_m$ | continuous flux $= \kappa_{nm}(c_{nm}m_m - c_{mn}m_n)$ | a term on $\Gamma_{nm}$ that couples the two sides; for equal densities $-\kappa\oint(m_n - m_m)(w_n - w_m)\,dS$ (Exercise 13) |
     | fixed value $m = m_0$ (Dirichlet) | — | not in the boundary term: must be imposed on $m$ directly |
 
@@ -2860,7 +2930,7 @@ def _(mo):
 
     | Functions $\varphi_j$ | The weak form becomes | Where |
     | --- | --- | --- |
-    | eigenmodes $u_n$ of the pore: smooth, spread over the whole pore | $d\mathbf c/dt = -(D\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$: diffusion diagonal, the gradient couples every mode | matrix methods, Chapter 2 |
+    | eigenmodes $u_n$ of the pore: smooth, spread over the whole pore | $d\mathbf c/dt = -(D_0\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$: diffusion diagonal, the gradient couples every mode | matrix methods, Chapter 2 |
     | hat functions on a mesh: 1 at one node, 0 at all others, linear in between | a sparse system with mass, stiffness and gradient matrices | finite elements, Chapter 4 |
     | indicator functions of grid cells (the equation integrated over each cell) | the change in each cell equals the fluxes through its faces | finite volumes and finite differences, Chapter 4 |
 
@@ -2872,13 +2942,13 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** Derive the weak form in 1D on $[a, b]$, and show that the boundary term $[w\,D\,\partial_xm]_a^b$ vanishes for reflecting walls whatever $w$ is.
+    **(a)** Derive the weak form in 1D on $[a, b]$, and show that the boundary term $[w\,D_0\,\partial_xm]_a^b$ vanishes for reflecting walls whatever $w$ is.
 
-    **(b)** *The matrix method as a weak form.* In a slab with reflecting walls, expand $m = \sum_nc_n(t)\,u_n(x)$ in the orthonormal eigenmodes and take $w = u_k$. Show that the weak form gives $\dot c_k = -D\lambda_kc_k - i\gamma g(t)\sum_nB_{kn}c_n$, with $B_{kn}$ the position matrix of Exercise 5.
+    **(b)** *The matrix method as a weak form.* In a slab with reflecting walls, expand $m = \sum_nc_n(t)\,u_n(x)$ in the orthonormal eigenmodes and take $w = u_k$. Show that the weak form gives $\dot c_k = -D_0\lambda_kc_k - i\gamma g(t)\sum_nB_{kn}c_n$, with $B_{kn}$ the position matrix of Exercise 5.
 
     **(c)** For a membrane at $x = 0$ between $[a, 0]$ and $[0, b]$, equal densities, with $m$ and $w$ allowed to jump there: collect the two boundary terms at $x = 0$ and show that they combine into $-\kappa(m_1 - m_2)(w_1 - w_2)$, where 1 and 2 label the two sides.
 
-    **(d)** *Unequal densities.* Redo (c) with the general condition $D\,\partial_{n}m_n = \kappa(c_{nm}m_m - c_{mn}m_n)$, compartment $n$ on the left and $m$ on the right. Show that, moved to the left-hand side, the membrane term is $(w_n, w_m)\,\mathbf Q\,(m_n, m_m)^{\mathsf T}$ with $\mathbf Q = \kappa\begin{pmatrix}c_{mn}&-c_{nm}\\-c_{mn}&c_{nm}\end{pmatrix}$. Check that the columns of $\mathbf Q$ sum to zero and that $(\rho_n, \rho_m)$ is in its null space. What does each property guarantee?
+    **(d)** *Unequal densities.* Redo (c) with the general condition $D_0\,\partial_{n}m_n = \kappa(c_{nm}m_m - c_{mn}m_n)$, compartment $n$ on the left and $m$ on the right. Show that, moved to the left-hand side, the membrane term is $(w_n, w_m)\,\mathbf Q\,(m_n, m_m)^{\mathsf T}$ with $\mathbf Q = \kappa\begin{pmatrix}c_{mn}&-c_{nm}\\-c_{mn}&c_{nm}\end{pmatrix}$. Check that the columns of $\mathbf Q$ sum to zero and that $(\rho_n, \rho_m)$ is in its null space. What does each property guarantee?
     """, "13 · The weak form", why=r"""Every finite-element code (Chapter 4), and also the matrix method of Chapter 2, solves the weak form. Deriving it shows why reflecting walls need no extra work, and how choosing the test functions chooses the numerical method.""")
     return
 
@@ -2886,9 +2956,9 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - (a) $\int_a^bw\,\partial_x(D\partial_xm)\,dx = [wD\partial_xm]_a^b - \int_a^bD\,\partial_xw\,\partial_xm\,dx$.
+    - (a) $\int_a^bw\,\partial_x(D_0\partial_xm)\,dx = [wD\partial_xm]_a^b - \int_a^bD\,\partial_xw\,\partial_xm\,dx$.
     - (b) Three integrals: $\int u_ku_n = \delta_{kn}$; $\int u_k'u_n'$ by parts again, using $-u_n'' = \lambda_nu_n$ and $u_n' = 0$ at the walls; and $\int u_k\,x\,u_n = B_{kn}$.
-    - (c) On side 1 (left of the membrane) the outward normal at $x = 0$ points in $+x$; on side 2 it points in $-x$. The flux from 1 to 2 is $-D\partial_xm$, the same on both sides, and equals $\kappa(m_1 - m_2)$.
+    - (c) On side 1 (left of the membrane) the outward normal at $x = 0$ points in $+x$; on side 2 it points in $-x$. The flux from 1 to 2 is $-D_0\partial_xm$, the same on both sides, and equals $\kappa(m_1 - m_2)$.
     - (d) Side $n$ contributes $w_n\kappa(c_{nm}m_m - c_{mn}m_n)$ to the right-hand side, side $m$ the same with $n$ and $m$ swapped.
     """)
     return
@@ -2897,23 +2967,23 @@ def _(hint):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ $\int_a^bw\,\partial_tm\,dx - \int_a^bw\,\partial_x(D\partial_xm)\,dx + i\gamma g\int_a^bw\,x\,m\,dx = 0$. By parts:
+    **(a)** ⇒ $\int_a^bw\,\partial_tm\,dx - \int_a^bw\,\partial_x(D_0\partial_xm)\,dx + i\gamma g\int_a^bw\,x\,m\,dx = 0$. By parts:
 
-    $$\int_a^bw\,\partial_tm + \int_a^bD\,\partial_xw\,\partial_xm + i\gamma g\int_a^bw\,x\,m = [w\,D\,\partial_xm]_a^b .$$
+    $$\int_a^bw\,\partial_tm + \int_a^bD\,\partial_xw\,\partial_xm + i\gamma g\int_a^bw\,x\,m = [w\,D_0\,\partial_xm]_a^b .$$
 
-    ⇒ Reflecting walls: $D\partial_xm = 0$ at $a$ and at $b$, so the right-hand side is zero for every $w$. ✓ Nothing has to be imposed: the condition is natural.
+    ⇒ Reflecting walls: $D_0\partial_xm = 0$ at $a$ and at $b$, so the right-hand side is zero for every $w$. ✓ Nothing has to be imposed: the condition is natural.
 
     **(b)** ⇒ First term: $\sum_n\dot c_n\int u_ku_n = \dot c_k$.
 
-    ⇒ Second: $\int Du_k'u_n' = [Du_ku_n']_a^b - D\int u_ku_n'' = 0 + D\lambda_n\int u_ku_n = D\lambda_k\delta_{kn}$. Summed with $c_n$: $D\lambda_kc_k$.
+    ⇒ Second: $\int D_0u_k'u_n' = [D_0u_ku_n']_a^b - D_0\int u_ku_n'' = 0 + D_0\lambda_n\int u_ku_n = D_0\lambda_k\delta_{kn}$. Summed with $c_n$: $D_0\lambda_kc_k$.
 
     ⇒ Third: $i\gamma g\sum_nc_n\int u_k\,x\,u_n = i\gamma g\sum_nB_{kn}c_n$. The boundary term is zero (a).
 
-    ⇒ So $\dot c_k = -D\lambda_kc_k - i\gamma g\sum_nB_{kn}c_n$, or $\dot{\mathbf c} = -(D\Lambda + i\gamma g\mathbf B)\mathbf c$: the equation of Chapter 2. ✓
+    ⇒ So $\dot c_k = -D_0\lambda_kc_k - i\gamma g\sum_nB_{kn}c_n$, or $\dot{\mathbf c} = -(D_0\Lambda + i\gamma g\mathbf B)\mathbf c$: the equation of Chapter 2. ✓
 
-    → In the mode basis the "mass matrix" $\int u_ku_n$ is the identity and the "stiffness matrix" $\int Du_k'u_n'$ is diagonal: the modes are exactly the functions that make both simple. Hat functions make both sparse instead (Chapter 4).
+    → In the mode basis the "mass matrix" $\int u_ku_n$ is the identity and the "stiffness matrix" $\int D_0u_k'u_n'$ is diagonal: the modes are exactly the functions that make both simple. Hat functions make both sparse instead (Chapter 4).
 
-    **(c)** ⇒ Side 1 contributes $+w_1D\partial_xm\big|_{0^-}$, side 2 contributes $-w_2D\partial_xm\big|_{0^+}$. Flux continuity: $-D\partial_xm$ is the same on both sides and equals $\kappa(m_1 - m_2)$.
+    **(c)** ⇒ Side 1 contributes $+w_1D_0\partial_xm\big|_{0^-}$, side 2 contributes $-w_2D_0\partial_xm\big|_{0^+}$. Flux continuity: $-D_0\partial_xm$ is the same on both sides and equals $\kappa(m_1 - m_2)$.
 
     ⇒ Sum: $w_1\cdot(-\kappa(m_1 - m_2)) - w_2\cdot(-\kappa(m_1 - m_2)) = -\kappa(m_1 - m_2)(w_1 - w_2)$. ✓
 
@@ -2975,7 +3045,7 @@ def _(exercise):
 
     **(a)** Show that $\int w(x,t)\,dx = \langle e^{-i\varphi_t}\rangle_{\text{paths}}$: integrating $w$ gives the path-picture signal.
 
-    **(b)** Write $w(x,t+\delta t)$ in terms of $w(\cdot,t)$ for one short step $\delta t$. In that step a walker moves from $y$ to $x$ with the Gaussian step density $p(x-y)$ of variance $2D\,\delta t$, and gains the phase $\gamma g(t)\,y\,\delta t$.
+    **(b)** Write $w(x,t+\delta t)$ in terms of $w(\cdot,t)$ for one short step $\delta t$. In that step a walker moves from $y$ to $x$ with the Gaussian step density $p(x-y)$ of variance $2D_0\,\delta t$, and gains the phase $\gamma g(t)\,y\,\delta t$.
 
     **(c)** Expand for small $\delta t$ and show that $w$ obeys the Bloch–Torrey equation.
 
@@ -2989,7 +3059,7 @@ def _(hint):
     hint(r"""
     - (a) $\int\delta(x - x(t))\,dx = 1$ for every walker.
     - (b) Sum over where the walker was at time $t$: $w(x,t+\delta t) = \int p(x-y)\,e^{-i\gamma g(t) y\,\delta t}\,w(y,t)\,dy$. The walk has no memory, so only the position at $t$ matters.
-    - (c) Two small things: the phase factor, $e^{-i\gamma g y\delta t}\approx 1 - i\gamma g y\,\delta t$, and the step. For any smooth $f$, write $y = x - \zeta$, Taylor-expand $f(x-\zeta)$ in $\zeta$, and use $\langle \zeta\rangle_\zeta = 0$ and $\langle \zeta^2\rangle_\zeta = 2D\,\delta t$.
+    - (c) Two small things: the phase factor, $e^{-i\gamma g y\delta t}\approx 1 - i\gamma g y\,\delta t$, and the step. For any smooth $f$, write $y = x - \zeta$, Taylor-expand $f(x-\zeta)$ in $\zeta$, and use $\langle \zeta\rangle_\zeta = 0$ and $\langle \zeta^2\rangle_\zeta = 2D_0\,\delta t$.
     """)
     return
 
@@ -3005,19 +3075,19 @@ def _(answer):
 
     **(c)** ⇒ **The step.** For a smooth $f$, put $y = x-\zeta$:
 
-    $$\int p(x-y) f(y)\,dy = \int p(\zeta)\Big[f(x) - \zeta f'(x) + \tfrac{\zeta^2}{2}f''(x) - \dots\Big]d\zeta = f(x) + D\,\delta t\, f''(x) + O(\delta t^2),$$
+    $$\int p(x-y) f(y)\,dy = \int p(\zeta)\Big[f(x) - \zeta f'(x) + \tfrac{\zeta^2}{2}f''(x) - \dots\Big]d\zeta = f(x) + D_0\,\delta t\, f''(x) + O(\delta t^2),$$
 
-    because $p$ integrates to 1, has mean 0 and variance $2D\,\delta t$ (higher moments are of order $\delta t^2$).
+    because $p$ integrates to 1, has mean 0 and variance $2D_0\,\delta t$ (higher moments are of order $\delta t^2$).
 
     ⇒ **The phase.** $e^{-i\gamma g y\delta t} = 1 - i\gamma g y\,\delta t + O(\delta t^2)$.
 
     ⇒ Apply the step rule to $f(y) = (1 - i\gamma g y\,\delta t)\,w(y,t)$ and keep terms up to first order in $\delta t$:
 
-    $$w(x,t+\delta t) = w(x,t) + D\,\delta t\,\frac{\partial^2 w}{\partial x^2} - i\gamma g(t)\,x\,\delta t\; w(x,t) + O(\delta t^2).$$
+    $$w(x,t+\delta t) = w(x,t) + D_0\,\delta t\,\frac{\partial^2 w}{\partial x^2} - i\gamma g(t)\,x\,\delta t\; w(x,t) + O(\delta t^2).$$
 
     ⇒ Move $w(x,t)$ to the left, divide by $\delta t$ and let $\delta t\to 0$:
 
-    $$\frac{\partial w}{\partial t} = D\,\frac{\partial^2 w}{\partial x^2} - i\gamma\, g(t)\,x\, w .$$
+    $$\frac{\partial w}{\partial t} = D_0\,\frac{\partial^2 w}{\partial x^2} - i\gamma\, g(t)\,x\, w .$$
 
     This is the Bloch–Torrey equation. ✓
 
@@ -3051,19 +3121,19 @@ def _(mo):
     | Length | Formula | What it measures |
     | --- | --- | --- |
     | Pore size | $L$ (slab width) or $R$ (radius) | where the walls are |
-    | Diffusion length | $\ell_D = \sqrt{DT}$ | how far a spin wanders during the experiment |
+    | Diffusion length | $\ell_D = \sqrt{D_0T}$ | how far a spin wanders during the experiment |
     | Phase length | $\ell_q = 1/(\gamma g T)$ (or $1/q$ for pulses) | over which distance the gradient has wound one radian of phase |
-    | Gradient (dephasing) length | $\ell_g = \left(D/\gamma g\right)^{1/3}$ | the distance over which diffusion and dephasing balance |
-    | Surface-relaxation length | $\ell_\varrho = D/\varrho$ | how far a spin travels along a relaxing wall before it loses its magnetization |
-    | $T_2$ diffusion length | $\sqrt{D\,T_2}$ | how far a spin travels before bulk $T_2$ relaxation has removed it |
+    | Gradient (dephasing) length | $\ell_g = \left(D_0/\gamma g\right)^{1/3}$ | the distance over which diffusion and dephasing balance |
+    | Surface-relaxation length | $\ell_\varrho = D_0/\varrho$ | how far a spin travels along a relaxing wall before it loses its magnetization |
+    | $T_2$ diffusion length | $\sqrt{D_0\,T_2}$ | how far a spin travels before bulk $T_2$ relaxation has removed it |
 
-    [Grebenkov (2007)](https://doi.org/10.1103/RevModPhys.79.1077) lists the first four as $L$, $L_p = \sqrt{DT}$, $L_q$ and the relaxation length $L_h = D/\varrho$. The gradient length $\ell_g$ is the one that sets the strong-gradient regime ([Stoller, Happer & Dyson 1991](https://doi.org/10.1103/PhysRevA.44.7459); [de Swiet & Sen 1994](https://doi.org/10.1063/1.467127)). The three are not independent: $\ell_g^3 = \ell_D^2\,\ell_q$.
+    [Grebenkov (2007)](https://doi.org/10.1103/RevModPhys.79.1077) lists the first four as $L$, $L_p = \sqrt{D_0T}$, $L_q$ and the relaxation length $L_h = D_0/\varrho$. The gradient length $\ell_g$ is the one that sets the strong-gradient regime ([Stoller, Happer & Dyson 1991](https://doi.org/10.1103/PhysRevA.44.7459); [de Swiet & Sen 1994](https://doi.org/10.1063/1.467127)). The three are not independent: $\ell_g^3 = \ell_D^2\,\ell_q$.
 
     | Shortest length | Regime | What the signal does | In this course |
     | --- | --- | --- | --- |
-    | $\ell_D$ | free diffusion, or short times | $E \approx e^{-bD}$; walls only add a correction $\propto (S/V)\sqrt{DT}$ | Ch 3: short times and the $(q,t)$ map; the $S/V$ law of Section 1.1 |
-    | $L$ | motional narrowing (fully restricted) | spins average over the pore; slab: $\ln E \approx -\gamma^2g^2L^4T/(120D)$ ([Robertson 1966](https://doi.org/10.1103/PhysRev.151.273)) | Ch 2: Gaussian phase approximation; Ch 3: motional narrowing |
-    | $\ell_g$ | localisation | magnetization survives only in layers of thickness $\sim\ell_g$ at the walls; $\ln E \propto -DT/\ell_g^2 \propto -g^{2/3}T$, not $-g^2$ | Ch 2: the matrix method (the cumulant series fails); Ch 3: localisation |
+    | $\ell_D$ | free diffusion, or short times | $E \approx e^{-bD}$; walls only add a correction $\propto (S/V)\sqrt{D_0T}$ | Ch 3: short times and the $(q,t)$ map; the $S/V$ law of Section 1.1 |
+    | $L$ | motional narrowing (fully restricted) | spins average over the pore; slab: $\ln E \approx -\gamma^2g^2L^4T/(120D_0)$ ([Robertson 1966](https://doi.org/10.1103/PhysRev.151.273)) | Ch 2: Gaussian phase approximation; Ch 3: motional narrowing |
+    | $\ell_g$ | localisation | magnetization survives only in layers of thickness $\sim\ell_g$ at the walls; $\ln E \propto -D_0T/\ell_g^2 \propto -g^{2/3}T$, not $-g^2$ | Ch 2: the matrix method (the cumulant series fails); Ch 3: localisation |
 
     For relaxing walls compare $\ell_\varrho$ with $L$. If $\ell_\varrho \gg L$ (the usual case in tissue), spins visit the walls many times before relaxing: the loss is uniform, at rate $\varrho\,S/V$ (the **fast-diffusion** regime, [Brownstein & Tarr 1979](https://doi.org/10.1103/PhysRevA.19.2446)). If $\ell_\varrho \ll L$, relaxation is limited by how fast spins reach the wall.
     """)
@@ -3073,17 +3143,17 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(maths):
     maths(r"""
-    ⇒ In a time $t$ a spin diffuses a distance $\ell \approx \sqrt{Dt}$.
+    ⇒ In a time $t$ a spin diffuses a distance $\ell \approx \sqrt{D_0t}$.
 
     ⇒ Two spins a distance $\ell$ apart precess at frequencies that differ by $\gamma g\ell$, so in time $t$ their phases differ by $\gamma g\ell t$.
 
-    ⇒ Diffusion and dephasing balance when the spin's own wandering spreads it over the distance that carries one radian of phase difference: $\ell = \sqrt{Dt}$ and $\gamma g\ell t = 1$.
+    ⇒ Diffusion and dephasing balance when the spin's own wandering spreads it over the distance that carries one radian of phase difference: $\ell = \sqrt{D_0t}$ and $\gamma g\ell t = 1$.
 
-    ⇒ From the second, $t = 1/(\gamma g\ell)$. Put it in the first: $\ell^2 = D/(\gamma g\ell)$, so
+    ⇒ From the second, $t = 1/(\gamma g\ell)$. Put it in the first: $\ell^2 = D_0/(\gamma g\ell)$, so
 
-    $$\boxed{\ \ell_g = \left(\frac{D}{\gamma g}\right)^{1/3},\qquad \tau_g = \frac{\ell_g^2}{D}\ }.\tag{1.45}$$
+    $$\boxed{\ \ell_g = \left(\frac{D_0}{\gamma g}\right)^{1/3},\qquad \tau_g = \frac{\ell_g^2}{D_0}\ }.\tag{1.45}$$
 
-    → The same length from the table: $\ell_D = \sqrt{DT}$ grows with $T$ and $\ell_q = 1/(\gamma gT)$ shrinks. They are equal at $T = \tau_g$, and there both equal $\ell_g$ (Exercise 15a).
+    → The same length from the table: $\ell_D = \sqrt{D_0T}$ grows with $T$ and $\ell_q = 1/(\gamma gT)$ shrinks. They are equal at $T = \tau_g$, and there both equal $\ell_g$ (Exercise 15a).
 
     → Closer to a wall than $\ell_g$, a spin is held back by the wall before it can dephase much: that is why magnetization survives there in the localisation regime.
     """, title="Where ℓ_g comes from")
@@ -3092,7 +3162,7 @@ def _(maths):
 
 @app.cell(hide_code=True)
 def _(mo):
-    D4 = mo.ui.slider(0.1, 3.0, step=0.1, value=2.0, label="D (µm²/ms)", show_value=True)
+    D4 = mo.ui.slider(0.1, 3.0, step=0.1, value=2.0, label="D₀ (µm²/ms)", show_value=True)
     logG4 = mo.ui.slider(0, 3, step=0.05, value=1.9, label="log₁₀ g (g in mT/m)", show_value=True)
     T4 = mo.ui.slider(5, 150, step=1, value=60, label="encoding time T (ms)", show_value=True)
     L4 = mo.ui.slider(0.5, 30, step=0.5, value=10, label="pore size L (µm)", show_value=True)
@@ -3150,7 +3220,7 @@ def _(
     _short = min(_three, key=_three.get)
     _regime = {
         "ℓ_D": "**free diffusion / short times**: walls are barely felt, E ≈ exp(−bD) with a small surface-to-volume correction.",
-        "L": "**motional narrowing**: spins explore the whole pore and average the gradient; the signal depends on size through L⁴/D.",
+        "L": "**motional narrowing**: spins explore the whole pore and average the gradient; the signal depends on size through L⁴/D₀.",
         "ℓ_g": "**localisation**: dephasing beats diffusion; magnetization survives near the walls and ln E scales as g^(2/3).",
     }[_short]
     _relax = ("fast-diffusion: the wall loss is uniform, at rate ϱS/V" if _lrho > 10 * _L
@@ -3174,7 +3244,7 @@ def _(exercise):
     exercise(r"""
     **(a)** Show that $\ell_g^3 = \ell_D^2\,\ell_q$.
 
-    **(b)** Take $D = 2$ µm²/ms and $T = 60$ ms. Compute $\ell_D$, and $\ell_g$ for $g = 80$ mT/m (clinical) and $g = 300$ mT/m (a strong research scanner). Which regime applies to a 10 µm cell, and to a 1 µm axon?
+    **(b)** Take $D_0 = 2$ µm²/ms and $T = 60$ ms. Compute $\ell_D$, and $\ell_g$ for $g = 80$ mT/m (clinical) and $g = 300$ mT/m (a strong research scanner). Which regime applies to a 10 µm cell, and to a 1 µm axon?
 
     **(c)** For the 1 µm case, estimate the attenuation from the motional-narrowing formula for a slab at 300 mT/m. What does it tell you about measuring axon diameters?
 
@@ -3186,14 +3256,14 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ $\ell_D^2\,\ell_q = DT\cdot\dfrac{1}{\gamma gT} = \dfrac{D}{\gamma g} = \ell_g^3$. ✓ The gradient length is a geometric mean of the diffusion and phase lengths.
+    **(a)** ⇒ $\ell_D^2\,\ell_q = D_0T\cdot\dfrac{1}{\gamma gT} = \dfrac{D_0}{\gamma g} = \ell_g^3$. ✓ The gradient length is a geometric mean of the diffusion and phase lengths.
 
     **(b)** ⇒ $\ell_D = \sqrt{2\times60} = 11.0$ µm.
     ⇒ $g = 80$ mT/m: $\ell_g = \big(2/(2.6752\times10^{-4}\times80)\big)^{1/3} = 4.5$ µm. $\ g = 300$ mT/m: $\ell_g = 2.9$ µm.
     ⇒ **10 µm cell:** $\ell_g < L \approx \ell_D$. The gradient length is the shortest: at strong weighting the signal from such cells enters the localisation regime, and the Gaussian phase picture breaks down (Chapter 2 shows where this starts).
     ⇒ **1 µm axon:** $L \ll \ell_g < \ell_D$: motional narrowing.
 
-    **(c)** ⇒ $\gamma^2g^2L^4T/(120D) = (2.6752\times10^{-4}\times300)^2\times1\times60/(120\times2) = 0.0016$: the signal drops by 0.16%.
+    **(c)** ⇒ $\gamma^2g^2L^4T/(120D_0) = (2.6752\times10^{-4}\times300)^2\times1\times60/(120\times2) = 0.0016$: the signal drops by 0.16%.
     → The size information sits in a tiny attenuation that scales as $L^4$. This is why axon-diameter estimation needs the strongest gradients and very high SNR, and why small axons are hard to tell apart.
 
     **(d)** ⇒ $\ell_\varrho = 2/10^{-3} = 2000$ µm $\gg 10$ µm: yes. Spins hit the walls many times before relaxing, the loss is uniform at rate $\varrho S/V$, and it simply looks like a shorter $T_2$ for that compartment.
@@ -3204,7 +3274,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(takeaway):
     takeaway(r"""
-    Three lengths compete: the pore size $L$, the diffusion length $\ell_D = \sqrt{DT}$ and the gradient length $\ell_g = (D/\gamma g)^{1/3}$ → the shortest sets the regime: free diffusion ($\ell_D$), motional narrowing ($L$) or localisation at the walls ($\ell_g$).
+    Three lengths compete: the pore size $L$, the diffusion length $\ell_D = \sqrt{D_0T}$ and the gradient length $\ell_g = (D_0/\gamma g)^{1/3}$ → the shortest sets the regime: free diffusion ($\ell_D$), motional narrowing ($L$) or localisation at the walls ($\ell_g$).
     """)
     return
 
@@ -3217,19 +3287,19 @@ def _(mo):
 
     | Idea | Formula |
     | --- | --- |
-    | Diffusion equation | $\partial C/\partial t = \nabla\cdot(D\nabla C)$ |
+    | Diffusion equation | $\partial C/\partial t = \nabla\cdot(D_0\nabla C)$ |
     | Interface conditions | impermeable $\partial C/\partial n = 0$; permeable: continuous flux $= \kappa_{nm}(c_{nm}C_m - c_{mn}C_n)$, $\ c_{nm} = 2\rho_n/(\rho_n + \rho_m)$ ($=1$ for equal densities) |
-    | Eigenmodes of a pore | $-\nabla^2 u_n = \lambda_n u_n$, $\ \partial u_n/\partial n = 0$; time scales $\tau_n = 1/(D\lambda_n)$ |
-    | Propagator | $P(\mathbf x\mid\mathbf x_0,t) = \sum_n u_n(\mathbf x)u_n(\mathbf x_0)e^{-D\lambda_n t}$ |
+    | Eigenmodes of a pore | $-\nabla^2 u_n = \lambda_n u_n$, $\ \partial u_n/\partial n = 0$; time scales $\tau_n = 1/(D_0\lambda_n)$ |
+    | Propagator | $P(\mathbf x\mid\mathbf x_0,t) = \sum_n u_n(\mathbf x)u_n(\mathbf x_0)e^{-D_0\lambda_n t}$ |
     | Slab | $u_n = \sqrt{2/L}\cos(n\pi x/L)$, $\ \lambda_n = (n\pi/L)^2$, MSD $\to L^2/6$ |
     | Displacement cumulants | $D(t) = \langle r^2\rangle_{x,x_0}/2t$, $\ K(t) = \langle r^4\rangle_{x,x_0}/\langle r^2\rangle_{x,x_0}^2 - 3$, with $\langle r^k\rangle_{x,x_0} = \int r^k\,\bar P(r,t)\,dr$ and $\bar P(r,t) = \frac1V\int_V P(\mathbf x_0 + r\mid\mathbf x_0,t)\,d\mathbf x_0$ (uniform start); slab: $K>0$ at short times, $K\to-3/5$ at long times |
     | Permeable membrane, absorbing walls | modes of the whole domain; exchange rate $\approx 4\kappa/L$; wall loss $\approx\varrho\,S/V$ |
     | Other geometries | disk and sphere: roots of $J_m'$, $j_l'$; cylindrical surface: $\lambda_n = n^2/R^2$ (periodic, no wall); concentric layers weighted by $R_i/\sum R_j$ |
-    | Length scales | $\ell_D = \sqrt{DT}$, $\ell_g = (D/\gamma g)^{1/3}$, $\ell_\varrho = D/\varrho$; the shortest of $L$, $\ell_D$, $\ell_g$ sets the regime |
+    | Length scales | $\ell_D = \sqrt{D_0T}$, $\ell_g = (D_0/\gamma g)^{1/3}$, $\ell_\varrho = D_0/\varrho$; the shortest of $L$, $\ell_D$, $\ell_g$ sets the regime |
     | What a gradient does | phase $\varphi = \gamma\int\mathbf g(t)\cdot\mathbf x(t)\,dt$; $\ \mathbf q = \gamma\int\mathbf g\,dt$; static spins refocus at the echo, moving spins keep a phase |
-    | Bloch–Torrey | $\partial m/\partial t = D\nabla^2 m - i\gamma\,\mathbf g(t)\cdot\mathbf x\,m$, $\ E = \frac{1}{S_0}\int m\,d\mathbf x$ |
+    | Bloch–Torrey | $\partial m/\partial t = D_0\nabla^2 m - i\gamma\,\mathbf g(t)\cdot\mathbf x\,m$, $\ E = \frac{1}{S_0}\int m\,d\mathbf x$ |
     | Full problem | per compartment $\partial_tm_n = \nabla\cdot(D_n\nabla m_n) - m_n/T_{2,n} - i\gamma f(t)(\mathbf g\cdot\mathbf x)m_n$, $\ m_n(0) = \rho_n$; simplified by uniform $T_2$, equal densities, one compartment |
-    | Weak form | $\int w\,\partial_tm + \int D\nabla w\cdot\nabla m + i\gamma f\int w(\mathbf g\cdot\mathbf x)m = \oint wD\,\partial m/\partial n$ for all $w$; walls natural; modes as test functions give Chapter 2, hats give finite elements |
+    | Weak form | $\int w\,\partial_tm + \int D_0\nabla w\cdot\nabla m + i\gamma f\int w(\mathbf g\cdot\mathbf x)m = \oint wD\,\partial m/\partial n$ for all $w$; walls natural; modes as test functions give Chapter 2, hats give finite elements |
     | Exchange (Kärger) | two Gaussian compartments with hop rates $k_1p_1 = k_2p_2$: $\langle e^{i\xi r}\rangle_{x,x_0} = (1,1)\,e^{-(\xi^2\mathbf D + \mathbf K)t}\,\mathbf p$, $\mathbf K$ = the two slowest modes; $\langle r^2\rangle_{x,x_0} = 2\bar Dt$ always; $K(t) = K_0\,2(x - 1 + e^{-x})/x^2$, $x = t/\tau_{\text{ex}}$ |
     | Path picture (Feynman–Kac) | short pulses: $E = \langle e^{i\mathbf q\cdot\mathbf r}\rangle_{\mathbf x,\mathbf x_0}$; in general $E = \langle e^{-i\varphi}\rangle_{\text{paths}} = \lim_{N\to\infty}\frac1N\sum_{j=1}^N e^{-i\varphi_j}$, $\ \varphi_j = \gamma\int \mathbf g\cdot\mathbf x_j\,dt$ over the random paths $\mathbf x_j(t)$ of $N$ spins |
 
@@ -3240,14 +3310,14 @@ def _(mo):
 
     Two different series, often confused. **(a)** expands the magnetization in the eigenmodes of Section 1.1: exact once enough modes are kept, at any gradient strength, so it is a numerical method. **(b)** expands $\ln E$ in powers of the gradient: an approximation for weak gradients, which gives closed formulas.
 
-    - **2.1 · Matrix methods.** The gradient as a matrix $\mathbf B$ in the eigenbasis: the eigenmodes stay the same, the gradient only couples them, $d\mathbf c/dt = -(D\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$. Grebenkov's MCF: one matrix exponential per piece of constant gradient, exact for piecewise-constant waveforms (Barzykin 1999; Grebenkov 2007). The multiple propagator: diffusion and phase kicks in turn, with Strang splitting and its $\tau^2$ error (Caprihan et al. 1996; Callaghan 1997). The time-ordered exponential (Axelrod & Sen 2001); trapezoids and other waveforms. **How many modes:** smoothness of the mirrored magnetization, Jackson's theorem, and why the couplings fall as $1/n^2$. Beyond simple shapes: modes computed on a mesh (SpinDoctor's matrix formalism), a differentiable version for fitting (ReMiDi), and cylindrical surfaces (Canales-Rodríguez, Tax et al. 2026).
+    - **2.1 · Matrix methods.** The gradient as a matrix $\mathbf B$ in the eigenbasis: the eigenmodes stay the same, the gradient only couples them, $d\mathbf c/dt = -(D_0\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$. Grebenkov's MCF: one matrix exponential per piece of constant gradient, exact for piecewise-constant waveforms (Barzykin 1999; Grebenkov 2007). The multiple propagator: diffusion and phase kicks in turn, with Strang splitting and its $\tau^2$ error (Caprihan et al. 1996; Callaghan 1997). The time-ordered exponential (Axelrod & Sen 2001); trapezoids and other waveforms. **How many modes:** smoothness of the mirrored magnetization, Jackson's theorem, and why the couplings fall as $1/n^2$. Beyond simple shapes: modes computed on a mesh (SpinDoctor's matrix formalism), a differentiable version for fitting (ReMiDi), and cylindrical surfaces (Canales-Rodríguez, Tax et al. 2026).
     - **2.2 · The cumulant expansion.** $\ln E = -\frac12\langle\varphi^2\rangle_{\text{paths}} + \frac1{24}\big(\langle\varphi^4\rangle_{\text{paths}} - 3\langle\varphi^2\rangle_{\text{paths}}^2\big) - \dots$ The second-order term is the **Gaussian phase approximation**: closed formulas from the mode weights and time scales of Section 1.1 (Murday & Cotts 1968; Neuman 1974; van Gelderen et al. 1994), the same in frequency as the diffusion spectrum $D(\omega)$ and OGSE (Stepišnik 1993), exact in a harmonic well. Walkers, modes and the GPA side by side: when is the phase Gaussian? The fourth-order term is the **kurtosis** (Jensen et al. 2005). With narrow pulses these are the displacement cumulants $D(t)$ and $K(t)$ of Section 1.1. With finite pulses they become time integrals of multi-time correlation functions, and the measured kurtosis is no longer the displacement kurtosis.
-    - **2.3 · The link.** Grebenkov's MCF moment series computes each cumulant from the modes; the second is $\propto\iint g(t_1)g(t_2)\,[\mathbf B\,e^{-D\Lambda|t_1-t_2|}\mathbf B]_{00}\,dt_1dt_2$. Where the cumulant series stops converging, and why the matrix methods of Section 2.1 do not have that limit.
+    - **2.3 · The link.** Grebenkov's MCF moment series computes each cumulant from the modes; the second is $\propto\iint g(t_1)g(t_2)\,[\mathbf B\,e^{-D_0\Lambda|t_1-t_2|}\mathbf B]_{00}\,dt_1dt_2$. Where the cumulant series stops converging, and why the matrix methods of Section 2.1 do not have that limit.
     - *Implementations:* MCFAL, MISST, SpinDoctor, the cylindrical-surface code; GPA formulas in Camino and dmipy.
 
     **Chapter 3 · Analytical formulas: a map of the PGSE parameter space**
 
-    A PGSE experiment in a pore is fixed by three dimensionless numbers, $D\Delta/L^2$, $D\delta/L^2$ and $\gamma gL^3/D$. Every closed-form result holds in one corner of this box. The chapter computes each corner by comparing the formula with the exact solutions of Chapter 2.
+    A PGSE experiment in a pore is fixed by three dimensionless numbers, $D_0\Delta/L^2$, $D_0\delta/L^2$ and $\gamma gL^3/D_0$. Every closed-form result holds in one corner of this box. The chapter computes each corner by comparing the formula with the exact solutions of Chapter 2.
 
     - **Narrow pulses, the $(q,t)$ map:** the signal as the characteristic function of the displacement, $E(q,\Delta) = \langle e^{iqr}\rangle_{x,x_0}$. Short times: free diffusion, the $b$-matrix (Stejskal & Tanner 1965; Basser et al. 1994), the surface-to-volume ratio from $D(t)$ (Mitra et al. 1992) and the short-time kurtosis. Long times: closed pores, tortuosity and structural disorder (Novikov et al. 2014). Large $q$: diffusion–diffraction and the form factors of slab, cylinder and sphere (Tanner & Stejskal 1968; Callaghan et al. 1991). Where the cumulant series stops.
     - **Long pulses, the $(g,T)$ map** built from the length scales of Section 1.2: free diffusion, motional narrowing (Robertson 1966) and localisation (Stoller, Happer & Dyson 1991; Hürlimann et al. 1995), meeting at a triple point.
@@ -3283,7 +3353,7 @@ def _(mo):
     | 1822 | J. Fourier, *Théorie analytique de la chaleur* (Paris) | the heat equation; separation of variables; expansion in Fourier series |
     | 1836 | C. Sturm; J. Liouville, *J. Math. Pures Appl.* 1 | eigenvalue problems for second-order equations (Sturm–Liouville theory) |
     | 1855 | [A. Fick, *Ann. Phys.* 170:59](https://doi.org/10.1002/andp.18551700105) | flux proportional to the concentration gradient; the diffusion equation |
-    | 1905 | [A. Einstein, *Ann. Phys.* 322:549](https://doi.org/10.1002/andp.19053220806) | Brownian motion as a random walk; $\langle x^2\rangle = 2Dt$ |
+    | 1905 | [A. Einstein, *Ann. Phys.* 322:549](https://doi.org/10.1002/andp.19053220806) | Brownian motion as a random walk; $\langle x^2\rangle = 2D_0t$ |
     | 1915 | B. G. Galerkin, *Vestnik Inzhenerov i Tekhnikov* 19:897 | the weighted-residual method with the same functions as unknowns and test functions |
     | 1946 | [F. Bloch, *Phys. Rev.* 70:460](https://doi.org/10.1103/PhysRev.70.460) | nuclear induction; the Bloch equations |
     | 1948 | [R. P. Feynman, *Rev. Mod. Phys.* 20:367](https://doi.org/10.1103/RevModPhys.20.367) | path integrals |

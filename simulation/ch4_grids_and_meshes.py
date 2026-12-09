@@ -381,7 +381,7 @@ def _(mo):
     | **4** | **Grids and meshes:** the method of lines, finite differences, time stepping and stability, jump probabilities, periodic cells, finite elements, curved walls | this notebook |
     | 5 | Monte Carlo: simulating the random walk | coming |
 
-    **Units:** lengths in µm, times in ms, gradients in mT/m, $\gamma = 2.6752\times10^{-4}$ rad/(ms·mT/m·µm). $D = 2$ µm²/ms throughout. **Running example:** a slab of width $L = 8$ µm, PGSE with $\delta = 10$ ms, $\Delta = 20$ ms and $G = 300$ mT/m. Its exact echo, from the MCF of Chapter 2, is $E = 0.171071$. Every solver in this chapter is tested against that number.
+    **Units:** lengths in µm, times in ms, gradients in mT/m, $\gamma = 2.6752\times10^{-4}$ rad/(ms·mT/m·µm). $D_0 = 2$ µm²/ms throughout. **Running example:** a slab of width $L = 8$ µm, PGSE with $\delta = 10$ ms, $\Delta = 20$ ms and $G = 300$ mT/m. Its exact echo, from the MCF of Chapter 2, is $E = 0.171071$. Every solver in this chapter is tested against that number.
     """)
     return
 
@@ -393,20 +393,20 @@ def _(mo):
 
     | Idea | Formula |
     | --- | --- |
-    | Bloch–Torrey | $\partial M/\partial t = \nabla\cdot(D\nabla M) - i\gamma\,g(t)\,x\,M$, $\ M(\mathbf x, 0) = 1$, $\ E = \frac1V\int M(\mathbf x, T)\,d\mathbf x$ (Eq. 1.38) |
-    | Wall and interface conditions | impermeable: $D\,\partial M/\partial n = 0$; membrane: continuous flux $= \kappa\times$ jump in $M$; relaxing wall: $D\,\partial M/\partial n + \rho M = 0$ |
+    | Bloch–Torrey | $\partial M/\partial t = \nabla\cdot(D_0\nabla M) - i\gamma\,g(t)\,x\,M$, $\ M(\mathbf x, 0) = 1$, $\ E = \frac1V\int M(\mathbf x, T)\,d\mathbf x$ (Eq. 1.38) |
+    | Wall and interface conditions | impermeable: $D_0\,\partial M/\partial n = 0$; membrane: continuous flux $= \kappa\times$ jump in $M$; relaxing wall: $D_0\,\partial M/\partial n + \rho M = 0$ |
     | The full problem (Ch 1) | compartments $\Omega_n$ with $D_n$, $T_{2,n}$ and spin density $\rho_n$; reflecting outer boundary; on a membrane $\Gamma_{nm}$ continuous flux $= \kappa_{nm}(c_{nm}M_m - c_{mn}M_n)$, $\ c_{nm} = 2\rho_n/(\rho_n + \rho_m)$; the gradient $f(t)\,\mathbf g$ (Eq. 1.39) |
-    | Weak form (Ch 1) | $\int w\,\partial_tM + \int D\nabla w\cdot\nabla M + i\gamma g\int w\,x\,M = \oint wD\,\partial_nM$ for every $w$; walls natural; modes as test functions give Chapter 2 (Eq. 1.40) |
+    | Weak form (Ch 1) | $\int w\,\partial_tM + \int D_0\nabla w\cdot\nabla M + i\gamma g\int w\,x\,M = \oint wD\,\partial_nM$ for every $w$; walls natural; modes as test functions give Chapter 2 (Eq. 1.40) |
     | Averages (Ch 1) | the subscript says over what: $\langle f\rangle_{x,x_0}$ over start (uniform) and end, $\langle f\rangle_{\text{paths}}$ over whole random paths |
-    | Matrix method (Ch 2) | $d\mathbf c/dt = -(D\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$ in the eigenmodes: $\Lambda$ diagonal, $\mathbf B$ dense (Eq. 2.2) |
-    | Length scales | $\ell_D = \sqrt{Dt}$, $\ \ell_g = (D/\gamma g)^{1/3}$, phase wavelength $2\pi/q$ (Eq. 1.45) |
-    | Tortuosity (Ch 3) | membranes with spacing $L$: $1/D_\infty = 1/D + 1/(\kappa L)$ (Eq. 3.10) |
-    | Exchange mode (Ch 1) | slab $[-a, a]$, membrane at 0: slowest odd mode from $k\tan(ka) = 2\kappa/D$, rate $Dk^2\approx4\kappa/L$ (Eq. 1.35) |
+    | Matrix method (Ch 2) | $d\mathbf c/dt = -(D_0\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$ in the eigenmodes: $\Lambda$ diagonal, $\mathbf B$ dense (Eq. 2.2) |
+    | Length scales | $\ell_D = \sqrt{D_0t}$, $\ \ell_g = (D_0/\gamma g)^{1/3}$, phase wavelength $2\pi/q$ (Eq. 1.45) |
+    | Tortuosity (Ch 3) | membranes with spacing $L$: $1/D_\infty = 1/D_0 + 1/(\kappa L)$ (Eq. 3.10) |
+    | Exchange mode (Ch 1) | slab $[-a, a]$, membrane at 0: slowest odd mode from $k\tan(ka) = 2\kappa/D_0$, rate $D_0k^2\approx4\kappa/L$ (Eq. 1.35) |
 
     **Refresh first**
 
     - Taylor: $f(x\pm h) = f(x)\pm hf' + \frac{h^2}2f'' \pm \frac{h^3}6f''' + \frac{h^4}{24}f'''' + \dots$
-    - Integration by parts in 1D: $\int_a^b wu'\,dx = [wu]_a^b - \int_a^b w'u\,dx$. In 3D, Green's first identity: $\int_\Omega w\,\nabla\cdot(D\nabla u) = \oint_{\partial\Omega} wD\,\partial_nu\,dS - \int_\Omega D\nabla w\cdot\nabla u$.
+    - Integration by parts in 1D: $\int_a^b wu'\,dx = [wu]_a^b - \int_a^b w'u\,dx$. In 3D, Green's first identity: $\int_\Omega w\,\nabla\cdot(D_0\nabla u) = \oint_{\partial\Omega} wD\,\partial_nu\,dS - \int_\Omega D_0\nabla w\cdot\nabla u$.
     - A linear ODE $\dot y = -\lambda y$ with $\lambda > 0$ decays. A one-step method multiplies $y$ by an amplification factor $G(\lambda\delta t)$ per step; it is stable when $\lvert G\rvert\le1$.
     """)
     return
@@ -422,7 +422,7 @@ def _(mo):
 
     Cut space into $n$ pieces and keep time continuous. Each piece carries one unknown, so the magnetization $M(x,t)$ becomes a vector $\mathbf M(t)$ and the Bloch–Torrey PDE becomes a system of $n$ linear ODEs:
 
-    $$\boldsymbol{\mathcal M}\,\frac{d\mathbf M}{dt} = -\big(D\,\mathbf K + i\gamma\,g(t)\,\mathbf X\big)\,\mathbf M .\tag{4.1}$$
+    $$\boldsymbol{\mathcal M}\,\frac{d\mathbf M}{dt} = -\big(D_0\,\mathbf K + i\gamma\,g(t)\,\mathbf X\big)\,\mathbf M .\tag{4.1}$$
 
     This is the **method of lines**: every point of space follows its own line in time, coupled to its neighbours. You met this form in Chapter 2, where the pieces were the eigenmodes. What changes from method to method is only the choice of pieces:
 
@@ -534,13 +534,13 @@ def _(mo):
 
     Cut the pore into cells of width $h$, with one value $M_i$ at each cell centre $x_i$. Think of $M_i$ as the amount of magnetization in cell $i$, divided by its volume. Diffusion only moves magnetization between neighbouring cells, through the faces between them.
 
-    ⇒ **Fick's law at a face.** The flux from cell $i$ to cell $i+1$ is $J_{i+1/2} = D\,(M_i - M_{i+1})/h$.
+    ⇒ **Fick's law at a face.** The flux from cell $i$ to cell $i+1$ is $J_{i+1/2} = D_0\,(M_i - M_{i+1})/h$.
 
     ⇒ **Balance of one cell.** What enters through one face and leaves through the other changes the content of the cell:
 
-    $$h\,\frac{dM_i}{dt} = J_{i-1/2} - J_{i+1/2} = \frac Dh\big(M_{i-1} - 2M_i + M_{i+1}\big).\tag{4.2}$$
+    $$h\,\frac{dM_i}{dt} = J_{i-1/2} - J_{i+1/2} = \frac {D_0}h\big(M_{i-1} - 2M_i + M_{i+1}\big).\tag{4.2}$$
 
-    ⇒ Divide by $h$: the familiar three-point Laplacian, $D(M_{i-1} - 2M_i + M_{i+1})/h^2$. Taylor-expanding $M_{i\pm1}$ shows that it differs from $D\,M''(x_i)$ by $\frac{Dh^2}{12}M''''$: second order in $h$ (Exercise 2).
+    ⇒ Divide by $h$: the familiar three-point Laplacian, $D_0(M_{i-1} - 2M_i + M_{i+1})/h^2$. Taylor-expanding $M_{i\pm1}$ shows that it differs from $D_0\,M''(x_i)$ by $\frac{D_0h^2}{12}M''''$: second order in $h$ (Exercise 2).
 
     → Writing the scheme as a flux balance (a **finite-volume** view) has two advantages. Magnetization is conserved exactly, because every flux leaves one cell and enters the next. And every kind of wall becomes a rule for the flux through one face.
 
@@ -550,13 +550,13 @@ def _(mo):
 
     | Face | Flux through the face | Conductance $c$ |
     | --- | --- | --- |
-    | bulk, between cells $i$ and $i+1$ | $D(M_i - M_{i+1})/h$ | $D/h$ |
+    | bulk, between cells $i$ and $i+1$ | $D_0(M_i - M_{i+1})/h$ | $D_0/h$ |
     | impermeable wall | $0$ | $0$ (the same as a "ghost cell" with $M_{\text{ghost}} = M_i$) |
-    | membrane with permeability $\kappa$ | $(M_i - M_{i+1})\big/\big(\frac h{2D} + \frac1\kappa + \frac h{2D}\big)$ | $1/(h/D + 1/\kappa)$ |
+    | membrane with permeability $\kappa$ | $(M_i - M_{i+1})\big/\big(\frac h{2D_0} + \frac1\kappa + \frac h{2D_0}\big)$ | $1/(h/D_0 + 1/\kappa)$ |
     | cells with different $D_i$, $D_{i+1}$ | $(M_i - M_{i+1})\big/\big(\frac h{2D_i} + \frac h{2D_{i+1}}\big)$ | the harmonic mean of $D_i$, $D_{i+1}$, divided by $h$ |
-    | relaxing wall, relaxivity $\rho$ | $M_i\big/\big(\frac h{2D} + \frac1\rho\big)$ out of the pore | adds $c_w/h$ to $A_{ii}$ only, $c_w = 1/(h/2D + 1/\rho)$ |
+    | relaxing wall, relaxivity $\rho$ | $M_i\big/\big(\frac h{2D_0} + \frac1\rho\big)$ out of the pore | adds $c_w/h$ to $A_{ii}$ only, $c_w = 1/(h/2D_0 + 1/\rho)$ |
 
-    → All the rules come from one idea: **resistances in series**. Between two cell centres the flux passes half a cell, perhaps a membrane, and another half cell. Their resistances $h/2D$, $1/\kappa$, $h/2D$ add. This is the same reasoning as the tortuosity formula of Chapter 3.
+    → All the rules come from one idea: **resistances in series**. Between two cell centres the flux passes half a cell, perhaps a membrane, and another half cell. Their resistances $h/2D_0$, $1/\kappa$, $h/2D_0$ add. This is the same reasoning as the tortuosity formula of Chapter 3.
 
     ## 4.1.3 The gradient
 
@@ -580,11 +580,11 @@ def _(exercise):
     exercise(r"""
     **(a)** Expand $M(x\pm h)$ in a Taylor series and show that $\frac{M(x-h) - 2M(x) + M(x+h)}{h^2} = M''(x) + \frac{h^2}{12}M''''(x) + O(h^4)$.
 
-    **(b)** Show that putting a ghost cell with $M_0 = M_1$ next to the first cell gives exactly zero flux through the wall, and that the cell then has the stencil $D(M_2 - M_1)/h^2$.
+    **(b)** Show that putting a ghost cell with $M_0 = M_1$ next to the first cell gives exactly zero flux through the wall, and that the cell then has the stencil $D_0(M_2 - M_1)/h^2$.
 
-    **(c)** Derive the membrane conductance $c = 1/(h/D + 1/\kappa)$ from three resistances in series. Check the two limits $\kappa\to0$ and $\kappa\to\infty$.
+    **(c)** Derive the membrane conductance $c = 1/(h/D_0 + 1/\kappa)$ from three resistances in series. Check the two limits $\kappa\to0$ and $\kappa\to\infty$.
 
-    **(d)** In the relaxing-wall rule, the first cell loses magnetization at rate $c_w/h$. For a fine grid ($h\ll D/\rho$), show that the total loss rate of a slab with two relaxing walls is $2\rho/L$, the fast-diffusion result of Brownstein and Tarr (Chapter 3).
+    **(d)** In the relaxing-wall rule, the first cell loses magnetization at rate $c_w/h$. For a fine grid ($h\ll D_0/\rho$), show that the total loss rate of a slab with two relaxing walls is $2\rho/L$, the fast-diffusion result of Brownstein and Tarr (Chapter 3).
     """, "2 · Faces and fluxes", why=r"""The finite-difference stencil and its wall rule are the core of every grid-based simulator. Deriving them shows how accurate they are and why a reflecting wall needs nothing more than a ghost cell.""")
     return
 
@@ -606,15 +606,15 @@ def _(answer):
 
     → The error is $\frac{h^2}{12}M''''$: second order. It is small where $M$ is smooth and large where $M$ varies on the scale of $h$, which is why $h$ must resolve $\ell_g$ and the phase wavelength.
 
-    **(b)** ⇒ The wall flux is $D(M_0 - M_1)/h = 0$. The cell balance becomes $h\dot M_1 = 0 - D(M_1 - M_2)/h$, so $\dot M_1 = D(M_2 - M_1)/h^2$. ✓ It is the same as giving the wall face conductance 0.
+    **(b)** ⇒ The wall flux is $D_0(M_0 - M_1)/h = 0$. The cell balance becomes $h\dot M_1 = 0 - D_0(M_1 - M_2)/h$, so $\dot M_1 = D_0(M_2 - M_1)/h^2$. ✓ It is the same as giving the wall face conductance 0.
 
-    **(c)** ⇒ Drops: $J\frac h{2D}$, $\frac J\kappa$, $J\frac h{2D}$. Total $M_i - M_{i+1} = J\big(\frac hD + \frac1\kappa\big)$, so $J = c\,(M_i - M_{i+1})$ with $c = 1/(h/D + 1/\kappa)$. ✓
+    **(c)** ⇒ Drops: $J\frac h{2D_0}$, $\frac J\kappa$, $J\frac h{2D_0}$. Total $M_i - M_{i+1} = J\big(\frac hD + \frac1\kappa\big)$, so $J = c\,(M_i - M_{i+1})$ with $c = 1/(h/D_0 + 1/\kappa)$. ✓
 
-    ⇒ $\kappa\to0$: $c\to0$, an impermeable wall. $\kappa\to\infty$: $c\to D/h$, an ordinary bulk face. ✓
+    ⇒ $\kappa\to0$: $c\to0$, an impermeable wall. $\kappa\to\infty$: $c\to D_0/h$, an ordinary bulk face. ✓
 
-    **(d)** ⇒ For $h\ll D/\rho$: $c_w = 1/(h/2D + 1/\rho)\approx\rho$. Each wall cell loses $\rho M/h$ per unit time, and is a fraction $h/L$ of the volume. Two walls: total rate $2\cdot\frac hL\cdot\frac\rho h = \frac{2\rho}L = \rho\frac SV$. ✓
+    **(d)** ⇒ For $h\ll D_0/\rho$: $c_w = 1/(h/2D_0 + 1/\rho)\approx\rho$. Each wall cell loses $\rho M/h$ per unit time, and is a fraction $h/L$ of the volume. Two walls: total rate $2\cdot\frac hL\cdot\frac\rho h = \frac{2\rho}L = \rho\frac SV$. ✓
 
-    → On a coarse grid ($h\gtrsim D/\rho$) the half-cell resistance $h/2D$ limits the loss, as it should: the magnetization must first diffuse to the wall.
+    → On a coarse grid ($h\gtrsim D_0/\rho$) the half-cell resistance $h/2D_0$ limits the loss, as it should: the magnetization must first diffuse to the wall.
     """)
     return
 
@@ -634,22 +634,22 @@ def _(mo):
 
     ($d$ is the number of space dimensions.) "Order $p$" means that halving $\delta t$ divides the error at the echo by $2^p$. Crank–Nicolson is the average of the other two ([Crank & Nicolson 1947](https://doi.org/10.1017/S0305004100023197)).
 
-    **Why explicit Euler has a limit.** Look at one Fourier pattern on the grid, $M_j = e^{ikjh}$. The three-point Laplacian maps it onto itself, multiplied by $-\mu$ with $\mu = \frac{4D}{h^2}\sin^2\frac{kh}2$. One explicit step therefore multiplies it by the **amplification factor**
+    **Why explicit Euler has a limit.** Look at one Fourier pattern on the grid, $M_j = e^{ikjh}$. The three-point Laplacian maps it onto itself, multiplied by $-\mu$ with $\mu = \frac{4D_0}{h^2}\sin^2\frac{kh}2$. One explicit step therefore multiplies it by the **amplification factor**
 
-    $$G_{\text{EE}} = 1 - \delta t\,\mu = 1 - 4r\sin^2\tfrac{kh}2,\qquad r = \frac{D\,\delta t}{h^2}.\tag{4.4}$$
+    $$G_{\text{EE}} = 1 - \delta t\,\mu = 1 - 4r\sin^2\tfrac{kh}2,\qquad r = \frac{D_0\,\delta t}{h^2}.\tag{4.4}$$
 
-    The fastest pattern on the grid, $kh = \pi$ (neighbouring cells alternate), has $G = 1 - 4r$. For $r > 1/2$ that is below $-1$: this pattern flips sign and grows every step, and the solution blows up. Hence $\delta t\le h^2/(2D)$ in 1D, and $h^2/(2dD)$ in $d$ dimensions. This is the Courant–Friedrichs–Lewy type of limit ([Courant, Friedrichs & Lewy 1928](https://doi.org/10.1007/BF01448839)).
+    The fastest pattern on the grid, $kh = \pi$ (neighbouring cells alternate), has $G = 1 - 4r$. For $r > 1/2$ that is below $-1$: this pattern flips sign and grows every step, and the solution blows up. Hence $\delta t\le h^2/(2D_0)$ in 1D, and $h^2/(2dD)$ in $d$ dimensions. This is the Courant–Friedrichs–Lewy type of limit ([Courant, Friedrichs & Lewy 1928](https://doi.org/10.1007/BF01448839)).
 
     For the implicit methods: $G_{\text{IE}} = 1/(1 + 4r\sin^2\frac{kh}2)$ and $G_{\text{CN}} = (1 - 2r\sin^2\frac{kh}2)/(1 + 2r\sin^2\frac{kh}2)$. Both stay within $[-1, 1]$ for every $r$. Crank–Nicolson's factor approaches $-1$ for large $r$: the fastest patterns are not damped but flip sign every step. That is harmless for a smooth start like $M = 1$, but it is why Crank–Nicolson can show small wiggles after a sudden change.
 
-    Left: the three factors over all patterns on the grid, for a chosen $r$. Right: the error at the echo of the running example against $\delta t$, for all three (grid of 40 cells, $h = 0.2$ µm, so $h^2/2D = 0.01$ ms).
+    Left: the three factors over all patterns on the grid, for a chosen $r$. Right: the error at the echo of the running example against $\delta t$, for all three (grid of 40 cells, $h = 0.2$ µm, so $h^2/2D_0 = 0.01$ ms).
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    stab_r = mo.ui.slider(0.1, 3.0, step=0.05, value=0.6, label="r = Dδt/h²", show_value=True)
+    stab_r = mo.ui.slider(0.1, 3.0, step=0.05, value=0.6, label="r = D₀δt/h²", show_value=True)
     stab_r
     return (stab_r,)
 
@@ -709,7 +709,7 @@ def _(
     _a2.loglog(st_dt, _c0 * (st_dt / st_dt[0]) ** 2, ":", color=C_MAIN, lw=1)
     _a2.text(st_dt[3], _c0 * (st_dt[3] / st_dt[0]) ** 2 * 3, "∝ δt²", color=C_MAIN, fontsize=8)
     _a2.axvline(st_lim, color="k", lw=0.8, ls="--")
-    _a2.text(st_lim * 1.1, 2e-9, "h²/2D", fontsize=8)
+    _a2.text(st_lim * 1.1, 2e-9, "h²/2D₀", fontsize=8)
     _a2.set(xlabel="time step δt (ms)", ylabel="|error in E| at the echo", ylim=(1e-9, 1e-1), title="Running example on a 40-cell grid")
     _a2.legend(frameon=False, fontsize=8, loc="lower right")
     _fig.tight_layout()
@@ -721,7 +721,7 @@ def _(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **What the right panel says.** Explicit Euler needs 30 000 steps at $\delta t = 0.1\,h^2/2D$ for an error of $2\times10^{-5}$, and the error only halves when $\delta t$ halves. Crank–Nicolson takes steps 20 times *larger* than the explicit limit ($\delta t = 0.2$ ms, 150 steps) and is still 5 times more accurate ($4\times10^{-6}$). Implicit Euler is stable at any step but, being first order, is the least accurate of the three at large steps. Each Crank–Nicolson step costs a sparse solve instead of a product, but in 1D that is cheap.
+    **What the right panel says.** Explicit Euler needs 30 000 steps at $\delta t = 0.1\,h^2/2D_0$ for an error of $2\times10^{-5}$, and the error only halves when $\delta t$ halves. Crank–Nicolson takes steps 20 times *larger* than the explicit limit ($\delta t = 0.2$ ms, 150 steps) and is still 5 times more accurate ($4\times10^{-6}$). Implicit Euler is stable at any step but, being first order, is the least accurate of the three at large steps. Each Crank–Nicolson step costs a sparse solve instead of a product, but in 1D that is cheap.
 
     → So why do GPU codes such as MATI step explicitly? In 3D a sparse solve is expensive and hard to parallelise, while an explicit step is the same small stencil for every voxel. Millions of voxels updated independently, many times, can beat fewer but sequential solves (Section 4.4).
 
@@ -735,11 +735,11 @@ def _(exercise):
     exercise(r"""
     **(a)** Derive $G_{\text{IE}}$ and $G_{\text{CN}}$ in the same way as $G_{\text{EE}}$, and show that $\lvert G\rvert\le1$ for every $r$.
 
-    **(b)** In 2D, the five-point Laplacian has $\mu = \frac{4D}{h^2}\big(\sin^2\frac{k_xh}2 + \sin^2\frac{k_yh}2\big)$. Derive the explicit limit $\delta t\le h^2/(4D)$, and guess the 3D one. Evaluate it for a 3D voxel grid with $h = 0.1$ µm and $D = 2$ µm²/ms. How many steps does the 30 ms running example need?
+    **(b)** In 2D, the five-point Laplacian has $\mu = \frac{4D_0}{h^2}\big(\sin^2\frac{k_xh}2 + \sin^2\frac{k_yh}2\big)$. Derive the explicit limit $\delta t\le h^2/(4D_0)$, and guess the 3D one. Evaluate it for a 3D voxel grid with $h = 0.1$ µm and $D_0 = 2$ µm²/ms. How many steps does the 30 ms running example need?
 
     **(c)** Set $r = 2$ in the left panel. Which patterns does each method get badly wrong? Why does that hardly affect the signal?
 
-    **(d)** Estimate the creep of explicit Euler's phase term for the running example: $x$ up to $L/2 = 4$ µm, $G = 300$ mT/m, $\delta t = h^2/2D$ with $h = 0.1$ µm, $T = 30$ ms.
+    **(d)** Estimate the creep of explicit Euler's phase term for the running example: $x$ up to $L/2 = 4$ µm, $G = 300$ mT/m, $\delta t = h^2/2D_0$ with $h = 0.1$ µm, $T = 30$ ms.
     """, "3 · Stability and accuracy in time", why=r"""The time step decides both the run time and whether the simulation blows up. This gives the limits you need to choose $\delta t$.""")
     return
 
@@ -761,9 +761,9 @@ def _(answer):
 
     ⇒ CN: $(1 + \frac{\delta t}2\mu)G = 1 - \frac{\delta t}2\mu$. With $s = \frac{\delta t}2\mu = 2r\sin^2\frac{kh}2\ge0$: $G = \frac{1-s}{1+s}\in(-1, 1]$. ✓ It tends to $-1$ for $s\to\infty$.
 
-    **(b)** ⇒ The worst pattern has $k_xh = k_yh = \pi$: $\mu_{\max} = 8D/h^2$. Stability needs $\delta t\,\mu_{\max}\le2$, so $\delta t\le h^2/(4D)$. In 3D: $h^2/(6D)$, i.e. $h^2/(2dD)$.
+    **(b)** ⇒ The worst pattern has $k_xh = k_yh = \pi$: $\mu_{\max} = 8D_0/h^2$. Stability needs $\delta t\,\mu_{\max}\le2$, so $\delta t\le h^2/(4D_0)$. In 3D: $h^2/(6D_0)$, i.e. $h^2/(2dD)$.
 
-    ⇒ $h = 0.1$ µm, $D = 2$: $\delta t\le0.01/12 = 8.3\times10^{-4}$ ms $= 0.83$ µs. A 30 ms sequence needs about **36 000 steps**.
+    ⇒ $h = 0.1$ µm, $D_0 = 2$: $\delta t\le0.01/12 = 8.3\times10^{-4}$ ms $= 0.83$ µs. A 30 ms sequence needs about **36 000 steps**.
 
     **(c)** ⇒ At $r = 2$ explicit Euler amplifies the fast patterns (blow-up). Implicit Euler damps them, but too little. Crank–Nicolson keeps their size but flips their sign. All three are accurate for slow patterns ($kh\ll1$), where they follow the exact curve.
 
@@ -783,9 +783,9 @@ def _(mo):
 
     $$M_j^{+} = \big(1 - s_{j\to j-1} - s_{j\to j+1}\big)\,M_j + s_{j-1\to j}\,M_{j-1} + s_{j+1\to j}\,M_{j+1},\qquad s_{j\to k} = \frac{c_{jk}\,\delta t}{h} .\tag{4.5}$$
 
-    ⇒ Read it as bookkeeping. In one step a fraction $s_{j\to k}$ of the content of cell $j$ moves to cell $k$, and the rest stays. That is why $s$ is called a **jump probability**. In the bulk $s = D\,\delta t/h^2 = r$.
+    ⇒ Read it as bookkeeping. In one step a fraction $s_{j\to k}$ of the content of cell $j$ moves to cell $k$, and the rest stays. That is why $s$ is called a **jump probability**. In the bulk $s = D_0\,\delta t/h^2 = r$.
 
-    ⇒ One number per face holds everything about the structure: the diffusivity, a membrane ($c = 1/(h/D + 1/\kappa)$), a wall ($s = 0$), a change of $D$. The structure enters only through these numbers, which are computed once, before the simulation starts. A Monte Carlo simulation instead meets the structure again in every step of every walker (Chapter 5).
+    ⇒ One number per face holds everything about the structure: the diffusivity, a membrane ($c = 1/(h/D_0 + 1/\kappa)$), a wall ($s = 0$), a change of $D_0$. The structure enters only through these numbers, which are computed once, before the simulation starts. A Monte Carlo simulation instead meets the structure again in every step of every walker (Chapter 5).
 
     ⇒ The probability to stay must not be negative: $1 - s_{j\to j-1} - s_{j\to j+1}\ge0$, so $r\le\frac12$ in the bulk. This is the stability limit of Section 4.1.4 again, now with a physical reading: **a cell cannot give away more than it holds.**
 
@@ -801,7 +801,7 @@ def _(mo):
 
     → In 3D, $\mathbf S$ couples each voxel to its six neighbours. MATI describes a substrate as a 3D matrix of labels (1 for the extracellular space, 2 for the intracellular space), turns the labels into jump probabilities once, and then repeats the same sparse product and entry-wise multiplication at every step: an ideal job for a GPU.
 
-    The table runs this update on the running example. The time step is set through $r$, so $\delta t = rh^2/D$ shrinks with $h^2$.
+    The table runs this update on the running example. The time step is set through $r$, so $\delta t = rh^2/D_0$ shrinks with $h^2$.
     """)
     return
 
@@ -809,7 +809,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(GAMMA, fd_ops, mo, np, pgse_mcf, pgse_pieces):
     def _mfd_signal(G, L, delta, Delta, n=40, r=0.4, D=2.0, T2=None):
-        """PGSE echo with the MFD update M ← Φ ⊙ (I + S) M, with δt = r h²/D."""
+        """PGSE echo with the MFD update M ← Φ ⊙ (I + S) M, with δt = r h²/D₀."""
         A, x, h = fd_ops(L, n, D)
         dt = r * h**2 / D
         IS = np.eye(n) - dt * A                     # I + S: stay and jump probabilities
@@ -848,7 +848,7 @@ def _(exercise):
     exercise(r"""
     **(a)** Show that every column of $\mathbf S$ sums to zero, and that a diffusion step therefore leaves $\sum_jM_j$ unchanged. What does $\boldsymbol\Phi$ do to the total?
 
-    **(b)** Show that a membrane face has $s = r\big/\big(1 + \frac D{\kappa h}\big)$. Which is larger, $s$ or the bulk $r$? What do $\kappa\to0$ and $\kappa\to\infty$ give?
+    **(b)** Show that a membrane face has $s = r\big/\big(1 + \frac {D_0}{\kappa h}\big)$. Which is larger, $s$ or the bulk $r$? What do $\kappa\to0$ and $\kappa\to\infty$ give?
 
     **(c)** A tissue has $D_1 = 2$ µm²/ms inside the cells and $D_2 = 3$ µm²/ms outside. Which compartment sets the largest allowed $\delta t$ of an explicit 3D simulation with $h = 0.1$ µm? Does a membrane make the limit stricter?
 
@@ -861,7 +861,7 @@ def _(exercise):
 def _(hint):
     hint(r"""
     - (a) Column $j$ holds what cell $j$ sends out: $s_{j\to k}$ to each neighbour $k$, and $-\sum_ks_{j\to k}$ on the diagonal.
-    - (b) $s = c\,\delta t/h$ with $c = 1/(h/D + 1/\kappa)$.
+    - (b) $s = c\,\delta t/h$ with $c = 1/(h/D_0 + 1/\kappa)$.
     - (c) The stay probability is smallest where the outgoing jump probabilities are largest.
     - (d) The relaxation part of $\Phi_j$ is the same number for every cell. Does it commute with $\mathbf I + \mathbf S$?
     """)
@@ -875,11 +875,11 @@ def _(answer):
 
     ⇒ $\Phi_j$ has modulus $e^{-\delta t/T_{2,j}}\le1$ and a phase that differs from cell to cell. It turns each cell's magnetization by its own angle and shrinks it. The total can only lose size: by relaxation, and by the cells pointing in different directions (dephasing).
 
-    **(b)** ⇒ $s = \frac{\delta t}h\cdot\frac1{h/D + 1/\kappa} = \frac{D\delta t}{h^2}\cdot\frac1{1 + D/(\kappa h)} = \frac r{1 + D/(\kappa h)}$. ✓ Always smaller than $r$.
+    **(b)** ⇒ $s = \frac{\delta t}h\cdot\frac1{h/D_0 + 1/\kappa} = \frac{D_0\delta t}{h^2}\cdot\frac1{1 + D_0/(\kappa h)} = \frac r{1 + D_0/(\kappa h)}$. ✓ Always smaller than $r$.
 
     ⇒ $\kappa\to0$: $s\to0$, a wall. $\kappa\to\infty$: $s\to r$, an ordinary bulk face. ✓
 
-    **(c)** ⇒ The jump probability grows with $D$, so the fastest compartment sets the limit: $\delta t\le h^2/(2dD_{\max}) = 0.01/(6\times3) = 0.56$ µs, set by the extracellular space. A membrane only lowers $s$ on its faces, so it never makes the limit stricter.
+    **(c)** ⇒ The jump probability grows with $D_0$, so the fastest compartment sets the limit: $\delta t\le h^2/(2dD_{\max}) = 0.01/(6\times3) = 0.56$ µs, set by the extracellular space. A membrane only lowers $s$ on its faces, so it never makes the limit stricter.
 
     **(d)** ⇒ With one $T_2$: $\boldsymbol\Phi = e^{-\delta t/T_2}\,\boldsymbol\Phi_0$, where $\boldsymbol\Phi_0$ holds only the phases. A scalar commutes with every matrix, so after $N$ steps $\mathbf M = e^{-N\delta t/T_2}\,\mathbf M_0$, with $\mathbf M_0$ the run without relaxation. At the echo $N\delta t = T_E$: exactly $e^{-T_E/T_2}$. ✓
 
@@ -901,17 +901,17 @@ def _(mo):
 
     ⇒ Insert this into the Bloch–Torrey equation. The time derivative of the phase factor produces $-i\gamma gx\,m$, which cancels the gradient term exactly, and the Laplacian picks up the factor: $\partial_x(m\,e^{-iqx}) = e^{-iqx}(\partial_x - iq)\,m$. So
 
-    $$\frac{\partial m}{\partial t} = D\,(\partial_x - iq(t))^2\,m .\tag{4.7}$$
+    $$\frac{\partial m}{\partial t} = D_0\,(\partial_x - iq(t))^2\,m .\tag{4.7}$$
 
     ⇒ This equation has no $x$ in it, only derivatives. For a periodic medium and a uniform start ($m = 1$), $m$ stays **periodic**. One cell with ordinary periodic boundaries is now enough.
 
-    ⇒ On the grid, $(\partial_x - iq)^2$ becomes the three-point stencil with phase factors on the neighbours: $\frac D{h^2}\big(e^{-iqh}m_{j+1} - 2m_j + e^{iqh}m_{j-1}\big)$. Each face carries its conductance times a phase factor that changes with $q(t)$.
+    ⇒ On the grid, $(\partial_x - iq)^2$ becomes the three-point stencil with phase factors on the neighbours: $\frac {D_0}{h^2}\big(e^{-iqh}m_{j+1} - 2m_j + e^{iqh}m_{j-1}\big)$. Each face carries its conductance times a phase factor that changes with $q(t)$.
 
     ⇒ At the echo $q(T) = 0$, so $E = \frac1V\int M = \frac1V\int m$.
 
     → **The same trick without a change of variables.** Keep $M$ itself on the grid, with the ordinary stencil and the gradient term of Section 4.1.3. Since $m$ is periodic and $M = m\,e^{-iqx}$, $M$ is periodic up to a phase: $M(x + L) = e^{-iq(t)L}\,M(x)$. So only the face that wraps from the last cell back to the first needs a phase factor, $e^{\mp iq(t)L}$. Across one period the gradient has added the phase $\gamma L\int_0^tg\,dt'$, and the boundary must know it. This is the **revised periodic boundary condition** of [Xu, Does & Gore (2007)](https://doi.org/10.1088/0031-9155/52/7/N01), used in MATI. A plain periodic boundary, $M_{n+1} = M_1$, ignores the phase: it puts a false jump in $M$ at the wrap face, and an error in the signal. Both bookkeepings give the same signal at the echo, where $q = 0$. Finite elements use the same idea under the name pseudo-periodic conditions ([Nguyen et al. 2014](https://doi.org/10.1016/j.jcp.2014.01.009)).
 
-    **Check: tortuosity.** One cell of width $L = 8$ µm with a membrane on its face is an infinite stack of membranes. At long $\Delta$ and small $b$, the signal must decay as $e^{-bD_\infty}$, with $1/D_\infty = 1/D + 1/(\kappa L)$ from Chapter 3. The figure extracts $D_{\text{app}} = -\ln E/b$ from the single-cell simulation (narrow pulses: $\delta = 2$ ms, $G = 10$ mT/m).
+    **Check: tortuosity.** One cell of width $L = 8$ µm with a membrane on its face is an infinite stack of membranes. At long $\Delta$ and small $b$, the signal must decay as $e^{-bD_\infty}$, with $1/D_\infty = 1/D_0 + 1/(\kappa L)$ from Chapter 3. The figure extracts $D_{\text{app}} = -\ln E/b$ from the single-cell simulation (narrow pulses: $\delta = 2$ ms, $G = 10$ mT/m).
     """)
     return
 
@@ -937,7 +937,7 @@ def _(C_ALT, C_FREE, C_MAIN, D0, GAMMA, mo, np, per_kappa, periodic_signal, plt)
     _Dapp = np.array(_Dapp)
     _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(11, 3.7))
     _a1.semilogx(_Des, _Dapp, "o-", color=C_MAIN, label="one periodic cell (finite differences)")
-    _a1.axhline(D0, color=C_FREE, lw=1.2, ls="--", label="D (no membranes)")
+    _a1.axhline(D0, color=C_FREE, lw=1.2, ls="--", label="D₀ (no membranes)")
     _a1.axhline(_Dinf, color=C_ALT, lw=1.4, ls="--", label=f"D∞ = {_Dinf:.3f} (Ch 3)")
     _a1.set(xlabel="Δ (ms)", ylabel="D_app = −ln E / b  (µm²/ms)", ylim=(0, 2.1), title=f"Stack of membranes, L = {_L:g} µm, κ = {_kap:.3g} µm/ms")
     _a1.legend(frameon=False, fontsize=8)
@@ -946,14 +946,14 @@ def _(C_ALT, C_FREE, C_MAIN, D0, GAMMA, mo, np, per_kappa, periodic_signal, plt)
     _a2.set(xlabel="Δ (ms)", ylabel="µm²/ms", title="How D_app approaches D∞")
     _a2.legend(frameon=False, fontsize=8)
     _fig.tight_layout()
-    mo.vstack([_fig, mo.md(f"At Δ = 1000 ms: D_app = **{_Dapp[-1]:.4f}** against D∞ = {_Dinf:.4f} µm²/ms. κL/D = {_kap * _L / D0:.3g}.")])
+    mo.vstack([_fig, mo.md(f"At Δ = 1000 ms: D_app = **{_Dapp[-1]:.4f}** against D∞ = {_Dinf:.4f} µm²/ms. κL/D₀ = {_kap * _L / D0:.3g}.")])
     return
 
 
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** Derive $\partial_tm = D(\partial_x - iq)^2m$ from the Bloch–Torrey equation with $M = m\,e^{-iq(t)x}$. Then show that the stencil $\frac D{h^2}(e^{-iqh}m_{j+1} - 2m_j + e^{iqh}m_{j-1})$ gives zero for $m = e^{iqx}$, i.e. for a uniform $M$.
+    **(a)** Derive $\partial_tm = D_0(\partial_x - iq)^2m$ from the Bloch–Torrey equation with $M = m\,e^{-iq(t)x}$. Then show that the stencil $\frac {D_0}{h^2}(e^{-iqh}m_{j+1} - 2m_j + e^{iqh}m_{j-1})$ gives zero for $m = e^{iqx}$, i.e. for a uniform $M$.
 
     **(b)** Without membranes, what must the single-cell simulation give? Explain why a single cell then reproduces free diffusion exactly, whatever its width.
 
@@ -967,15 +967,15 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ $\partial_tM = (\partial_tm - i\dot q\,x\,m)e^{-iqx}$ with $\dot q = \gamma g$. And $\partial_x^2(me^{-iqx}) = e^{-iqx}(\partial_x - iq)^2m$. So the Bloch–Torrey equation reads $(\partial_tm - i\gamma gxm)e^{-iqx} = De^{-iqx}(\partial_x - iq)^2m - i\gamma gx\,me^{-iqx}$: the $x$ terms cancel. ✓
+    **(a)** ⇒ $\partial_tM = (\partial_tm - i\dot q\,x\,m)e^{-iqx}$ with $\dot q = \gamma g$. And $\partial_x^2(me^{-iqx}) = e^{-iqx}(\partial_x - iq)^2m$. So the Bloch–Torrey equation reads $(\partial_tm - i\gamma gxm)e^{-iqx} = D_0e^{-iqx}(\partial_x - iq)^2m - i\gamma gx\,me^{-iqx}$: the $x$ terms cancel. ✓
 
     ⇒ For $m_j = e^{iqx_j}$: $e^{-iqh}e^{iq(x_j+h)} - 2e^{iqx_j} + e^{iqh}e^{iq(x_j-h)} = 0$. ✓ A uniform magnetization does not diffuse, as it should.
 
-    **(b)** ⇒ Without membranes the periodic medium is free space, so $E = e^{-bD}$. The single cell has no walls; with $m$ uniform at the start, the stencil keeps it uniform in space, and $m$ just decays through the phase factors: $m(t) = \exp(-D\int_0^tq^2dt')$, exactly $e^{-bD}$ at the echo. The cell width does not matter. The simulation gives 0.995582 against $e^{-bD} = 0.995582$ for $\delta = 2$, $\Delta = 20$ ms, $G = 20$ mT/m.
+    **(b)** ⇒ Without membranes the periodic medium is free space, so $E = e^{-bD}$. The single cell has no walls; with $m$ uniform at the start, the stencil keeps it uniform in space, and $m$ just decays through the phase factors: $m(t) = \exp(-D_0\int_0^tq^2dt')$, exactly $e^{-bD}$ at the echo. The cell width does not matter. The simulation gives 0.995582 against $e^{-bD} = 0.995582$ for $\delta = 2$, $\Delta = 20$ ms, $G = 20$ mT/m.
 
     **(c)** ⇒ At long times $\langle (x - x_0)^2\rangle_{x,x_0} = 2D_\infty t + c$, where $c$ is a constant set by the structure of one cell. Then $D(t) = \langle (x - x_0)^2\rangle_{x,x_0}/2t = D_\infty + c/(2t)$: a $1/t$ approach. In the figure $(D_{\text{app}} - D_\infty)\Delta\approx2.0$ µm² for $\kappa = 0.1$ µm/ms, from 100 to 1000 ms.
 
-    **(d)** ⇒ $\kappa = 10$: $\kappa L/D = 40$, the membranes hardly matter, $D_\infty = 1.95$, and $D_{\text{app}}$ is within 5% almost at once (it starts close to $D$ anyway). $\kappa = 0.01$: $D_\infty = 0.077$; $D_{\text{app}}$ is still above $D_\infty$ by about 5% only around $\Delta\approx 1000$ ms.
+    **(d)** ⇒ $\kappa = 10$: $\kappa L/D_0 = 40$, the membranes hardly matter, $D_\infty = 1.95$, and $D_{\text{app}}$ is within 5% almost at once (it starts close to $D_0$ anyway). $\kappa = 0.01$: $D_\infty = 0.077$; $D_{\text{app}}$ is still above $D_\infty$ by about 5% only around $\Delta\approx 1000$ ms.
 
     → The approach takes several exchange times. A spin must cross several membranes before its displacement looks Gaussian. The exit rate of one cell is $k = 2\kappa/L$ (Chapter 3), so $1/k = 400$ ms for $\kappa = 0.01$.
     """)
@@ -994,7 +994,7 @@ def _(mo):
 
     Chapter 1 wrote the Bloch–Torrey equation in weak form, Eq. (1.40): for every test function $w$,
 
-    $$\int_\Omega w\,\partial_tM + \int_\Omega D\,\nabla w\cdot\nabla M + i\gamma g\int_\Omega w\,x\,M = \oint_{\partial\Omega}w\,D\,\partial_nM\,dS .\tag{4.8}$$
+    $$\int_\Omega w\,\partial_tM + \int_\Omega D_0\,\nabla w\cdot\nabla M + i\gamma g\int_\Omega w\,x\,M = \oint_{\partial\Omega}w\,D_0\,\partial_nM\,dS .\tag{4.8}$$
 
     Two consequences carry the whole method. It needs only first derivatives of $M$, so $M$ may be built from pieces with kinks. And the walls sit in the boundary term: impermeable walls make it zero (**nothing to code**), a membrane adds a term that couples its two sides, and a relaxing wall adds $-\rho\oint wM\,dS$. Finite differences need a rule at every wall face (Section 4.1.2); finite elements get reflecting walls for free.
 
@@ -1014,15 +1014,15 @@ def _(mo):
 
     ⇒ Insert $M = \sum_jM_jN_j$ and $w = N_i$ into the weak form. Every integral becomes a sum over elements of small matrices:
 
-    $$\boldsymbol{\mathcal M}\frac{d\mathbf M}{dt} = -\big(\mathbf K + i\gamma g(t)\,\mathbf J\big)\mathbf M,\qquad \mathcal M_{ij} = \int N_iN_j,\quad K_{ij} = \int D\,\nabla N_i\cdot\nabla N_j,\quad J_{ij} = \int N_i\,x\,N_j .\tag{4.9}$$
+    $$\boldsymbol{\mathcal M}\frac{d\mathbf M}{dt} = -\big(\mathbf K + i\gamma g(t)\,\mathbf J\big)\mathbf M,\qquad \mathcal M_{ij} = \int N_iN_j,\quad K_{ij} = \int D_0\,\nabla N_i\cdot\nabla N_j,\quad J_{ij} = \int N_i\,x\,N_j .\tag{4.9}$$
 
     For a 1D element $[x_a, x_b]$ of length $h$, all three integrals are exact:
 
-    $$\boldsymbol{\mathcal M}^e = \frac h6\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad \mathbf K^e = \frac Dh\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\qquad \mathbf J^e = \frac h{12}\begin{pmatrix}3x_a + x_b & x_a + x_b\\ x_a + x_b & x_a + 3x_b\end{pmatrix}.\tag{4.10}$$
+    $$\boldsymbol{\mathcal M}^e = \frac h6\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad \mathbf K^e = \frac {D_0}h\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\qquad \mathbf J^e = \frac h{12}\begin{pmatrix}3x_a + x_b & x_a + x_b\\ x_a + x_b & x_a + 3x_b\end{pmatrix}.\tag{4.10}$$
 
     ⇒ **Assembly.** Each element adds its $2\times2$ matrix into the rows and columns of its two nodes. Neighbouring elements share a node, so their contributions overlap there. The result is a sparse matrix that couples each node only to its neighbours.
 
-    → For linear triangles in 2D the same integrals have closed forms: $\mathbf K^e = D(\mathbf b\mathbf b^{\mathsf T} + \mathbf c\mathbf c^{\mathsf T})/(4A)$, with $b_i$, $c_i$ differences of the corner coordinates and $A$ the area; $\mathcal M^e_{ij} = \frac A{12}(1 + \delta_{ij})$; and $\int N_1^aN_2^bN_3^c\,dA = 2A\,\frac{a!\,b!\,c!}{(a+b+c+2)!}$ for $\mathbf J^e$. For curved or higher-order elements the integrals are mapped to a reference element (isoparametric mapping) and done by Gauss quadrature.
+    → For linear triangles in 2D the same integrals have closed forms: $\mathbf K^e = D_0(\mathbf b\mathbf b^{\mathsf T} + \mathbf c\mathbf c^{\mathsf T})/(4A)$, with $b_i$, $c_i$ differences of the corner coordinates and $A$ the area; $\mathcal M^e_{ij} = \frac A{12}(1 + \delta_{ij})$; and $\int N_1^aN_2^bN_3^c\,dA = 2A\,\frac{a!\,b!\,c!}{(a+b+c+2)!}$ for $\mathbf J^e$. For curved or higher-order elements the integrals are mapped to a reference element (isoparametric mapping) and done by Gauss quadrature.
 
     ## 4.2.4 The full system: compartments, relaxation and membranes
 
@@ -1105,13 +1105,13 @@ def _(answer):
     answer(r"""
     **(a)** ⇒ $\int_{x_a}^{x_b}N_1^2 = h/3$ and $\int N_1N_2 = h/6$, so $\boldsymbol{\mathcal M}^e = \frac h6\begin{pmatrix}2&1\\1&2\end{pmatrix}$.
 
-    ⇒ $N_1' = -1/h$, $N_2' = 1/h$, constant: $K^e_{ij} = D\,h\,N_i'N_j'$, i.e. $\frac Dh\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$.
+    ⇒ $N_1' = -1/h$, $N_2' = 1/h$, constant: $K^e_{ij} = D_0\,h\,N_i'N_j'$, i.e. $\frac {D_0}h\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$.
 
     ⇒ $J^e_{11} = \int N_1^2x = \frac h{12}(3x_a + x_b)$, $J^e_{12} = \int N_1N_2x = \frac h{12}(x_a + x_b)$, $J^e_{22} = \frac h{12}(x_a + 3x_b)$ (integrate the quadratics times a linear $x$; a check: $J^e_{11} + J^e_{12} = \int N_1x$, the first moment of $N_1$).
 
-    **(b)** ⇒ $\mathbf K = \frac Dh\begin{pmatrix}1&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&1\end{pmatrix}$.
+    **(b)** ⇒ $\mathbf K = \frac {D_0}h\begin{pmatrix}1&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&1\end{pmatrix}$.
 
-    → The interior rows are $\frac Dh(-1, 2, -1)$, like $h\times$ the finite-difference stencil: the extra $h$ is absorbed by $\boldsymbol{\mathcal M}\approx h\mathbf I$. The end rows have 1 instead of 2: the element simply stops at the wall, which is the zero-flux condition, with no ghost cell. The nodes sit *on* the walls, while finite-difference cells sit half a cell inside.
+    → The interior rows are $\frac {D_0}h(-1, 2, -1)$, like $h\times$ the finite-difference stencil: the extra $h$ is absorbed by $\boldsymbol{\mathcal M}\approx h\mathbf I$. The end rows have 1 instead of 2: the element simply stops at the wall, which is the zero-flux condition, with no ghost cell. The nodes sit *on* the walls, while finite-difference cells sit half a cell inside.
 
     **(c)** ⇒ $\sum_jN_j(x) = 1$ everywhere (the hats form a partition of unity), so $\sum_j\mathcal M_{ij} = \int N_i\sum_jN_j = \int N_i = w_i$. And $\sum_iw_i = \int\sum_iN_i = L$.
 
@@ -1125,7 +1125,7 @@ def _(mo):
     mo.md(r"""
     ## 4.2.6 Membranes, and the check against Chapter 1
 
-    Chapter 1 (Exercise 10) found the exchange mode of a slab $[-a, a]$ with a membrane in the middle: its rate $Dk^2$ follows from $k\tan(ka) = 2\kappa/D$. Both discrete operators of this chapter should reproduce it: the finite-difference one through the membrane conductance of Section 4.1.2, the finite-element one through the double node.
+    Chapter 1 (Exercise 10) found the exchange mode of a slab $[-a, a]$ with a membrane in the middle: its rate $D_0k^2$ follows from $k\tan(ka) = 2\kappa/D_0$. Both discrete operators of this chapter should reproduce it: the finite-difference one through the membrane conductance of Section 4.1.2, the finite-element one through the double node.
 
     ## 4.2.7 Modes on the mesh: the matrix method for any shape
 
@@ -1174,7 +1174,7 @@ def _(D0, GAMMA, expm, fd_ops, fem_ops, gen_eig, mo, np, pgse_mcf):
         _E = (_w @ (_U[:, :_N] @ _c)) / _L
         _mf.append(f"| {_N} | {_E.real:.6f} | {abs(_E.real - _ex171):.1e} |")
     mo.md(
-        "**Exchange-mode rate Dλ (1/ms)** of an 8 µm slab with a membrane in the middle:\n\n"
+        "**Exchange-mode rate D₀λ (1/ms)** of an 8 µm slab with a membrane in the middle:\n\n"
         "| κ (µm/ms) | exact (Ch 1) | 4κ/L | FD, 20 cells | FEM, 20 elements | FD, 80 cells | FEM, 80 elements |\n| --- | --- | --- | --- | --- | --- | --- |\n"
         + "\n".join(_rows)
         + "\n\nFinite differences converge from below, finite elements from above. The simple estimate 4κ/L holds only for κL/D ≪ 1.\n\n"
@@ -1190,7 +1190,7 @@ def _(exercise):
     exercise(r"""
     **(a)** Use the table. For $\kappa = 1$ µm/ms, how large is the relative error of each method with 20 and with 80 pieces? What order does that suggest?
 
-    **(b)** Why does the finite-element eigenvalue approach from **above**? (Think of the eigenvalue as the minimum of a Rayleigh quotient $\int D\lvert\nabla u\rvert^2\big/\int u^2$ over all allowed $u$.)
+    **(b)** Why does the finite-element eigenvalue approach from **above**? (Think of the eigenvalue as the minimum of a Rayleigh quotient $\int D_0\lvert\nabla u\rvert^2\big/\int u^2$ over all allowed $u$.)
 
     **(c)** Why does $\mathbf U^{\mathsf T}\boldsymbol{\mathcal M}\mathbf U = \mathbf I$ play the role of the orthonormality $\int u_nu_m = \delta_{nm}$ of Chapter 1? And why is $\mathbf B = \mathbf U^{\mathsf T}\mathbf J\mathbf U$ the discrete version of $B_{nm} = \int u_n\,x\,u_m$?
     """, "7 · Membranes and modes on the mesh", why=r"""To choose a mesh size you need to know how fast each method converges, and a mesh is also how the eigenmodes of a realistic cell are found. This exercise reads both off the numbers.""")
@@ -1398,7 +1398,7 @@ def _(mo):
 
     ## 4.4.2 Choosing $h$ and $\delta t$
 
-    ① **Space.** $h$ must resolve the finest pattern in $M$: the smallest of the structure you care about, the gradient length $\ell_g = (D/\gamma g)^{1/3}$ and the phase wavelength $2\pi/q$, with at least a few cells per length, better 5–10.
+    ① **Space.** $h$ must resolve the finest pattern in $M$: the smallest of the structure you care about, the gradient length $\ell_g = (D_0/\gamma g)^{1/3}$ and the phase wavelength $2\pi/q$, with at least a few cells per length, better 5–10.
     ② **Time, explicit.** $\delta t\le h^2/(2dD)$ for stability, and small enough to follow the waveform.
     ③ **Time, implicit.** $\delta t$ set by accuracy alone: Crank–Nicolson needs a few steps per change of the gradient, more for oscillating waveforms.
     ④ **Check.** Halve $h$, then $\delta t$, until $E$ changes by less than you can measure.
@@ -1410,7 +1410,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** For $G = 300$ mT/m, $\delta = 10$ ms and $D = 2$ µm²/ms, compute $\ell_g$ and the phase wavelength $2\pi/q$ at the end of a lobe. Which one sets $h$?
+    **(a)** For $G = 300$ mT/m, $\delta = 10$ ms and $D_0 = 2$ µm²/ms, compute $\ell_g$ and the phase wavelength $2\pi/q$ at the end of a lobe. Which one sets $h$?
 
     **(b)** A 3D voxel simulation of a $20\times20\times20$ µm³ block with $h = 0.2$ µm, for the 30 ms running example. How many voxels and explicit steps? Roughly how many voxel updates, and how long on a GPU that does $10^{10}$ voxel updates per second?
 
@@ -1424,7 +1424,7 @@ def _(answer):
     answer(r"""
     **(a)** ⇒ $\gamma G = 2.6752\times10^{-4}\times300 = 0.0803$ rad/(ms·µm). $\ell_g = (2/0.0803)^{1/3} = 2.9$ µm. $q = \gamma G\delta = 0.80$ µm⁻¹, so $2\pi/q = 7.8$ µm. $\ell_g$ is smaller: $h\lesssim\ell_g/5\approx0.6$ µm, and finer if the structure (membranes, small cells) demands it.
 
-    **(b)** ⇒ $(20/0.2)^3 = 10^6$ voxels. $\delta t\le h^2/(6D) = 0.04/12 = 3.3$ µs, so $30/0.0033\approx9000$ steps. About $9\times10^9$ voxel updates: about one second at $10^{10}$ updates per second. Halving $h$ multiplies this by 32 (8 times more voxels, 4 times more steps).
+    **(b)** ⇒ $(20/0.2)^3 = 10^6$ voxels. $\delta t\le h^2/(6D_0) = 0.04/12 = 3.3$ µs, so $30/0.0033\approx9000$ steps. About $9\times10^9$ voxel updates: about one second at $10^{10}$ updates per second. Halving $h$ multiplies this by 32 (8 times more voxels, 4 times more steps).
 
     **(c)** ⇒ The cost of a sparse solve in 3D grows faster than linearly with the number of nodes and parallelises less well, while the explicit stencil is linear and embarrassingly parallel. A mesh wins when far fewer unknowns are needed (curved walls, local refinement), when large time steps are allowed (long sequences), or when the eigenmodes can be reused for many sequences (Section 4.2.6). A grid wins for very large segmented volumes on a GPU. Either way, check against Chapters 2 and 3 first.
     """)
@@ -1459,15 +1459,15 @@ def _(mo):
 
     | Idea | Formula |
     | --- | --- |
-    | Method of lines | $\boldsymbol{\mathcal M}\,d\mathbf M/dt = -(D\mathbf K + i\gamma g(t)\mathbf X)\mathbf M$; modes, grid or hats |
+    | Method of lines | $\boldsymbol{\mathcal M}\,d\mathbf M/dt = -(D_0\mathbf K + i\gamma g(t)\mathbf X)\mathbf M$; modes, grid or hats |
     | FD as flux balance | $h\dot M_i = J_{i-1/2} - J_{i+1/2}$, $\ J = c\,\Delta M$; error $\frac{h^2}{12}M''''$ |
-    | Face rules | bulk $D/h$; wall 0; membrane $1/(h/D + 1/\kappa)$; relaxing wall $1/(h/2D + 1/\rho)$: resistances in series |
+    | Face rules | bulk $D_0/h$; wall 0; membrane $1/(h/D_0 + 1/\kappa)$; relaxing wall $1/(h/2D_0 + 1/\rho)$: resistances in series |
     | Time stepping | explicit Euler (order 1, $\delta t\le h^2/2dD$); implicit Euler (order 1); Crank–Nicolson (order 2); both implicit methods unconditionally stable |
-    | Amplification | $G_{\text{EE}} = 1 - 4r\sin^2\frac{kh}2$, $\ r = D\delta t/h^2$ |
+    | Amplification | $G_{\text{EE}} = 1 - 4r\sin^2\frac{kh}2$, $\ r = D_0\delta t/h^2$ |
     | MFD update | $\mathbf M^{n+1} = \boldsymbol\Phi\odot(\mathbf I + \mathbf S)\mathbf M^n$; jump probabilities $s_{j\to k} = c_{jk}\delta t/h$, columns of $\mathbf S$ sum to 0; $\Phi_j = e^{-i\gamma f(\mathbf g\cdot\mathbf x_j)\delta t - \delta t/T_{2,j}}$ |
-    | Periodic cell | $M = m\,e^{-iq(t)x}$: $\ \partial_tm = D(\partial_x - iq)^2m$, $m$ periodic; neighbour factors $e^{\mp iqh}$, or only the wrap face $e^{\mp iqL}$ |
+    | Periodic cell | $M = m\,e^{-iq(t)x}$: $\ \partial_tm = D_0(\partial_x - iq)^2m$, $m$ periodic; neighbour factors $e^{\mp iqh}$, or only the wrap face $e^{\mp iqL}$ |
     | Weak form (Ch 1) | walls natural, membranes couple the two sides: what makes finite elements easy on any shape |
-    | 1D element matrices | $\boldsymbol{\mathcal M}^e = \frac h6(2,1;1,2)$, $\ \mathbf K^e = \frac Dh(1,-1;-1,1)$, $\ \mathbf J^e = \frac h{12}(3x_a + x_b, x_a + x_b; x_a + x_b, x_a + 3x_b)$ |
+    | 1D element matrices | $\boldsymbol{\mathcal M}^e = \frac h6(2,1;1,2)$, $\ \mathbf K^e = \frac {D_0}h(1,-1;-1,1)$, $\ \mathbf J^e = \frac h{12}(3x_a + x_b, x_a + x_b; x_a + x_b, x_a + 3x_b)$ |
     | FEM system | $\boldsymbol{\mathcal M}\dot{\boldsymbol\xi} = -(\mathbf S + \mathbf R + \mathbf Q + i\gamma f(t)\mathbf J)\boldsymbol\xi$, $\ \xi(0) = \rho_n$; double nodes on interfaces |
     | Modes on a mesh | $\mathbf K\mathbf u = \lambda\boldsymbol{\mathcal M}\mathbf u$, $\ \mathbf B = \mathbf U^{\mathsf T}\mathbf J\mathbf U$, then Chapter 2 |
     | Curved walls | staircase $O(h)$ and erratic, perimeter $\to4/\pi$ too long; fitted mesh $O(h^2)$ |

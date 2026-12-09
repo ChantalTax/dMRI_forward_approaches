@@ -91,7 +91,7 @@ def _(D0, GAMMA, expm, np):
         return (GAMMA * np.asarray(G, float)) ** 2 * np.sum(w * I)
 
     def slab_cumulants(tau, N=1500):
-        """Displacement D(t)/D and K(t) in a slab (Chapter 1); tau = D t / L²."""
+        """Displacement D(t)/D₀ and K(t) in a slab (Chapter 1); tau = D₀ t / L²."""
         tau = np.asarray(tau, float)
         n = np.arange(1, N + 1)[:, None]
         k = np.pi * n
@@ -126,7 +126,7 @@ def _(mo):
     2. How to compute the signal **exactly** for any gradient waveform: Grebenkov's MCF and the multiple propagator, and the error each makes.
     3. How many modes you need, and why.
     4. The **cumulant expansion** of the signal, with the Gaussian phase approximation as its first term, built from the mode weights of Chapter 1.
-    5. Why finite gradient pulses change the meaning of the measured $D$ and $K$.
+    5. Why finite gradient pulses change the meaning of the measured $D_{\text{app}}$ and $K$.
     6. How the two series are connected: every cumulant is a product of the same matrices.
     7. How far the cumulant series reaches (its radius of convergence, set by the nearest complex zero of the signal), and how to compute cumulants of any order in practice.
 
@@ -175,7 +175,7 @@ def _(mo):
     | 4 | Grids and meshes: the method of lines, finite differences, time stepping and stability, periodic cells, finite elements, curved walls | done |
     | 5 | Monte Carlo: simulating the random walk | coming |
 
-    **Units:** lengths in µm, times in ms, gradients in mT/m. In this chapter $D = 2$ µm²/ms throughout. All examples use a **slab** of width $L$ with the gradient across it: its modes are known in closed form, so every number can be checked by hand. Cylinders and spheres work the same way with the modes from the Chapter 1 tables.
+    **Units:** lengths in µm, times in ms, gradients in mT/m. In this chapter $D_0 = 2$ µm²/ms throughout. All examples use a **slab** of width $L$ with the gradient across it: its modes are known in closed form, so every number can be checked by hand. Cylinders and spheres work the same way with the modes from the Chapter 1 tables.
     """)
     return
 
@@ -189,12 +189,12 @@ def _(mo):
     | --- | --- |
     | Eigenmodes of a pore | $-\nabla^2u_n = \lambda_nu_n$, $\ \partial u_n/\partial n = 0$ on the walls, $\ \int u_nu_m = \delta_{nm}$ (Eq. 1.11) |
     | Slab | $u_0 = 1/\sqrt L$, $\ u_n = \sqrt{2/L}\cos(n\pi x/L)$, $\ \lambda_n = (n\pi/L)^2$ |
-    | Propagator | $P(x\mid x_0,t) = \sum_n u_n(x)u_n(x_0)e^{-D\lambda_nt}$ (Eq. 1.17) |
+    | Propagator | $P(x\mid x_0,t) = \sum_n u_n(x)u_n(x_0)e^{-D_0\lambda_nt}$ (Eq. 1.17) |
     | Averages (Ch 1) | the subscript says over what: $\langle f\rangle_{x,x_0} = \frac1L\iint f(x, x_0)\,P(x\mid x_0,t)\,dx\,dx_0$ over start (uniform) and end; $\langle f\rangle_{\text{paths}}$ over whole random paths with a uniform start, the mean over $N\to\infty$ walkers; $\langle f\rangle_x = \frac1L\int f\,dx$ over the pore |
-    | MSD weights in a slab | $\langle(x-x_0)^2\rangle_{x,x_0} = \frac1L\iint(x-x_0)^2P(x\mid x_0,t)\,dx\,dx_0 = \frac{L^2}{6} - 2\sum_{n\ \text{odd}} \frac{8L^2}{(n\pi)^4}e^{-D\lambda_nt}$ (Eq. 1.22) |
-    | Bloch–Torrey | $\partial m/\partial t = D\nabla^2m - i\gamma\,g(t)\,x\,m$, $\ E = \int m\,dx\big/\int m(x,0)\,dx$ (Eq. 1.38) |
+    | MSD weights in a slab | $\langle(x-x_0)^2\rangle_{x,x_0} = \frac1L\iint(x-x_0)^2P(x\mid x_0,t)\,dx\,dx_0 = \frac{L^2}{6} - 2\sum_{n\ \text{odd}} \frac{8L^2}{(n\pi)^4}e^{-D_0\lambda_nt}$ (Eq. 1.22) |
+    | Bloch–Torrey | $\partial m/\partial t = D_0\nabla^2m - i\gamma\,g(t)\,x\,m$, $\ E = \int m\,dx\big/\int m(x,0)\,dx$ (Eq. 1.38) |
     | Path picture | $E = \langle e^{-i\varphi}\rangle_{\text{paths}} = \lim_{N\to\infty}\frac1N\sum_{j=1}^N e^{-i\varphi_j}$, $\ \varphi_j = \gamma\int_0^T g(t)\,x_j(t)\,dt$ for spin $j$ with path $x_j(t)$ (Eq. 1.42) |
-    | Gradient length | $\ell_g = (D/\gamma g)^{1/3}$ (Eq. 1.45) |
+    | Gradient length | $\ell_g = (D_0/\gamma g)^{1/3}$ (Eq. 1.45) |
 
     ## Two kinds of series
 
@@ -227,10 +227,10 @@ def _(mo):
 
     Putting this into Bloch–Torrey turns one partial differential equation into a set of ordinary ones, one per mode:
 
-    $$\frac{d\mathbf c}{dt} = -\big(D\Lambda + i\gamma\,g(t)\,\mathbf B\big)\,\mathbf c,\qquad \Lambda = \mathrm{diag}(\lambda_0,\lambda_1,\dots),\qquad B_{nm} = \int u_n(x)\,x\,u_m(x)\,dx .\tag{2.2}$$
+    $$\frac{d\mathbf c}{dt} = -\big(D_0\Lambda + i\gamma\,g(t)\,\mathbf B\big)\,\mathbf c,\qquad \Lambda = \mathrm{diag}(\lambda_0,\lambda_1,\dots),\qquad B_{nm} = \int u_n(x)\,x\,u_m(x)\,dx .\tag{2.2}$$
 
     - **The modes do not change.** They are the modes of the pore from Chapter 1, fixed by its shape and interface conditions. The gradient does not create new ones.
-    - **Diffusion is diagonal.** On its own, each mode decays at its own rate $D\lambda_n$.
+    - **Diffusion is diagonal.** On its own, each mode decays at its own rate $D_0\lambda_n$.
     - **The gradient couples the modes.** The field $x$ is not a mode, so multiplying a mode by $x$ spreads it over the others; $\mathbf B$ says how much goes where. All the geometry is in $\Lambda$ and $\mathbf B$.
     - **Start and finish.** Spins start uniform, $m(x,0) = u_0$, so $\mathbf c(0) = \mathbf e_0 = (1,0,0,\dots)$. Only the uniform mode has a nonzero integral, so the signal is just the first component at the echo: $E = c_0(T)$.
 
@@ -244,13 +244,13 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(maths):
     maths(r"""
-    ⇒ Insert $m = \sum_m c_m(t)u_m(x)$ in $\partial m/\partial t = D\nabla^2m - i\gamma g(t)\,x\,m$, and use $\nabla^2u_m = -\lambda_mu_m$:
+    ⇒ Insert $m = \sum_m c_m(t)u_m(x)$ in $\partial m/\partial t = D_0\nabla^2m - i\gamma g(t)\,x\,m$, and use $\nabla^2u_m = -\lambda_mu_m$:
 
-    $$\sum_m \dot c_m\,u_m = -D\sum_m\lambda_m c_m\,u_m - i\gamma g\sum_m c_m\,x\,u_m .\tag{2.3}$$
+    $$\sum_m \dot c_m\,u_m = -D_0\sum_m\lambda_m c_m\,u_m - i\gamma g\sum_m c_m\,x\,u_m .\tag{2.3}$$
 
     ⇒ Multiply by $u_n$ and integrate over the pore. Orthonormality, $\int u_nu_m = \delta_{nm}$, picks out one term on the left and in the first sum:
 
-    $$\dot c_n = -D\lambda_n c_n - i\gamma g\sum_m\Big(\int u_n\,x\,u_m\,dx\Big)c_m = -D\lambda_n c_n - i\gamma g\sum_m B_{nm}c_m .\tag{2.4}$$
+    $$\dot c_n = -D_0\lambda_n c_n - i\gamma g\sum_m\Big(\int u_n\,x\,u_m\,dx\Big)c_m = -D_0\lambda_n c_n - i\gamma g\sum_m B_{nm}c_m .\tag{2.4}$$
 
     → Every $u_m$ already satisfies the interface conditions, so the sum does too: nothing else to impose.
 
@@ -266,11 +266,11 @@ def _(mo):
     mo.md(r"""
     ## 2.1.2 The PGSE signal with Grebenkov's MCF
 
-    When the gradient is **constant** over an interval of length $\tau$, $d\mathbf c/dt = -(D\Lambda + i\gamma g\mathbf B)\mathbf c$ has constant coefficients and is solved by one matrix exponential: $\mathbf c(t+\tau) = e^{-(D\Lambda + i\gamma g\mathbf B)\tau}\,\mathbf c(t)$.
+    When the gradient is **constant** over an interval of length $\tau$, $d\mathbf c/dt = -(D_0\Lambda + i\gamma g\mathbf B)\mathbf c$ has constant coefficients and is solved by one matrix exponential: $\mathbf c(t+\tau) = e^{-(D_0\Lambda + i\gamma g\mathbf B)\tau}\,\mathbf c(t)$.
 
     A PGSE sequence is piecewise constant: a lobe of $+G$ for $\delta$, no gradient for $\Delta - \delta$, and a second lobe. The refocusing pulse flips the phase, which is the same as flipping the sign of the second lobe (the "effective gradient"). So the exact signal is a product of three matrices, sandwiched between the uniform mode:
 
-    $$E = \Big[\,e^{-(D\Lambda - i\gamma G\mathbf B)\,\delta}\;e^{-D\Lambda(\Delta-\delta)}\;e^{-(D\Lambda + i\gamma G\mathbf B)\,\delta}\,\Big]_{00}.\tag{2.5}$$
+    $$E = \Big[\,e^{-(D_0\Lambda - i\gamma G\mathbf B)\,\delta}\;e^{-D_0\Lambda(\Delta-\delta)}\;e^{-(D_0\Lambda + i\gamma G\mathbf B)\,\delta}\,\Big]_{00}.\tag{2.5}$$
 
     This is the **MCF** method in the form of [Grebenkov (2007)](https://doi.org/10.1103/RevModPhys.79.1077), building on [Barzykin (1999)](https://doi.org/10.1006/jmre.1999.1778). It is exact for any piecewise-constant waveform; the only approximation is the number of modes $N$ kept. Read the product from right to left: that is the order in time.
 
@@ -322,7 +322,7 @@ def _(exercise):
 
     **(c)** Why is it enough to know the first row and column of each matrix product at the very start and end, while the full matrices are needed in between?
 
-    **(d)** Make $\Delta$ much longer than $\tau_1 = L^2/(\pi^2 D)$. Which factor in the product changes, and what does it do to the modes $n \ge 1$?
+    **(d)** Make $\Delta$ much longer than $\tau_1 = L^2/(\pi^2 D_0)$. Which factor in the product changes, and what does it do to the modes $n \ge 1$?
     """, "1 · PGSE in three matrix exponentials", why=r"""This is the matrix method in its simplest form, and the fastest exact way to compute a PGSE signal in a simple pore. Trying it with few modes shows how many are needed and how it fails when there are too few.""")
     return
 
@@ -330,7 +330,7 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-    **(a)** ⇒ At $G = 0$ every factor is $e^{-D\Lambda\tau}$, a diagonal matrix with $e^{-D\lambda_0\tau} = 1$ in the top-left corner (since $\lambda_0 = 0$). So $E = [e^{-D\Lambda T}]_{00} = 1$. Diffusion alone never changes the total magnetization.
+    **(a)** ⇒ At $G = 0$ every factor is $e^{-D_0\Lambda\tau}$, a diagonal matrix with $e^{-D_0\lambda_0\tau} = 1$ in the top-left corner (since $\lambda_0 = 0$). So $E = [e^{-D_0\Lambda T}]_{00} = 1$. Diffusion alone never changes the total magnetization.
 
     **(b)** ⇒ With one mode, $\mathbf B = (B_{00}) = (0)$: the gradient has nothing to couple to, so $E = 1$ at every $G$. Dephasing needs at least one non-uniform mode to move magnetization into.
 
@@ -338,7 +338,7 @@ def _(answer):
 
     **(c)** ⇒ $\mathbf c(0) = \mathbf e_0$ picks out the first column of the rightmost matrix, and $E = c_0(T)$ picks out the first row of the leftmost. In between, the gradient moves magnetization into all modes and back, so all entries matter.
 
-    **(d)** ⇒ Only the middle factor $e^{-D\Lambda(\Delta-\delta)}$ changes. For $\Delta - \delta \gg \tau_1$ it kills every mode except $n = 0$: it becomes the projector $\mathbf e_0\mathbf e_0^{\mathsf T}$. Then $E = [e^{-(D\Lambda - i\gamma G\mathbf B)\delta}]_{00}\,[e^{-(D\Lambda + i\gamma G\mathbf B)\delta}]_{00} = |[e^{-(D\Lambda + i\gamma G\mathbf B)\delta}]_{00}|^2$: the two lobes act independently. With narrow pulses this becomes the diffraction pattern of Chapter 3.
+    **(d)** ⇒ Only the middle factor $e^{-D_0\Lambda(\Delta-\delta)}$ changes. For $\Delta - \delta \gg \tau_1$ it kills every mode except $n = 0$: it becomes the projector $\mathbf e_0\mathbf e_0^{\mathsf T}$. Then $E = [e^{-(D_0\Lambda - i\gamma G\mathbf B)\delta}]_{00}\,[e^{-(D_0\Lambda + i\gamma G\mathbf B)\delta}]_{00} = |[e^{-(D_0\Lambda + i\gamma G\mathbf B)\delta}]_{00}|^2$: the two lobes act independently. With narrow pulses this becomes the diffraction pattern of Chapter 3.
     """)
     return
 
@@ -350,13 +350,13 @@ def _(mo):
 
     Real gradients have **ramps**: the lobes are trapezoids, and oscillating or free waveforms are not piecewise constant at all. There are two ways to step through such a waveform with the same $\Lambda$ and $\mathbf B$.
 
-    **1 · Staircase MCF.** Replace each ramp by $K$ short constant steps (at the midpoint value) and multiply their exact exponentials ([Barzykin 1999](https://doi.org/10.1006/jmre.1999.1778); Grebenkov 2007). Each step costs a full $N\times N$ matrix exponential, because $D\Lambda$ and $\mathbf B$ do not commute.
+    **1 · Staircase MCF.** Replace each ramp by $K$ short constant steps (at the midpoint value) and multiply their exact exponentials ([Barzykin 1999](https://doi.org/10.1006/jmre.1999.1778); Grebenkov 2007). Each step costs a full $N\times N$ matrix exponential, because $D_0\Lambda$ and $\mathbf B$ do not commute.
 
     **2 · Multiple propagator.** Cut the whole sequence into $M$ steps of length $\tau$ and, within each step, **separate** diffusion from dephasing: half a step of diffusion, a phase kick, half a step of diffusion,
 
-    $$\mathbf c \;\leftarrow\; e^{-D\Lambda\tau/2}\;e^{-i\gamma g\,\tau\,\mathbf B}\;e^{-D\Lambda\tau/2}\;\mathbf c .\tag{2.6}$$
+    $$\mathbf c \;\leftarrow\; e^{-D_0\Lambda\tau/2}\;e^{-i\gamma g\,\tau\,\mathbf B}\;e^{-D_0\Lambda\tau/2}\;\mathbf c .\tag{2.6}$$
 
-    Diffusion is diagonal, so $e^{-D\Lambda\tau/2}$ is just a list of numbers. The kick is diagonal in the eigenbasis of $\mathbf B$, which you diagonalise once. So a step costs only two matrix–vector products. This is the multiple (narrow-pulse) propagator of [Caprihan et al. (1996)](https://doi.org/10.1006/jmra.1996.0013) and [Callaghan (1997)](https://doi.org/10.1006/jmre.1997.1233), in the symmetric splitting of [Strang (1968)](https://doi.org/10.1137/0705041). Callaghan writes the kick in the position basis as the matrix $A_{nm}(q) = \int u_n e^{-iqx} u_m$, with $q = \gamma g\tau$: the same thing.
+    Diffusion is diagonal, so $e^{-D_0\Lambda\tau/2}$ is just a list of numbers. The kick is diagonal in the eigenbasis of $\mathbf B$, which you diagonalise once. So a step costs only two matrix–vector products. This is the multiple (narrow-pulse) propagator of [Caprihan et al. (1996)](https://doi.org/10.1006/jmra.1996.0013) and [Callaghan (1997)](https://doi.org/10.1006/jmre.1997.1233), in the symmetric splitting of [Strang (1968)](https://doi.org/10.1137/0705041). Callaghan writes the kick in the position basis as the matrix $A_{nm}(q) = \int u_n e^{-iqx} u_m$, with $q = \gamma g\tau$: the same thing.
 
     Both methods are **second order**: halving the step divides the error by four. The figure checks this on a trapezoidal PGSE.
     """)
@@ -443,7 +443,7 @@ def _(C_ALT, C_FREE, C_MAIN, D0, G_a, GAMMA, K_w, L_a, delta_a, Delta_a, expm, m
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-    **(a)** The multiple propagator would be exact if $D\Lambda$ and $\mathbf B$ commuted. Use $e^{X}e^{Y} = e^{X + Y + \frac12[X,Y] + \dots}$ to show that the symmetric (Strang) split has an error of order $\tau^3$ per step, so $\tau^2$ over the whole sequence. What would the plain split $e^{-D\Lambda\tau}e^{-i\gamma g\tau\mathbf B}$ give?
+    **(a)** The multiple propagator would be exact if $D_0\Lambda$ and $\mathbf B$ commuted. Use $e^{X}e^{Y} = e^{X + Y + \frac12[X,Y] + \dots}$ to show that the symmetric (Strang) split has an error of order $\tau^3$ per step, so $\tau^2$ over the whole sequence. What would the plain split $e^{-D_0\Lambda\tau}e^{-i\gamma g\tau\mathbf B}$ give?
 
     **(b)** Set the ramp time to its smallest value. Why does the staircase MCF then need hardly any steps?
 
@@ -455,7 +455,7 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - **(a)** Write $X = -D\Lambda\tau/2$ and $Y = -i\gamma g\tau\mathbf B$. Each is of order $\tau$. In the symmetric product $e^Xe^Ye^X$, check which commutator terms cancel.
+    - **(a)** Write $X = -D_0\Lambda\tau/2$ and $Y = -i\gamma g\tau\mathbf B$. Each is of order $\tau$. In the symmetric product $e^Xe^Ye^X$, check which commutator terms cancel.
     - **(c)** A dense $N\times N$ matrix product costs about $N^3$ operations; a matrix–vector product about $N^2$.
     """)
     return
@@ -493,9 +493,9 @@ def _(mo):
     - a **step** (a jump): coefficients fall as $1/n$;
     - the gradient field **$x$** itself: slope 1 at the walls, so the mirror has kinks, and the coefficients fall as $1/n^2$. These are the couplings $B_{0n}$ of Chapter 1, Exercise 5;
     - a **smooth step with zero slope at the walls**: the first jump is in the third derivative of the mirror, so $1/n^4$;
-    - the **propagator** at $t > 0$: diffusion has smoothed it completely, and the coefficients $e^{-D\lambda_n t}u_n(x_0)$ fall faster than any power.
+    - the **propagator** at $t > 0$: diffusion has smoothed it completely, and the coefficients $e^{-D_0\lambda_n t}u_n(x_0)$ fall faster than any power.
 
-    **And the Bloch–Torrey equation?** Diffusion smooths, but the gradient keeps feeding in the field $x$, which does not fit the walls. Differentiate the equation once in $x$ and evaluate it at a wall, where $\partial m/\partial x = 0$ at all times: you find $\partial^3 m/\partial x^3 = i\gamma g\, m/D \ne 0$. So the mirrored magnetization has a jump in its third derivative, and the convergence in $N$ is algebraic, not exponential. The right panel shows it for the PGSE above: the error in $E$ falls roughly as $N^{-5}$. That is steep enough that 10–20 modes give 6–8 correct digits at moderate gradients.
+    **And the Bloch–Torrey equation?** Diffusion smooths, but the gradient keeps feeding in the field $x$, which does not fit the walls. Differentiate the equation once in $x$ and evaluate it at a wall, where $\partial m/\partial x = 0$ at all times: you find $\partial^3 m/\partial x^3 = i\gamma g\, m/D_0 \ne 0$. So the mirrored magnetization has a jump in its third derivative, and the convergence in $N$ is algebraic, not exponential. The right panel shows it for the PGSE above: the error in $E$ falls roughly as $N^{-5}$. That is steep enough that 10–20 modes give 6–8 correct digits at moderate gradients.
     """)
     return
 
@@ -533,7 +533,7 @@ def _(C_ALT, C_FREE, C_MAIN, D0, Delta_a, G_a, GAMMA, L_a, delta_a, mo, np, pgse
     _fig.tight_layout()
 
     _ellg = (D0 / (GAMMA * max(_G, 1e-9))) ** (1 / 3)
-    mo.vstack([_fig, mo.md(f"Uses the PGSE sliders. Gradient length ℓ_g = (D/γG)^(1/3) = **{_ellg:.2f} µm**; L/(π ℓ_g) = {_L / (np.pi * _ellg):.1f}.")])
+    mo.vstack([_fig, mo.md(f"Uses the PGSE sliders. Gradient length ℓ_g = (D₀/γG)^(1/3) = **{_ellg:.2f} µm**; L/(π ℓ_g) = {_L / (np.pi * _ellg):.1f}.")])
     return
 
 
@@ -542,8 +542,8 @@ def _(mo):
     mo.md(r"""
     **Practical rules for choosing $N$**
 
-    1. **Resolve the finest length scale in $m$.** Mode $n$ has a wavelength of about $2L/n$, so you need $N \gtrsim$ a few $\times L/(\pi\ell)$, where $\ell$ is the smallest of $\sqrt{D\,t}$ for the shortest relevant time and the gradient length $\ell_g = (D/\gamma g)^{1/3}$.
-    2. **Damping must beat dephasing in the last mode kept** (Grebenkov's criterion, [Grebenkov 2007](https://doi.org/10.1103/RevModPhys.79.1077), Sec. VI.A): $D\lambda_N \gg \gamma g L$.
+    1. **Resolve the finest length scale in $m$.** Mode $n$ has a wavelength of about $2L/n$, so you need $N \gtrsim$ a few $\times L/(\pi\ell)$, where $\ell$ is the smallest of $\sqrt{D_0\,t}$ for the shortest relevant time and the gradient length $\ell_g = (D_0/\gamma g)^{1/3}$.
+    2. **Damping must beat dephasing in the last mode kept** (Grebenkov's criterion, [Grebenkov 2007](https://doi.org/10.1103/RevModPhys.79.1077), Sec. VI.A): $D_0\lambda_N \gg \gamma g L$.
     3. **Always check:** double $N$ and see whether $E$ changes in the digits you care about.
 
     In 2D and 3D the number of modes below a given $\lambda$ grows as $\lambda^{d/2}$ ([Weyl's law](https://doi.org/10.1007/BF01456804), 1912), so the same resolution costs about $(L/\ell)^d$ modes. A linear gradient couples only modes whose angular orders differ by one, which keeps cylinders and spheres cheap.
@@ -556,7 +556,7 @@ def _(exercise):
     exercise(r"""
     **(a)** In Chapter 1, Exercise 5 you found that $B_{0n} \propto 1/n^2$. Explain the $1/n^2$ with the mirrored function. Would measuring $x$ from a wall instead of the centre change anything?
 
-    **(b)** Use rule 2 for $L = 8$ µm, $D = 2$ µm²/ms and $G = 300$ mT/m: from which $N$ on is the last mode damped more strongly than it is dephased? Compare with the right-hand panel.
+    **(b)** Use rule 2 for $L = 8$ µm, $D_0 = 2$ µm²/ms and $G = 300$ mT/m: from which $N$ on is the last mode damped more strongly than it is dephased? Compare with the right-hand panel.
 
     **(c)** Raise $G$ to 600 mT/m. What happens to the error at fixed $N$, and to $\ell_g$? Which regime of the Chapter 1 length-scale table are you moving towards?
     """, "3 · Why the couplings fall as 1/n²", why=r"""How fast the couplings fall decides how many modes you need at a given gradient strength. The result is a rule for choosing $N$ before running anything.""")
@@ -570,7 +570,7 @@ def _(answer):
 
     ⇒ Measuring from a wall adds the constant $L/2$, which only changes the $n = 0$ coefficient (and puts $L/2$ on the diagonal of $\mathbf B$, a common phase). The slope at the walls is still 1, so the $1/n^2$ stays.
 
-    **(b)** ⇒ $\gamma g L = 2.6752\times10^{-4}\times300\times8 = 0.64$ /ms. Mode $N$ decays at $D(N\pi/L)^2 = 0.31\,N^2$ /ms.
+    **(b)** ⇒ $\gamma g L = 2.6752\times10^{-4}\times300\times8 = 0.64$ /ms. Mode $N$ decays at $D_0(N\pi/L)^2 = 0.31\,N^2$ /ms.
 
     ⇒ Damping exceeds dephasing from $N \approx 1.5$ and is ten times larger from $N \approx 5$. The panel agrees: with 6 modes the error is already of order $10^{-6}$.
 
@@ -621,9 +621,9 @@ def _(mo):
 
     In a pore, with spins starting uniformly and $x$ measured from the centre, the propagator of Chapter 1 gives
 
-    $$\langle x(t_1)\,x(t_2)\rangle_{\text{paths}} = \sum_{n\ge1} B_{0n}^2\; e^{-D\lambda_n|t_1-t_2|}.\tag{2.9}$$
+    $$\langle x(t_1)\,x(t_2)\rangle_{\text{paths}} = \sum_{n\ge1} B_{0n}^2\; e^{-D_0\lambda_n|t_1-t_2|}.\tag{2.9}$$
 
-    So the GPA needs only two lists per geometry: the weights $w_n = B_{0n}^2$ and the rates $D\lambda_n$. For the slab they are the MSD weights $8L^2/(n\pi)^4$ and $D(n\pi/L)^2$. Each mode contributes a double integral of the waveform against one exponential, which you can do once and for all for a PGSE (Murday & Cotts 1968; Neuman 1974; for any waveform, Stepišnik 1993 and van Gelderen et al. 1994).
+    So the GPA needs only two lists per geometry: the weights $w_n = B_{0n}^2$ and the rates $D_0\lambda_n$. For the slab they are the MSD weights $8L^2/(n\pi)^4$ and $D_0(n\pi/L)^2$. Each mode contributes a double integral of the waveform against one exponential, which you can do once and for all for a PGSE (Murday & Cotts 1968; Neuman 1974; for any waveform, Stepišnik 1993 and van Gelderen et al. 1994).
     """)
     return
 
@@ -633,9 +633,9 @@ def _(maths):
     maths(r"""
     ⇒ For a uniform start in a pore of length $L$, $\langle f(x(t_1))\,h(x(t_2))\rangle_{\text{paths}} = \frac1L\iint f(x_0)\,h(x)\,P(x\,|\,x_0,|t_2 - t_1|)\,dx\,dx_0$.
 
-    ⇒ Insert the mode sum of the propagator: $\langle x(t_1)x(t_2)\rangle_{\text{paths}} = \frac1L\sum_n e^{-D\lambda_n|t_1-t_2|}\Big(\int x\,u_n\,dx\Big)^2$.
+    ⇒ Insert the mode sum of the propagator: $\langle x(t_1)x(t_2)\rangle_{\text{paths}} = \frac1L\sum_n e^{-D_0\lambda_n|t_1-t_2|}\Big(\int x\,u_n\,dx\Big)^2$.
 
-    ⇒ With $u_0 = 1/\sqrt L$: $\frac1{\sqrt L}\int x\,u_n\,dx = \int u_0\,x\,u_n\,dx = B_{0n}$, so each term is $B_{0n}^2e^{-D\lambda_n|t_1-t_2|}$. The $n = 0$ term is $B_{00}^2 = \langle x\rangle_x^2 = 0$ for a centred $x$.
+    ⇒ With $u_0 = 1/\sqrt L$: $\frac1{\sqrt L}\int x\,u_n\,dx = \int u_0\,x\,u_n\,dx = B_{0n}$, so each term is $B_{0n}^2e^{-D_0\lambda_n|t_1-t_2|}$. The $n = 0$ term is $B_{00}^2 = \langle x\rangle_x^2 = 0$ for a centred $x$.
 
     → At $t_1 = t_2$: $\sum_n B_{0n}^2 = \langle x^2\rangle_x = L^2/12$ for the slab. Check: $\sum_{n\ \text{odd}} 8L^2/(n\pi)^4 = 8L^2/96 = L^2/12$. ✓
     """, title="The position autocorrelation from the modes")
@@ -654,7 +654,7 @@ def _(exercise):
     **(c)** Check two limits for the slab, using $w_n = 8L^2/(n\pi)^4$, $\sum_n w_n\lambda_n = 1$ and $\sum_{n\ \text{odd}} n^{-6} = \pi^6/960$.
 
     - Large pore (all $a\delta, a\Delta \ll 1$): you should recover free diffusion, $\langle\varphi^2\rangle_{\text{paths}} = 2bD$ with $b = \gamma^2G^2\delta^2(\Delta - \delta/3)$.
-    - Small pore (all $a\delta \gg 1$): you should recover motional narrowing, $\ln E = -\gamma^2G^2L^4(2\delta)/(120D)$, the formula in the Chapter 1 length-scale table with $T = 2\delta$ the time the gradient is on.
+    - Small pore (all $a\delta \gg 1$): you should recover motional narrowing, $\ln E = -\gamma^2G^2L^4(2\delta)/(120D_0)$, the formula in the Chapter 1 length-scale table with $T = 2\delta$ the time the gradient is on.
     """, "4 · The Gaussian phase approximation for a slab", why=r"""The Gaussian phase approximation gives the closed formulas that many microstructure models (axon diameter, for one) are built on. Deriving it for a slab shows what it contains and what it assumes.""")
     return
 
@@ -662,7 +662,7 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - **(a)** Integrate $\varphi = \gamma\int_0^T g\,x\,dt$ by parts, using $q(T) = 0$ (echo condition): $\varphi = -\int_0^T q(t)\,dx(t)$. The increments $dx$ of free diffusion are independent Gaussians with variance $2D\,dt$.
+    - **(a)** Integrate $\varphi = \gamma\int_0^T g\,x\,dt$ by parts, using $q(T) = 0$ (echo condition): $\varphi = -\int_0^T q(t)\,dx(t)$. The increments $dx$ of free diffusion are independent Gaussians with variance $2D_0\,dt$.
     - **(b)** Split into the two same-lobe terms and the two cross terms. Same lobe: $\int_0^\delta\!\int_0^\delta e^{-a|t_1-t_2|} = 2(a\delta - 1 + e^{-a\delta})/a^2$. Cross term: the integrals factorise, $\int_0^\delta e^{at_1}dt_1\int_\Delta^{\Delta+\delta}e^{-at_2}dt_2$.
     - **(c)** Expand in $a$ to first order for the large pore; keep only the term linear in $\delta$ for the small pore.
     """)
@@ -676,7 +676,7 @@ def _(answer):
 
     ⇒ The increments $dx$ are independent and Gaussian, so $\varphi$ is a weighted sum of independent Gaussians: Gaussian itself, with mean zero.
 
-    ⇒ Variances of independent terms add: $\langle\varphi^2\rangle_{\text{paths}} = \int_0^T q(t)^2\cdot 2D\,dt = 2bD$, and $E = e^{-\langle\varphi^2\rangle_{\text{paths}}/2} = e^{-bD}$. ✓ For a PGSE, $b = \gamma^2G^2\delta^2(\Delta - \delta/3)$ ([Stejskal & Tanner 1965](https://doi.org/10.1063/1.1695690)).
+    ⇒ Variances of independent terms add: $\langle\varphi^2\rangle_{\text{paths}} = \int_0^T q(t)^2\cdot 2D_0\,dt = 2bD$, and $E = e^{-\langle\varphi^2\rangle_{\text{paths}}/2} = e^{-bD}$. ✓ For a PGSE, $b = \gamma^2G^2\delta^2(\Delta - \delta/3)$ ([Stejskal & Tanner 1965](https://doi.org/10.1063/1.1695690)).
 
     **(b)** ⇒ Same lobe, twice: $2G^2\cdot\frac{2(a\delta - 1 + e^{-a\delta})}{a^2}$.
 
@@ -686,11 +686,11 @@ def _(answer):
 
     **(c)** ⇒ **Large pore.** To first order in $a$: $4(a\delta - 1 + e^{-a\delta}) \approx 2a^2\delta^2 - \frac23a^3\delta^3$ and $4e^{-a\Delta}(\cosh a\delta - 1) \approx 2a^2\delta^2 - 2a^3\Delta\delta^2$. The bracket is $2a^3\delta^2(\Delta - \delta/3)$, so each mode gives $2aG^2\delta^2(\Delta - \delta/3)$.
 
-    ⇒ Summed: $\langle\varphi^2\rangle_{\text{paths}} = 2\gamma^2G^2\delta^2(\Delta - \delta/3)\,D\sum_n w_n\lambda_n = 2bD$, because $\sum_{n\ \text{odd}}\frac{8L^2}{(n\pi)^4}\frac{(n\pi)^2}{L^2} = \frac{8}{\pi^2}\cdot\frac{\pi^2}{8} = 1$. ✓ Before the walls are felt, the pore looks infinite.
+    ⇒ Summed: $\langle\varphi^2\rangle_{\text{paths}} = 2\gamma^2G^2\delta^2(\Delta - \delta/3)\,D_0\sum_n w_n\lambda_n = 2bD$, because $\sum_{n\ \text{odd}}\frac{8L^2}{(n\pi)^4}\frac{(n\pi)^2}{L^2} = \frac{8}{\pi^2}\cdot\frac{\pi^2}{8} = 1$. ✓ Before the walls are felt, the pore looks infinite.
 
-    ⇒ **Small pore.** For $a\delta \gg 1$ the bracket is $\approx 4a\delta$, so each mode gives $4G^2\delta/a$ and $\langle\varphi^2\rangle_{\text{paths}} = \frac{4\gamma^2G^2\delta}{D}\sum_n\frac{w_n}{\lambda_n} = \frac{4\gamma^2G^2\delta}{D}\cdot 8L^4\sum_{n\ \text{odd}}\frac{1}{(n\pi)^6} = \frac{4\gamma^2G^2\delta L^4}{D}\cdot\frac{8}{960} = \frac{\gamma^2G^2\delta L^4}{30D}$.
+    ⇒ **Small pore.** For $a\delta \gg 1$ the bracket is $\approx 4a\delta$, so each mode gives $4G^2\delta/a$ and $\langle\varphi^2\rangle_{\text{paths}} = \frac{4\gamma^2G^2\delta}{D_0}\sum_n\frac{w_n}{\lambda_n} = \frac{4\gamma^2G^2\delta}{D_0}\cdot 8L^4\sum_{n\ \text{odd}}\frac{1}{(n\pi)^6} = \frac{4\gamma^2G^2\delta L^4}{D_0}\cdot\frac{8}{960} = \frac{\gamma^2G^2\delta L^4}{30D_0}$.
 
-    ⇒ $\ln E = -\langle\varphi^2\rangle_{\text{paths}}/2 = -\gamma^2G^2L^4(2\delta)/(120D)$. ✓ Motional narrowing ([Robertson 1966](https://doi.org/10.1103/PhysRev.151.273)): the signal no longer depends on $\Delta$, only on how long the gradient is on.
+    ⇒ $\ln E = -\langle\varphi^2\rangle_{\text{paths}}/2 = -\gamma^2G^2L^4(2\delta)/(120D_0)$. ✓ Motional narrowing ([Robertson 1966](https://doi.org/10.1103/PhysRev.151.273)): the signal no longer depends on $\Delta$, only on how long the gradient is on.
     """)
     return
 
@@ -813,7 +813,7 @@ def _(C_ALT, C_FREE, C_MAIN, D0, GAMMA, L_a, mo, np, pgse_mcf, plt, slab_cumulan
         _res = np.array([_fit(_de, d) for d in _Ds])
         _a1.semilogx(_Ds, _res[:, 0], _ls, color=_col, ms=4, label=f"δ = {_de:g} ms")
         _a2.semilogx(_Ds, _res[:, 1], _ls, color=_col, ms=4, label=f"δ = {_de:g} ms")
-    _a1.set(xlabel="Δ (ms)", ylabel="D_app / D", title="Apparent diffusivity")
+    _a1.set(xlabel="Δ (ms)", ylabel="D_app / D₀", title="Apparent diffusivity")
     _a2.axhline(-0.6, color=C_FREE, lw=0.8, ls=":")
     _a2.set(xlabel="Δ (ms)", ylabel="K_app", ylim=(-0.75, 0.3), title="Apparent kurtosis")
     _a1.legend(frameon=False, fontsize=8)
@@ -856,11 +856,11 @@ def _(mo):
 
     $$\langle\varphi^2\rangle_{\text{paths}} = \frac2\pi\int_0^\infty |Q(\omega)|^2\,\mathcal D(\omega)\,d\omega ,\tag{2.12}$$
 
-    where $\mathcal D(\omega)$ is the **diffusion spectrum**, the Fourier transform of the velocity autocorrelation (Stepišnik 1993). The gradient waveform acts as a filter $|Q(\omega)|^2$ that picks which frequencies of the motion are seen. For free diffusion $\mathcal D(\omega) = D$ at every frequency and Parseval gives back $2bD$. For a pore, the modes give
+    where $\mathcal D(\omega)$ is the **diffusion spectrum**, the Fourier transform of the velocity autocorrelation (Stepišnik 1993). The gradient waveform acts as a filter $|Q(\omega)|^2$ that picks which frequencies of the motion are seen. For free diffusion $\mathcal D(\omega) = D_0$ at every frequency and Parseval gives back $2bD$. For a pore, the modes give
 
-    $$\mathcal D(\omega) = \sum_{n\ge1} w_n\,D\lambda_n\,\frac{\omega^2}{(D\lambda_n)^2 + \omega^2},\tag{2.13}$$
+    $$\mathcal D(\omega) = \sum_{n\ge1} w_n\,D_0\lambda_n\,\frac{\omega^2}{(D_0\lambda_n)^2 + \omega^2},\tag{2.13}$$
 
-    which rises from 0 (no long-range motion in a closed pore) to $D$ (at high frequency the walls are not felt). **Oscillating gradients** (OGSE) have $|Q|^2$ peaked at their frequency, so they sample $\mathcal D(\omega)$ there: high frequencies probe short times.
+    which rises from 0 (no long-range motion in a closed pore) to $D_0$ (at high frequency the walls are not felt). **Oscillating gradients** (OGSE) have $|Q|^2$ peaked at their frequency, so they sample $\mathcal D(\omega)$ there: high frequencies probe short times.
     """)
     return
 
@@ -876,10 +876,10 @@ def _(C_ALT, C_FREE, C_MAIN, D0, L_a, mo, np, plt, slab_weights):
         _Dw = np.array([np.sum(_w * _aa * o**2 / (_aa**2 + o**2)) for o in _om])
         _a.semilogx(_f, _Dw / D0, color=_col, lw=2.2 if _L == L_a.value else 1.3, label=f"L = {_L} µm")
         _a.axvline(1000 * D0 * (np.pi / _L) ** 2 / (2 * np.pi), color=_col, lw=0.7, ls=":")
-    _a.set(xlabel="frequency f = ω/2π (Hz)", ylabel="D(ω) / D (spectrum)", ylim=(0, 1.05), title="Diffusion spectrum of a slab")
+    _a.set(xlabel="frequency f = ω/2π (Hz)", ylabel="D(ω) / D₀ (spectrum)", ylim=(0, 1.05), title="Diffusion spectrum of a slab")
     _a.legend(frameon=False, fontsize=8, loc="upper left")
     _fig.tight_layout()
-    mo.vstack([_fig, mo.md("Dotted lines: the rate of the first mode, Dλ₁/2π. The spectrum rises around it.")])
+    mo.vstack([_fig, mo.md("Dotted lines: the rate of the first mode, D₀λ₁/2π. The spectrum rises around it.")])
     return
 
 
@@ -889,13 +889,13 @@ def _(mo):
     ---
     # 2.3 · The link: cumulants are matrix products
 
-    The two halves of this chapter look different, but they are built from the same $\Lambda$ and $\mathbf B$. Expand the exact solution of Section 2.1 in powers of the gradient. Treating $i\gamma g\mathbf B$ as a perturbation of $D\Lambda$ (variation of constants, applied repeatedly):
+    The two halves of this chapter look different, but they are built from the same $\Lambda$ and $\mathbf B$. Expand the exact solution of Section 2.1 in powers of the gradient. Treating $i\gamma g\mathbf B$ as a perturbation of $D_0\Lambda$ (variation of constants, applied repeatedly):
 
-    $$c_0(T) = 1 \;-\; i\gamma\int_0^T g(t)\,B_{00}\,dt \;-\; \gamma^2\int_0^T\!dt_2\int_0^{t_2}\!dt_1\;g(t_2)\,g(t_1)\,\big[\mathbf B\,e^{-D\Lambda(t_2-t_1)}\mathbf B\big]_{00} \;+\;\dots\tag{2.14}$$
+    $$c_0(T) = 1 \;-\; i\gamma\int_0^T g(t)\,B_{00}\,dt \;-\; \gamma^2\int_0^T\!dt_2\int_0^{t_2}\!dt_1\;g(t_2)\,g(t_1)\,\big[\mathbf B\,e^{-D_0\Lambda(t_2-t_1)}\mathbf B\big]_{00} \;+\;\dots\tag{2.14}$$
 
     The $n$-th term holds $n$ factors of $\mathbf B$ separated by diffusion propagators. Each such sandwich is a **multi-time correlation function** of the position,
 
-    $$\big[\mathbf B\,e^{-D\Lambda(t_2-t_1)}\mathbf B\big]_{00} = \langle x(t_1)\,x(t_2)\rangle_{\text{paths}},\qquad \big[\mathbf B e^{-D\Lambda\tau_3}\mathbf B e^{-D\Lambda\tau_2}\mathbf B e^{-D\Lambda\tau_1}\mathbf B\big]_{00} = \langle x(t_1)\,x(t_2)\,x(t_3)\,x(t_4)\rangle_{\text{paths}},\ \dots\tag{2.15}$$
+    $$\big[\mathbf B\,e^{-D_0\Lambda(t_2-t_1)}\mathbf B\big]_{00} = \langle x(t_1)\,x(t_2)\rangle_{\text{paths}},\qquad \big[\mathbf B e^{-D_0\Lambda\tau_3}\mathbf B e^{-D_0\Lambda\tau_2}\mathbf B e^{-D_0\Lambda\tau_1}\mathbf B\big]_{00} = \langle x(t_1)\,x(t_2)\,x(t_3)\,x(t_4)\rangle_{\text{paths}},\ \dots\tag{2.15}$$
 
     which is where the name of the method comes from: **MCF = multiple correlation function** (Grebenkov 2007). The time-ordered exponential of Axelrod & Sen (2001) is the same expansion written compactly.
 
@@ -911,7 +911,7 @@ def _(exercise):
     exercise(r"""
     **(a)** Why does the first-order term vanish?
 
-    **(b)** Show that the second-order term equals $-\langle\varphi^2\rangle_{\text{paths}}/2$ with $\langle\varphi^2\rangle_{\text{paths}}$ from Section 2.2. Use $\mathbf e_0^{\mathsf T}e^{-D\Lambda s} = \mathbf e_0^{\mathsf T}$ and $e^{-D\Lambda s}\mathbf e_0 = \mathbf e_0$.
+    **(b)** Show that the second-order term equals $-\langle\varphi^2\rangle_{\text{paths}}/2$ with $\langle\varphi^2\rangle_{\text{paths}}$ from Section 2.2. Use $\mathbf e_0^{\mathsf T}e^{-D_0\Lambda s} = \mathbf e_0^{\mathsf T}$ and $e^{-D_0\Lambda s}\mathbf e_0 = \mathbf e_0$.
 
     **(c)** For a finite number of modes, the series for $E = c_0(T)$ converges for every $G$, but the cumulant series for $\ln E$ does not. Explain the difference in one sentence. Which would you use to compute the signal at $G = 600$ mT/m in an 8 µm slab, and which to write down a model you can fit?
     """, "7 · The second-order term is the GPA", why=r"""This links the two halves of the chapter: the exact matrix method and the cumulant expansion are the same series. Seeing it makes clear what the GPA leaves out.""")
@@ -921,7 +921,7 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - **(b)** Write $[\mathbf Be^{-D\Lambda\tau}\mathbf B]_{00} = \sum_n B_{0n}\,e^{-D\lambda_n\tau}\,B_{n0}$ and compare with the position autocorrelation in Section 2.2. The integral over $t_1 < t_2$ is half of the integral over the whole square, because the integrand is symmetric.
+    - **(b)** Write $[\mathbf Be^{-D_0\Lambda\tau}\mathbf B]_{00} = \sum_n B_{0n}\,e^{-D_0\lambda_n\tau}\,B_{n0}$ and compare with the position autocorrelation in Section 2.2. The integral over $t_1 < t_2$ is half of the integral over the whole square, because the integrand is symmetric.
     """)
     return
 
@@ -931,7 +931,7 @@ def _(answer):
     answer(r"""
     **(a)** ⇒ It is $-i\gamma B_{00}\int g\,dt$. With $x$ measured from the centre, $B_{00} = \langle x\rangle_x = 0$. (Even with another origin, $\int g\,dt = 0$ at the echo, so it vanishes anyway.)
 
-    **(b)** ⇒ $[\mathbf Be^{-D\Lambda\tau}\mathbf B]_{00} = \sum_n B_{0n}^2e^{-D\lambda_n\tau} = \langle x(t_1)x(t_2)\rangle_{\text{paths}}$ with $\tau = t_2 - t_1$ (Section 2.2, and $\mathbf B$ symmetric).
+    **(b)** ⇒ $[\mathbf Be^{-D_0\Lambda\tau}\mathbf B]_{00} = \sum_n B_{0n}^2e^{-D_0\lambda_n\tau} = \langle x(t_1)x(t_2)\rangle_{\text{paths}}$ with $\tau = t_2 - t_1$ (Section 2.2, and $\mathbf B$ symmetric).
 
     ⇒ The second-order term is $-\gamma^2\int_{t_1<t_2}g(t_1)g(t_2)\langle x(t_1)x(t_2)\rangle_{\text{paths}} = -\frac{\gamma^2}{2}\iint g(t_1)g(t_2)\langle x(t_1)x(t_2)\rangle_{\text{paths}} = -\frac12\langle\varphi^2\rangle_{\text{paths}}$. ✓
 
@@ -969,7 +969,7 @@ def _(mo):
     | Route | How | Strength | Weakness |
     | --- | --- | --- | --- |
     | Fit a polynomial in $b$ to $\ln E$ | DKI-style, on $[0, b_{\max}]$ | works on measured data | biased by the omitted higher terms; ill-conditioned beyond 2–3 terms |
-    | Nested time integrals (Section 2.3) | $k$-fold integrals of $\mathbf Be^{-D\Lambda\tau}\mathbf B\cdots$ | exact, and each term has a meaning | the cost grows fast with the order; impractical beyond the 4th |
+    | Nested time integrals (Section 2.3) | $k$-fold integrals of $\mathbf Be^{-D_0\Lambda\tau}\mathbf B\cdots$ | exact, and each term has a meaning | the cost grows fast with the order; impractical beyond the 4th |
     | Cauchy integral on a circle | $E$ at $M$ complex $G$ on a circle, then an FFT of $\ln E$ | every order at once, to rounding error; also reveals $R$ | needs a model that accepts complex $G$ |
 
     **Recipe: cumulants from a circle in the complex plane** ([Lyness & Moler 1967](https://doi.org/10.1137/0704019))
@@ -1241,26 +1241,26 @@ def _(mo):
 
     | Idea | Formula |
     | --- | --- |
-    | Bloch–Torrey in the eigenbasis | $d\mathbf c/dt = -(D\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$, $\ \mathbf c(0) = \mathbf e_0$, $\ E = c_0(T)$ |
+    | Bloch–Torrey in the eigenbasis | $d\mathbf c/dt = -(D_0\Lambda + i\gamma g(t)\mathbf B)\,\mathbf c$, $\ \mathbf c(0) = \mathbf e_0$, $\ E = c_0(T)$ |
     | Gradient matrix | $B_{nm} = \int u_n\,x\,u_m$; slab: parity rule, $B_{0n}^2 = 8L^2/(n\pi)^4$ |
-    | Grebenkov's MCF (PGSE) | $E = [e^{-(D\Lambda - i\gamma G\mathbf B)\delta}e^{-D\Lambda(\Delta-\delta)}e^{-(D\Lambda + i\gamma G\mathbf B)\delta}]_{00}$ |
-    | Multiple propagator | $e^{-D\Lambda\tau/2}e^{-i\gamma g\tau\mathbf B}e^{-D\Lambda\tau/2}$ per step; error $\propto\tau^2$ |
-    | Number of modes | mirrored $m$ has a jump in $\partial_x^3$: error $\sim N^{-5}$; $D\lambda_N \gg \gamma gL$; double $N$ to check |
+    | Grebenkov's MCF (PGSE) | $E = [e^{-(D_0\Lambda - i\gamma G\mathbf B)\delta}e^{-D_0\Lambda(\Delta-\delta)}e^{-(D_0\Lambda + i\gamma G\mathbf B)\delta}]_{00}$ |
+    | Multiple propagator | $e^{-D_0\Lambda\tau/2}e^{-i\gamma g\tau\mathbf B}e^{-D_0\Lambda\tau/2}$ per step; error $\propto\tau^2$ |
+    | Number of modes | mirrored $m$ has a jump in $\partial_x^3$: error $\sim N^{-5}$; $D_0\lambda_N \gg \gamma gL$; double $N$ to check |
     | Cumulant expansion | $\ln E = -\frac12\langle\varphi^2\rangle_{\text{paths}} + \frac1{24}\kappa_4 - \dots$, $\ \kappa_4 = \langle\varphi^4\rangle_{\text{paths}} - 3\langle\varphi^2\rangle_{\text{paths}}^2$, averages over spins (their random paths); GPA keeps the first term |
-    | GPA from the modes | $\langle\varphi^2\rangle_{\text{paths}} = \gamma^2\iint g(t_1)g(t_2)\langle x(t_1)x(t_2)\rangle_{\text{paths}} dt_1dt_2$, $\ \langle x(t_1)x(t_2)\rangle_{\text{paths}} = \frac1L\iint x_0\,x\,P(x\mid x_0,\lvert t_2-t_1\rvert)\,dx\,dx_0 = \sum_n B_{0n}^2e^{-D\lambda_n\lvert t_1-t_2\rvert}$ |
-    | Limits of the GPA | large pore: $e^{-bD}$; small pore: $\ln E = -\gamma^2G^2L^4T/(120D)$ |
+    | GPA from the modes | $\langle\varphi^2\rangle_{\text{paths}} = \gamma^2\iint g(t_1)g(t_2)\langle x(t_1)x(t_2)\rangle_{\text{paths}} dt_1dt_2$, $\ \langle x(t_1)x(t_2)\rangle_{\text{paths}} = \frac1L\iint x_0\,x\,P(x\mid x_0,\lvert t_2-t_1\rvert)\,dx\,dx_0 = \sum_n B_{0n}^2e^{-D_0\lambda_n\lvert t_1-t_2\rvert}$ |
+    | Limits of the GPA | large pore: $e^{-bD}$; small pore: $\ln E = -\gamma^2G^2L^4T/(120D_0)$ |
     | Radius of the cumulant series | $R = \lvert G^*\rvert$, the nearest complex zero of $E(G)$; zeros in fours $\pm G^*, \pm\bar G^*$; $c_{2k}\approx-\frac2k R^{-2k}\cos2k\theta^*$ |
     | Cumulants in practice | $c_k = \mathrm{FFT}(\ln E)_k/(Ma^k)$ on a circle of radius $a < R$; check $c_0\approx0$ and the winding number; polynomial fits in $b$ are biased by the omitted terms |
     | Finite pulses | $D_{\text{app}}$, $K_{\text{app}}$ depend on $\delta$: the centre-of-mass effect |
-    | Diffusion spectrum | $\langle\varphi^2\rangle_{\text{paths}} = \frac2\pi\int_0^\infty\lvert Q\rvert^2\mathcal D(\omega)d\omega$, $\ \mathcal D = \sum w_nD\lambda_n\,\omega^2/((D\lambda_n)^2 + \omega^2)$ |
-    | The link | Dyson series of $c_0(T)$: products $[\mathbf B e^{-D\Lambda\tau}\mathbf B\cdots]_{00}$ = multi-time correlation functions |
+    | Diffusion spectrum | $\langle\varphi^2\rangle_{\text{paths}} = \frac2\pi\int_0^\infty\lvert Q\rvert^2\mathcal D(\omega)d\omega$, $\ \mathcal D = \sum w_nD\lambda_n\,\omega^2/((D_0\lambda_n)^2 + \omega^2)$ |
+    | The link | Dyson series of $c_0(T)$: products $[\mathbf B e^{-D_0\Lambda\tau}\mathbf B\cdots]_{00}$ = multi-time correlation functions |
 
     ---
     ## Coming next
 
     **Chapter 3 · Analytical formulas: a map of the PGSE parameter space**
 
-    - **The PGSE box:** three dimensionless numbers, $D\Delta/L^2$, $D\delta/L^2$ and $\gamma gL^3/D$, with a narrow-pulse face and a long-pulse face.
+    - **The PGSE box:** three dimensionless numbers, $D_0\Delta/L^2$, $D_0\delta/L^2$ and $\gamma gL^3/D_0$, with a narrow-pulse face and a long-pulse face.
     - **Narrow pulses, the $(q,t)$ map:** $E = \langle e^{iqr}\rangle_{x,x_0}$ (Tanner & Stejskal 1968); free diffusion and the $b$-matrix; the surface-to-volume ratio and the short-time kurtosis (Mitra et al. 1992); closed pores, tortuosity and disorder (Novikov et al. 2014); diffraction and the form factors of slab, cylinder and sphere (Callaghan et al. 1991); where the cumulant series stops, $qr_{\text{rms}}\approx1$.
     - **Long pulses, the $(g,T)$ map:** free diffusion, motional narrowing (Robertson 1966; Neuman 1974) and localisation (Stoller, Happer & Dyson 1991; Hürlimann et al. 1995), with the triple point.
     - **Inside the box:** when the Gaussian phase approximation of Section 2.2 holds for a real PGSE, tested against the exact MCF of Section 2.1.
