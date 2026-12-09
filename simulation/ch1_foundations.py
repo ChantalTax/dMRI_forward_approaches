@@ -2094,13 +2094,13 @@ def _(exercise):
 
     (ii) In the bulk pool every molecule spreads freely: in $d$ dimensions its mean-squared displacement is $2dDt$ ($2D_0t$ per direction, Exercise 1). In the surface pool the wall turns part of the motion back, so these molecules spread less. Write their mean-squared displacement as $(1 - \beta)\,2dDt$, where $\beta$ (between 0 and 1) is the fraction of the free spreading that the wall takes away. Show that $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$: the form of Eq. (1.33).
 
-    (iii) Estimate $\beta$. A wall only hinders motion along its normal, which is one of the $d$ directions; motion along the wall stays free. Suppose a molecule in the surface pool loses about half of its spreading along the normal. What is $\beta$? Compare with the exact constant $4/(3\sqrt\pi\,d)$ of Eq. (1.33), and look at the figure above to see the difference.
+    **Now we derive $\beta$.** The two-pool picture gives the form of the law but not the number $\beta$. Parts (b) and (c) compute it exactly, with the method of images; (d) and (e) do the same for the kurtosis.
 
     For (b)–(e), take one flat reflecting wall at $x = 0$, a molecule starting at height $x_0 > 0$, and a free Brownian increment $W\sim\mathcal N(0, 2D_0t)$. By the method of images the reflected walker ends at $\lvert x_0 + W\rvert$, so its displacement is $r = \lvert x_0 + W\rvert - x_0$.
 
     **(b)** Show that $r^2 - W^2 = 4x_0^2 + 4x_0W$ when $x_0 + W < 0$, and $0$ otherwise. Average over $W$ and over $x_0$ (uniform, per unit wall area) to find the deficit $\int_0^\infty\langle r^2 - W^2\rangle_W\,dx_0$. Then put two such walls on a slab of width $L$, with the molecules spread uniformly, and recover $D(t)/D_0 = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}{L}$.
 
-    **(c)** *Any shape, any dimension.* Take a pore in $d$ dimensions with a smooth wall, and define $D(t) = \langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0}/(2dt)$. Argue that at short times (i) only molecules within a few $\sqrt{D_0t}$ of the wall are affected, (ii) each of them sees a flat wall, and (iii) only the displacement component normal to that wall changes. Use the deficit of (b) to derive Mitra's law.
+    **(c)** *Any shape, any dimension.* Take a pore in $d$ dimensions with a smooth wall, and define $D(t) = \langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0}/(2dt)$. Argue that at short times (i) only molecules within a few $\sqrt{D_0t}$ of the wall are affected, (ii) each of them sees a flat wall, and (iii) only the displacement component normal to that wall changes. Use the deficit of (b) to derive Mitra's law, and read off $\beta$ by comparing with (a).
 
     **(d)** Do the same as in (b) for $r^4 - W^4$, and show that the slab kurtosis grows as $K(t) \approx \frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}{L}$.
 
@@ -2112,7 +2112,7 @@ def _(exercise):
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-    - (a) (i) The volume of a thin layer is its area times its thickness. (ii) The mean-squared displacement of all the water is the average over both pools, each weighted by its share of the water. (iii) Split the spreading of a surface molecule into the $d$ directions.
+    - (a) (i) The volume of a thin layer is its area times its thickness. (ii) The mean-squared displacement of all the water is the average over both pools, each weighted by its share of the water.
     - (b)–(d): scale lengths by $\sigma = \sqrt{2D_0t}$: $x_0 = \sigma u$, $W = \sigma w$. The deficits become $\sigma^3 I_2$ and $\sigma^5 I_4$, with pure numbers $I_2$ and $I_4$.
     - Swap the order of integration: for each $w < 0$, integrate over $u$ from 0 to $-w$ first. You need $\int_{-\infty}^0 \lvert w\rvert^k\,\phi(w)\,dw$ with $\phi$ the standard normal density: $\frac12, \frac1{\sqrt{2\pi}}, \frac12, \frac{2}{\sqrt{2\pi}}, \frac32, \frac{8}{\sqrt{2\pi}}$ for $k = 0..5$.
     - (c) With uniform density $1/V$, the number of molecules per unit wall area, within reach of the wall, is the same as in (b). How much wall is there per unit volume?
@@ -2144,17 +2144,7 @@ def _(answer):
 
     ⇒ Insert $f$ from (i): $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$. ✓
 
-    → The only unknown left is the number $\beta$. The picture fixes how the correction depends on time ($\sqrt t$) and on the geometry ($S/V$); it cannot fix the constant.
-
-    (iii) ⇒ Split the spreading of a surface molecule into its $d$ directions. The $d - 1$ directions along the wall are free and give $2D_0t$ each. The normal direction is hindered.
-
-    ⇒ If the normal direction keeps half of its spreading, it gives $\frac12\cdot2D_0t$ instead of $2D_0t$. In total: $(d - 1)\,2D_0t + \frac12\,2D_0t = 2dDt - D_0t = 2dDt\,\big(1 - \frac{1}{2d}\big)$.
-
-    ⇒ Compare with $(1 - \beta)\,2dDt$ from (ii): $\beta\approx\frac{1}{2d}$.
-
-    ⇒ The exact constant is $\frac{4}{3\sqrt\pi\,d}\approx\frac{0.75}{d}$, against $\frac{0.5}{d}$ from the picture: the same form, about 1.5 times larger.
-
-    → The picture gets everything except the number: the $\sqrt t$, the $S/V$ and the $1/d$. The number is larger because molecules somewhat beyond $\ell_D$ still reach the wall, and those very close lose more than half. The method of images below counts both exactly.
+    → The only unknown left is the number $\beta$. The picture fixes how the correction depends on time ($\sqrt t$) and on the geometry ($S/V$); it cannot fix the constant. That is what (b) and (c) compute.
 
     **(b)** ⇒ *Case 1*, $x_0 + W\ge0$: the free walker stays on the right side of the wall, nothing is reflected, and $r = W$. So $r^2 - W^2 = 0$.
 
@@ -2201,6 +2191,10 @@ def _(answer):
     $$\frac{D(t)}{D_0} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{D_0t}. \checkmark$$
 
     ⇒ Slab: $S/V = 2/L$ and $d = 1$ give (b) back. ✓
+
+    ⇒ Compare with (a), $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$: $\beta = \frac{4}{3\sqrt\pi\,d}\approx\frac{0.75}{d}$.
+
+    → The $1/d$ is there because a wall only hinders the one direction normal to it; the other $d - 1$ stay free. In the slab ($d = 1$) the surface pool loses about three quarters of its free spreading, more than a naive guess of one half: molecules somewhat beyond $\ell_D$ still reach the wall, and those very close lose more.
 
     → The steps (i)–(iii) are exactly what fails one order later: curvature on the scale $\sigma$, and corners, give the $O(t)$ term. For a flat wall that term vanishes, and the slab line is exact until molecules from one wall reach the other.
 
