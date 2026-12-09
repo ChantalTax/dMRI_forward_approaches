@@ -1615,29 +1615,29 @@ def _(C_ALT, C_MAIN, gratio5, mo, nlay5, np, plt, rout5):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-        **(a)** Derive the modes of a circle of radius $R$: solve $-u''(\ell) = \lambda u(\ell)$ on $0 \le \ell < 2\pi R$ with $u$ periodic, and normalise.
+    **(a)** Derive the modes of a circle of radius $R$: solve $-u''(\ell) = \lambda u(\ell)$ on $0 \le \ell < 2\pi R$ with $u$ periodic, and normalise.
 
-        **(b)** Molecules are spread uniformly over a stack of concentric cylindrical surfaces of equal length. Show that layer $i$ holds a share $w_i = R_i/\sum_j R_j$ of them.
+    **(b)** Molecules are spread uniformly over a stack of concentric cylindrical surfaces of equal length. Show that layer $i$ holds a share $w_i = R_i/\sum_j R_j$ of them.
 
-        **(c)** For $R = 1$ µm and $D = 0.8$ µm²/ms, compare $\tau_1$ on the surface with $\tau_1$ inside a solid cylinder of the same radius.
-        """, "7 · Modes on a cylindrical surface", why=r"""Myelin water diffuses on thin wrapped layers, not in a volume. This exercise shows how the same mode machinery handles a surface and how to weight many layers: the basis for models of the myelin sheath radius.""")
+    **(c)** For $R = 1$ µm and $D = 0.8$ µm²/ms, compare $\tau_1$ on the surface with $\tau_1$ inside a solid cylinder of the same radius.
+    """, "7 · Modes on a cylindrical surface", why=r"""Myelin water diffuses on thin wrapped layers, not in a volume. This exercise shows how the same mode machinery handles a surface and how to weight many layers: the basis for models of the myelin sheath radius.""")
     return
 
 
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-        **(a)** ⇒ $\lambda<0$: $\cosh$ and $\sinh$ are not periodic, so no solutions.
-        ⇒ $\lambda = 0$: $u = A + B\ell$ is periodic only if $B = 0$: the uniform mode.
-        ⇒ $\lambda = k^2 > 0$: $u = A\cos k\ell + B\sin k\ell$. Periodicity, $u(\ell+2\pi R) = u(\ell)$, needs $2\pi R k = 2\pi n$, so $k = n/R$ and $\lambda_n = n^2/R^2$. Both $\cos$ and $\sin$ survive: each eigenvalue appears twice (unlike the slab, where the wall condition removed the sine).
-        ⇒ Normalise: $\int_0^{2\pi R}\cos^2(n\ell/R)\,d\ell = \pi R$ and $\int_0^{2\pi R}1\,d\ell = 2\pi R$, so $u_0 = 1/\sqrt{2\pi R}$ and $u_n = \cos(n\phi)/\sqrt{\pi R}$, $\sin(n\phi)/\sqrt{\pi R}$.
+    **(a)** ⇒ $\lambda<0$: $\cosh$ and $\sinh$ are not periodic, so no solutions.
+    ⇒ $\lambda = 0$: $u = A + B\ell$ is periodic only if $B = 0$: the uniform mode.
+    ⇒ $\lambda = k^2 > 0$: $u = A\cos k\ell + B\sin k\ell$. Periodicity, $u(\ell+2\pi R) = u(\ell)$, needs $2\pi R k = 2\pi n$, so $k = n/R$ and $\lambda_n = n^2/R^2$. Both $\cos$ and $\sin$ survive: each eigenvalue appears twice (unlike the slab, where the wall condition removed the sine).
+    ⇒ Normalise: $\int_0^{2\pi R}\cos^2(n\ell/R)\,d\ell = \pi R$ and $\int_0^{2\pi R}1\,d\ell = 2\pi R$, so $u_0 = 1/\sqrt{2\pi R}$ and $u_n = \cos(n\phi)/\sqrt{\pi R}$, $\sin(n\phi)/\sqrt{\pi R}$.
 
-        **(b)** ⇒ The number of molecules in a layer is density × area, and the area of a cylindrical surface of length $H$ is $2\pi R_iH$. With equal density and length, layer $i$ holds a fraction $2\pi R_iH/\sum_j 2\pi R_jH = R_i/\sum_j R_j$.
-        ⇒ The layers do not exchange molecules, so anything summed over the sheath is the weighted sum of the layer values.
+    **(b)** ⇒ The number of molecules in a layer is density × area, and the area of a cylindrical surface of length $H$ is $2\pi R_iH$. With equal density and length, layer $i$ holds a fraction $2\pi R_iH/\sum_j 2\pi R_jH = R_i/\sum_j R_j$.
+    ⇒ The layers do not exchange molecules, so anything summed over the sheath is the weighted sum of the layer values.
 
-        **(c)** ⇒ Surface: $\tau_1 = R^2/D = 1/0.8 = 1.25$ ms. Solid cylinder: $\tau_1 = R^2/(1.8412^2 D) = 1/(3.39\times0.8) = 0.37$ ms.
-        → The surface is 3.4 times slower to "forget" where a molecule started. In the long-time limit the variance of $x$ is $R^2/2$ on the surface and $R^2/4$ inside the cylinder, so the surface also looks larger. Water on the sheath and water inside the axon diffuse differently, even at the same radius.
-        """)
+    **(c)** ⇒ Surface: $\tau_1 = R^2/D = 1/0.8 = 1.25$ ms. Solid cylinder: $\tau_1 = R^2/(1.8412^2 D) = 1/(3.39\times0.8) = 0.37$ ms.
+    → The surface is 3.4 times slower to "forget" where a molecule started. In the long-time limit the variance of $x$ is $R^2/2$ on the surface and $R^2/4$ inside the cylinder, so the surface also looks larger. Water on the sheath and water inside the axon diffuse differently, even at the same radius.
+    """)
     return
 
 
@@ -1654,14 +1654,78 @@ def _(mo):
     mo.md(r"""
     ## 1.1.9 Beyond the mean-squared displacement: cumulants of the displacement
 
-    The MSD is one number per time. The ensemble-average propagator $\bar P(r,t)$ of Eqs. (1.6)–(1.7) holds the whole **distribution of displacements** $r = x - x_0$ over all molecules, starting uniformly.
+    The MSD is one number per time. The ensemble-average propagator $\bar P(r,t)$ of Eqs. (1.6)–(1.7) holds the whole **distribution of displacements** $r = x - x_0$ over all molecules, starting uniformly. How do you describe a whole distribution with a few numbers?
 
-    A compact way to describe a distribution is by its **cumulants** $\kappa_n$: the mean ($\kappa_1$, zero here by symmetry), the variance ($\kappa_2 = \langle r^2\rangle_{x,x_0}$), and then the shape ($\kappa_4 = \langle r^4\rangle_{x,x_0} - 3\langle r^2\rangle_{x,x_0}^2$ for a symmetric distribution). In 1D define
+    **Moments.** The $n$-th moment of a distribution $p(r)$ is the average of the $n$-th power, $\langle r^n\rangle = \int r^n\,p(r)\,dr$. Each describes one feature: $\langle r\rangle$ the centre, $\langle r^2\rangle$ the spread, $\langle r^3\rangle$ the asymmetry, $\langle r^4\rangle$ the weight in the tails.
+
+    → But higher moments repeat what lower ones already say. Make a Gaussian twice as wide and its $\langle r^4\rangle$ grows sixteen-fold, $\langle r^4\rangle = 3\langle r^2\rangle^2$, although its shape has not changed.
+
+    **Cumulants** $\kappa_n$ remove that repetition: each holds only what the lower orders do not. For a distribution with zero mean, as here (see below why):
+
+    - $\kappa_1 = \langle r\rangle = 0$ and $\kappa_3 = \langle r^3\rangle = 0$;
+    - $\kappa_2 = \langle r^2\rangle$: the variance;
+    - $\kappa_4 = \langle r^4\rangle - 3\langle r^2\rangle^2$: the fourth moment minus what a Gaussian of the same variance would have, so it measures the **shape** alone.
+
+    **Why the odd cumulants vanish.** Diffusion looks the same played backwards: the propagator is symmetric, $P(x\mid x_0,t) = P(x_0\mid x,t)$, because every term $u_n(x)\,u_n(x_0)$ of the mode sum, Eq. (1.17), is. Going from $x_0$ to $x_0 + r$ is as likely as coming back, and with a uniform start both ends are equally likely starting points. So a displacement $+r$ is exactly as likely as $-r$: $\bar P(-r,t) = \bar P(r,t)$, and every odd moment averages to zero (panel below). Each odd cumulant is a sum of products of moments whose orders add up to an odd number, so every product contains an odd moment and the cumulant vanishes too.
+
+    → This holds in any pore, symmetric or not. It fails for a known start: next to a wall, displacements away from it are more likely, so $\langle r\rangle_{x\mid x_0}\neq0$ (Exercise 9). It also fails with flow, which adds a mean displacement $\kappa_1 = vt$.
+
+    **Why they are useful.**
+
+    ① A Gaussian has $\kappa_n = 0$ for every $n\ge3$. The higher cumulants therefore measure directly how far a distribution is from a Gaussian.
+
+    ② Cumulants **add** for independent contributions: if $r = r_a + r_b$ with $r_a$, $r_b$ independent, then $\kappa_n = \kappa_n^{(a)} + \kappa_n^{(b)}$ (panel below); moments do not. A free walk over a time $t$ is a sum of independent steps, so its variance grows in proportion to $t$: the $2Dt$ of Exercise 1. Relative to the variance, the higher cumulants of a sum of $N$ steps shrink as $N^{1-n/2}$: the **central limit theorem**, which is why free random walks look Gaussian. Walls make later steps depend on earlier ones, and that is how they produce a non-Gaussian shape.
+
+    ③ They are what a measurement gives: Section 1.2 shows that the logarithm of the signal is the cumulant series of Eq. (1.31), order by order.
+
+    In 1D define
 
     $$\boxed{\ D(t) = \frac{\langle r^2\rangle_{x,x_0}}{2t},\qquad K(t) = \frac{\kappa_4}{\kappa_2^2} = \frac{\langle r^4\rangle_{x,x_0}}{\langle r^2\rangle_{x,x_0}^2} - 3\ }.\tag{1.29}$$
 
-    $D(t)$ is the apparent diffusivity of the mean-squared-displacement figure. $K(t)$, the **excess kurtosis**, measures how far the shape is from a Gaussian. Free diffusion is Gaussian at every time, so $K = 0$ (Exercise 8a): **any nonzero $K$ comes from the geometry.**
+    → $D(t)$ is the effective diffusivity $D_{\text{eff}}$ of Eq. (1.18): $\kappa_2 = 2t\,D_{\text{eff}}$. Its rate of change gives the instantaneous one, $D_{\text{inst}} = \frac12\,d\kappa_2/dt$ (Eq. 1.19).
 
+    → $K(t)$, the **excess kurtosis**, is $\kappa_4$ in units of the variance squared: dimensionless and zero for a Gaussian. $K > 0$ means a sharper peak with heavier tails, as for a mix of fast and slow molecules. $K < 0$ means a flatter top with no tails, as for a distribution cut off by walls (figure). Free diffusion is Gaussian at every time, so $K = 0$ (Exercise 8a): **any nonzero $K$ comes from the geometry.**
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(C_ALT, C_FREE, C_MAIN, mo, np, plt):
+    # three distributions with the same variance (= 1) and different excess kurtosis
+    _r = np.linspace(-10, 10, 8001)           # wide, so the tails are in the moments
+    _dr = _r[1] - _r[0]
+
+    def _gauss(r, v):
+        return np.exp(-r**2 / (2 * v)) / np.sqrt(2 * np.pi * v)
+
+    _shapes = [
+        ("Gaussian", _gauss(_r, 1.0), C_FREE, "-"),
+        ("mix of a slow and a fast Gaussian", 0.5 * _gauss(_r, 0.4) + 0.5 * _gauss(_r, 1.6), C_ALT, "-"),
+        ("triangle: displacement in a slab at long times", np.clip(np.sqrt(6) - np.abs(_r), 0, None) / 6, C_MAIN, "-"),
+    ]
+    _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(10.5, 3.6))
+    for _name, _p, _c, _ls in _shapes:
+        _m2 = np.sum(_r**2 * _p) * _dr
+        _K = np.sum(_r**4 * _p) * _dr / _m2**2 - 3
+        _K = 0.0 if abs(_K) < 5e-3 else _K
+        _lab = f"{_name}: K = {_K:+.2f}"
+        _a1.plot(_r, _p, color=_c, lw=2, ls=_ls, label=_lab)
+        _a2.semilogy(_r, np.where(_p > 0, _p, np.nan), color=_c, lw=2, ls=_ls)
+    _a1.set(xlabel="r / σ", ylabel="p(r)", xlim=(-4.5, 4.5), title="Same variance, different shape")
+    _a2.set(xlabel="r / σ", ylabel="p(r), log scale", xlim=(-4.5, 4.5), ylim=(1e-4, 1), title="The tails, where K is decided")
+    _fig.legend(*_a1.get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False, fontsize=8)
+    _fig.tight_layout(rect=(0, 0.08, 1, 1))
+    mo.vstack([_fig, mo.md(
+        "All three have variance $\\sigma^2 = 1$, so the same $\\kappa_2$ and the same $D$. Only $\\kappa_4$, and so $K$, tells them apart. "
+        "The mix (positive $K$) is what two pools with different diffusivities give (Sections 1.1.10 and 1.1.12); "
+        "the triangle (negative $K$) is the distribution of $x - x_0$ when both are uniform in a slab, the long-time limit of Exercise 8."
+    )])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     **The characteristic function** holds all moments and cumulants at once. For a probability density $p(r)$ it is the Fourier transform,
 
     $$\boxed{\ \phi(\xi) = \langle e^{i\xi r}\rangle = \int e^{i\xi r}\,p(r)\,dr\ }\tag{1.30}$$
@@ -1672,7 +1736,7 @@ def _(mo):
 
     ⇒ Expand $e^{i\xi r} = 1 + i\xi r - \frac{\xi^2r^2}{2} - \dots$ and average term by term: $\phi(\xi) = \sum_n\frac{(i\xi)^n}{n!}\langle r^n\rangle$. Every moment sits in one function.
 
-    ⇒ Its logarithm holds the cumulants. For molecules starting uniformly, $p = \bar P(r,t)$ and the average is over start and end:
+    ⇒ Its logarithm holds the cumulants; this is their general definition (panel below). For molecules starting uniformly, $p = \bar P(r,t)$ and the average is over start and end:
 
     $$\boxed{\ \ln\big\langle e^{i\xi r}\big\rangle_{x,x_0} = \sum_{n\ge1}\frac{(i\xi)^n}{n!}\,\kappa_n = -\frac{\xi^2}{2}\langle r^2\rangle_{x,x_0} + \frac{\xi^4}{24}\,\kappa_4 - \dots\ }\tag{1.31}$$
 
@@ -1680,6 +1744,28 @@ def _(mo):
 
     Keep this line in mind: Section 1.2 shows that a measurement can give you exactly this characteristic function.
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(maths):
+    maths(r"""
+    ⇒ **The definition.** The cumulants are the coefficients of the logarithm of the characteristic function, Eq. (1.31): $\ln\phi(\xi) = \sum_n\frac{(i\xi)^n}{n!}\kappa_n$, while $\phi(\xi)$ itself has the moments, $\phi = \sum_n\frac{(i\xi)^n}{n!}\langle r^n\rangle$.
+
+    ⇒ **From moments to cumulants**, zero mean and symmetric: $\phi = 1 + u$ with $u = -\frac{\xi^2}{2}\langle r^2\rangle + \frac{\xi^4}{24}\langle r^4\rangle - \dots$ Use $\ln(1+u) = u - \frac{u^2}{2} + \dots$; up to $\xi^4$: $\ln\phi = -\frac{\xi^2}{2}\langle r^2\rangle + \xi^4\Big(\frac{\langle r^4\rangle}{24} - \frac{\langle r^2\rangle^2}{8}\Big)$. Matching with $\frac{\xi^4}{24}\kappa_4$: $\kappa_4 = \langle r^4\rangle - 3\langle r^2\rangle^2$. ✓
+
+    ⇒ With a nonzero mean: $\kappa_1 = \langle r\rangle$, $\kappa_2 = \langle r^2\rangle - \langle r\rangle^2$, and $\kappa_3 = \langle r^3\rangle - 3\langle r^2\rangle\langle r\rangle + 2\langle r\rangle^3$, the third moment about the mean. Every term of an odd cumulant contains an odd moment.
+
+    ⇒ **Odd moments vanish for a uniform start.** $\bar P(r,t) = \frac1V\int P(x_0 + r\mid x_0,t)\,dx_0$. Then $\bar P(-r,t) = \frac1V\int P(x_0 - r\mid x_0,t)\,dx_0$; substitute $y = x_0 - r$: $= \frac1V\int P(y\mid y + r,t)\,dy = \frac1V\int P(y + r\mid y,t)\,dy = \bar P(r,t)$, using the symmetry of $P$. An even $\bar P$ has $\int r^{2k+1}\bar P\,dr = 0$.
+
+    ⇒ **Why they add.** For independent $r_a$ and $r_b$ the average of a product factorizes: $\langle e^{i\xi(r_a + r_b)}\rangle = \langle e^{i\xi r_a}\rangle\langle e^{i\xi r_b}\rangle$. The logarithm turns the product into a sum, so every cumulant adds. Moments do not: $\langle(r_a + r_b)^4\rangle$ has cross terms.
+
+    ⇒ **Central limit theorem.** $N$ independent, identical steps: $\kappa_n = N\kappa_n^{\text{step}}$, so $\kappa_n/\kappa_2^{n/2} = N^{1-n/2}\,\kappa_n^{\text{step}}/(\kappa_2^{\text{step}})^{n/2}\to0$ for $n\ge3$. The kurtosis of the sum is $K_{\text{step}}/N$.
+
+    ⇒ **Gaussian.** $\ln\phi = i\xi\mu - \frac{\xi^2\sigma^2}{2}$ exactly: $\kappa_1 = \mu$, $\kappa_2 = \sigma^2$, all others zero.
+
+    → **A mix of Gaussians.** Fractions $f_j$ with variances $\sigma_j^2$: $\langle r^4\rangle = 3\sum_jf_j\sigma_j^4$, so $K = 3\,\dfrac{\langle\sigma^4\rangle - \langle\sigma^2\rangle^2}{\langle\sigma^2\rangle^2}\ge0$: three times the relative variance of the variances. A spread of diffusivities always gives a positive kurtosis; the Kärger $K_0$ of Section 1.1.12 is this formula for two pools.
+    """, title="Moments, cumulants and why they add")
     return
 
 
@@ -1815,7 +1901,7 @@ def _(answer):
 @app.cell(hide_code=True)
 def _(takeaway):
     takeaway(r"""
-    $D(t) = \langle r^2\rangle_{x,x_0}/2t$ and the kurtosis $K(t)$ describe $\bar P(r,t)$ beyond its width → walls make $D(t)$ fall and give $K(t)$ both signs: positive at short times, $-3/5$ at long times in a slab. A nonzero $K$ means a non-Gaussian distribution, but at a single diffusion time it cannot tell restriction from heterogeneity.
+    Cumulants are the moments with what lower orders already say removed; they vanish beyond the variance for a Gaussian, add for independent steps, and the odd ones vanish for a uniform start. $D(t) = \langle r^2\rangle_{x,x_0}/2t = D_{\text{eff}}$ and the kurtosis $K(t)$ describe $\bar P(r,t)$ beyond its width → walls make $D(t)$ fall and give $K(t)$ both signs: positive at short times, $-3/5$ at long times in a slab. A nonzero $K$ means a non-Gaussian distribution, but at a single diffusion time it cannot tell restriction from heterogeneity.
     """)
     return
 
@@ -2180,52 +2266,52 @@ def _(C_FREE, fv_modes, logkappa3, logrho3, membrane3, mo, np, outer3, plt):
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-        A slab $-a \le x \le a$ (so $L = 2a$) with reflecting outer walls and a permeable membrane at $x = 0$, the same $D$ on both sides.
+    A slab $-a \le x \le a$ (so $L = 2a$) with reflecting outer walls and a permeable membrane at $x = 0$, the same $D$ on both sides.
 
-        **(a)** Explain why every mode is either even or odd in $x$, and show that the even modes do not notice the membrane.
+    **(a)** Explain why every mode is either even or odd in $x$, and show that the even modes do not notice the membrane.
 
-        **(b)** For the odd modes, try $u = \cos k(a - x)$ for $x>0$ and $u = -\cos k(a + x)$ for $x<0$. Use the membrane condition to show that
+    **(b)** For the odd modes, try $u = \cos k(a - x)$ for $x>0$ and $u = -\cos k(a + x)$ for $x<0$. Use the membrane condition to show that
 
-        $$k\tan(ka) = \frac{2\kappa}{D}.\tag{1.35}$$
+    $$k\tan(ka) = \frac{2\kappa}{D}.\tag{1.35}$$
 
-        **(c)** Check the limits $\kappa\to 0$ and $\kappa\to\infty$ against what you expect.
+    **(c)** Check the limits $\kappa\to 0$ and $\kappa\to\infty$ against what you expect.
 
-        **(d)** For small $\kappa$, show that the slowest odd mode decays at the rate $D\lambda \approx 4\kappa/L$, and interpret it.
-        """, "10 · Eigenmodes with a permeable membrane", why=r"""Real membranes leak. This exercise shows how a membrane enters the modes and how its permeability $\kappa$ becomes an exchange rate: the link between the membrane and the exchange times that exchange models fit to data.""")
+    **(d)** For small $\kappa$, show that the slowest odd mode decays at the rate $D\lambda \approx 4\kappa/L$, and interpret it.
+    """, "10 · Eigenmodes with a permeable membrane", why=r"""Real membranes leak. This exercise shows how a membrane enters the modes and how its permeability $\kappa$ becomes an exchange rate: the link between the membrane and the exchange times that exchange models fit to data.""")
     return
 
 
 @app.cell(hide_code=True)
 def _(hint):
     hint(r"""
-        - (a) The problem looks the same after $x\to -x$. An even mode has $u'(0) = 0$ from both sides and no jump: the membrane carries no flux and sees no jump.
-        - (b) Both trial functions already satisfy the outer wall conditions $u'(\pm a) = 0$. The flux at the membrane is $-D\,u'(0)$; the jump is $u(0^+) - u(0^-)$.
-        - (d) For small $ka$, $\tan(ka)\approx ka$.
-        """)
+    - (a) The problem looks the same after $x\to -x$. An even mode has $u'(0) = 0$ from both sides and no jump: the membrane carries no flux and sees no jump.
+    - (b) Both trial functions already satisfy the outer wall conditions $u'(\pm a) = 0$. The flux at the membrane is $-D\,u'(0)$; the jump is $u(0^+) - u(0^-)$.
+    - (d) For small $ka$, $\tan(ka)\approx ka$.
+    """)
     return
 
 
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-        **(a)** ⇒ Reflecting $x\to-x$ maps the problem onto itself, so (for non-degenerate eigenvalues) every mode is even or odd. An even mode has $u'(0^+) = -u'(0^-)$; flux continuity then forces $u'(0) = 0$, and the membrane condition with zero flux forces no jump. Even modes are the reflecting-slab modes $\cos(kx)$ with $ka = n\pi$, whatever $\kappa$ is.
+    **(a)** ⇒ Reflecting $x\to-x$ maps the problem onto itself, so (for non-degenerate eigenvalues) every mode is even or odd. An even mode has $u'(0^+) = -u'(0^-)$; flux continuity then forces $u'(0) = 0$, and the membrane condition with zero flux forces no jump. Even modes are the reflecting-slab modes $\cos(kx)$ with $ka = n\pi$, whatever $\kappa$ is.
 
-        **(b)** ⇒ For $x > 0$: $u = \cos k(a-x)$, $u' = k\sin k(a-x)$, so $u'(a) = 0$ ✓ and $u'(0^+) = k\sin ka$. The odd partner has the same slope at 0, so the flux is continuous ✓.
-        ⇒ The jump is $u(0^+) - u(0^-) = 2\cos ka$.
-        ⇒ The flux from left to right, $-D\,u'(0)$, must equal $\kappa\,[u(0^-) - u(0^+)]$:
+    **(b)** ⇒ For $x > 0$: $u = \cos k(a-x)$, $u' = k\sin k(a-x)$, so $u'(a) = 0$ ✓ and $u'(0^+) = k\sin ka$. The odd partner has the same slope at 0, so the flux is continuous ✓.
+    ⇒ The jump is $u(0^+) - u(0^-) = 2\cos ka$.
+    ⇒ The flux from left to right, $-D\,u'(0)$, must equal $\kappa\,[u(0^-) - u(0^+)]$:
 
-        $$-Dk\sin ka = -2\kappa\cos ka \quad\Longrightarrow\quad k\tan(ka) = \frac{2\kappa}{D}.$$
+    $$-Dk\sin ka = -2\kappa\cos ka \quad\Longrightarrow\quad k\tan(ka) = \frac{2\kappa}{D}.$$
 
-        **(c)** ⇒ $\kappa\to0$: $\tan ka = 0$, so $ka = n\pi$, including $k = 0$. The odd mode with $k=0$ is "$+1$ on the right, $-1$ on the left": together with the even uniform mode, each half has its own uniform mode. Two separate compartments. ✓
-        ⇒ $\kappa\to\infty$: $\cos ka = 0$, so $ka = (n+\tfrac12)\pi$, i.e. $k = (2n+1)\pi/L$: the odd modes of a single slab without membrane. ✓
+    **(c)** ⇒ $\kappa\to0$: $\tan ka = 0$, so $ka = n\pi$, including $k = 0$. The odd mode with $k=0$ is "$+1$ on the right, $-1$ on the left": together with the even uniform mode, each half has its own uniform mode. Two separate compartments. ✓
+    ⇒ $\kappa\to\infty$: $\cos ka = 0$, so $ka = (n+\tfrac12)\pi$, i.e. $k = (2n+1)\pi/L$: the odd modes of a single slab without membrane. ✓
 
-        **(d)** ⇒ For small $\kappa$ the lowest odd root has small $ka$: $k\cdot ka \approx 2\kappa/D$, so $\lambda = k^2 \approx 2\kappa/(Da)$ and
+    **(d)** ⇒ For small $\kappa$ the lowest odd root has small $ka$: $k\cdot ka \approx 2\kappa/D$, so $\lambda = k^2 \approx 2\kappa/(Da)$ and
 
-        $$D\lambda \approx \frac{2\kappa}{a} = \frac{4\kappa}{L}.$$
+    $$D\lambda \approx \frac{2\kappa}{a} = \frac{4\kappa}{L}.$$
 
-        → Interpretation: a molecule in one half crosses at a rate $\kappa\,S/V = \kappa/a$. The difference between the two halves decays at the sum of the two crossing rates, $2\kappa/a$. That is exactly the exchange rate of a two-compartment (Kärger) model. With $\kappa = 0.03$ µm/ms and $L = 8$ µm it is 0.015 /ms: an exchange time of about 70 ms. Check it with the sliders.
-        → The same steps with a partially absorbing wall instead of a membrane give $k\tan(kL/2) = \varrho/D$ for the lowest mode, and $D\lambda_0 \approx 2\varrho/L = \varrho\,S/V$ for weak absorption.
-        """)
+    → Interpretation: a molecule in one half crosses at a rate $\kappa\,S/V = \kappa/a$. The difference between the two halves decays at the sum of the two crossing rates, $2\kappa/a$. That is exactly the exchange rate of a two-compartment (Kärger) model. With $\kappa = 0.03$ µm/ms and $L = 8$ µm it is 0.015 /ms: an exchange time of about 70 ms. Check it with the sliders.
+    → The same steps with a partially absorbing wall instead of a membrane give $k\tan(kL/2) = \varrho/D$ for the lowest mode, and $D\lambda_0 \approx 2\varrho/L = \varrho\,S/V$ for weak absorption.
+    """)
     return
 
 
@@ -3024,32 +3110,32 @@ def _(
 @app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
-        **(a)** Show that $\ell_g^3 = \ell_D^2\,\ell_q$.
+    **(a)** Show that $\ell_g^3 = \ell_D^2\,\ell_q$.
 
-        **(b)** Take $D = 2$ µm²/ms and $T = 60$ ms. Compute $\ell_D$, and $\ell_g$ for $g = 80$ mT/m (clinical) and $g = 300$ mT/m (a strong research scanner). Which regime applies to a 10 µm cell, and to a 1 µm axon?
+    **(b)** Take $D = 2$ µm²/ms and $T = 60$ ms. Compute $\ell_D$, and $\ell_g$ for $g = 80$ mT/m (clinical) and $g = 300$ mT/m (a strong research scanner). Which regime applies to a 10 µm cell, and to a 1 µm axon?
 
-        **(c)** For the 1 µm case, estimate the attenuation from the motional-narrowing formula for a slab at 300 mT/m. What does it tell you about measuring axon diameters?
+    **(c)** For the 1 µm case, estimate the attenuation from the motional-narrowing formula for a slab at 300 mT/m. What does it tell you about measuring axon diameters?
 
-        **(d)** With an illustrative relaxivity $\varrho = 10^{-3}$ µm/ms, are 10 µm cells in the fast-diffusion regime?
-        """, "15 · Length scales on real scanners", why=r"""Before simulating or fitting, you need to know which regime a protocol is in: it decides which formula applies (Chapter 3) and how fine a grid must be (Chapter 4). These are the numbers for real scanners and real cells.""")
+    **(d)** With an illustrative relaxivity $\varrho = 10^{-3}$ µm/ms, are 10 µm cells in the fast-diffusion regime?
+    """, "15 · Length scales on real scanners", why=r"""Before simulating or fitting, you need to know which regime a protocol is in: it decides which formula applies (Chapter 3) and how fine a grid must be (Chapter 4). These are the numbers for real scanners and real cells.""")
     return
 
 
 @app.cell(hide_code=True)
 def _(answer):
     answer(r"""
-        **(a)** ⇒ $\ell_D^2\,\ell_q = DT\cdot\dfrac{1}{\gamma gT} = \dfrac{D}{\gamma g} = \ell_g^3$. ✓ The gradient length is a geometric mean of the diffusion and phase lengths.
+    **(a)** ⇒ $\ell_D^2\,\ell_q = DT\cdot\dfrac{1}{\gamma gT} = \dfrac{D}{\gamma g} = \ell_g^3$. ✓ The gradient length is a geometric mean of the diffusion and phase lengths.
 
-        **(b)** ⇒ $\ell_D = \sqrt{2\times60} = 11.0$ µm.
-        ⇒ $g = 80$ mT/m: $\ell_g = \big(2/(2.6752\times10^{-4}\times80)\big)^{1/3} = 4.5$ µm. $\ g = 300$ mT/m: $\ell_g = 2.9$ µm.
-        ⇒ **10 µm cell:** $\ell_g < L \approx \ell_D$. The gradient length is the shortest: at strong weighting the signal from such cells enters the localisation regime, and the Gaussian phase picture breaks down (Chapter 2 shows where this starts).
-        ⇒ **1 µm axon:** $L \ll \ell_g < \ell_D$: motional narrowing.
+    **(b)** ⇒ $\ell_D = \sqrt{2\times60} = 11.0$ µm.
+    ⇒ $g = 80$ mT/m: $\ell_g = \big(2/(2.6752\times10^{-4}\times80)\big)^{1/3} = 4.5$ µm. $\ g = 300$ mT/m: $\ell_g = 2.9$ µm.
+    ⇒ **10 µm cell:** $\ell_g < L \approx \ell_D$. The gradient length is the shortest: at strong weighting the signal from such cells enters the localisation regime, and the Gaussian phase picture breaks down (Chapter 2 shows where this starts).
+    ⇒ **1 µm axon:** $L \ll \ell_g < \ell_D$: motional narrowing.
 
-        **(c)** ⇒ $\gamma^2g^2L^4T/(120D) = (2.6752\times10^{-4}\times300)^2\times1\times60/(120\times2) = 0.0016$: the signal drops by 0.16%.
-        → The size information sits in a tiny attenuation that scales as $L^4$. This is why axon-diameter estimation needs the strongest gradients and very high SNR, and why small axons are hard to tell apart.
+    **(c)** ⇒ $\gamma^2g^2L^4T/(120D) = (2.6752\times10^{-4}\times300)^2\times1\times60/(120\times2) = 0.0016$: the signal drops by 0.16%.
+    → The size information sits in a tiny attenuation that scales as $L^4$. This is why axon-diameter estimation needs the strongest gradients and very high SNR, and why small axons are hard to tell apart.
 
-        **(d)** ⇒ $\ell_\varrho = 2/10^{-3} = 2000$ µm $\gg 10$ µm: yes. Spins hit the walls many times before relaxing, the loss is uniform at rate $\varrho S/V$, and it simply looks like a shorter $T_2$ for that compartment.
-        """)
+    **(d)** ⇒ $\ell_\varrho = 2/10^{-3} = 2000$ µm $\gg 10$ µm: yes. Spins hit the walls many times before relaxing, the loss is uniform at rate $\varrho S/V$, and it simply looks like a shorter $T_2$ for that compartment.
+    """)
     return
 
 
