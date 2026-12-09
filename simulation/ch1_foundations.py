@@ -1812,28 +1812,90 @@ def _(np):
 
 
 @app.cell(hide_code=True)
-def _(C_ALT, C_FREE, C_MAIN, D1, L1, mo, np, plt, slab_cumulants):
-    _L, _D = L1.value, D1.value
+def _(mo):
+    get_cut, set_cut = mo.state(1.0)
+    return get_cut, set_cut
+
+
+@app.cell(hide_code=True)
+def _(get_cut, mo, np, set_cut):
+    cut_slider = mo.ui.slider(-2.0, 2.7, step=0.05, label="log₁₀ t (ms)", show_value=True,
+                              value=float(np.clip(round(np.log10(get_cut()) / 0.05) * 0.05, -2.0, 2.7)),
+                              on_change=lambda v: set_cut(float(f"{10**v:.3g}")))
+    return (cut_slider,)
+
+
+@app.cell(hide_code=True)
+def _(get_cut, mo, set_cut):
+    cut_box = mo.ui.number(start=0.01, stop=501, step=0.001, value=get_cut(), label="or type t (ms)", on_change=set_cut)
+    return (cut_box,)
+
+
+@app.cell(hide_code=True)
+def _(cut_box, cut_slider, mo):
+    cu_L = mo.ui.slider(4, 20, step=1, value=10, label="Slab width L (µm)", show_value=True)
+    cu_D = mo.ui.slider(0.5, 3.0, step=0.1, value=2.0, label="D (µm²/ms)", show_value=True)
+    mo.vstack([mo.hstack([cu_L, cu_D], justify="start", gap=2), mo.hstack([cut_slider, cut_box], justify="start", gap=2)])
+    return cu_D, cu_L
+
+
+@app.cell(hide_code=True)
+def _(C_ALT, C_FREE, C_MAIN, cu_D, cu_L, get_cut, mo, np, plt, slab_cumulants):
+    _L, _D, _t0 = cu_L.value, cu_D.value, get_cut()
+    _tau0 = _D * _t0 / _L**2
+
+    # displacement distribution in the slab, uniform start: modes averaged over x0
+    _r = np.linspace(-_L, _L, 1201)
+    _n = np.arange(1, 3001)[:, None]
+    _k = _n * np.pi / _L
+    _a = np.abs(_r)[None, :]
+    _S = (np.exp(-_D * _k**2 * _t0) * ((_L - _a) * np.cos(_k * _r[None, :]) - np.sin(_k * _a) / _k)).sum(0)
+    _P = ((_L - np.abs(_r)) + _S) / _L**2
+    _d0, _K0 = slab_cumulants(np.array([_tau0]))
+    _var = 2 * _D * _t0 * _d0[0]
+    _rr = np.linspace(-1.6 * _L, 1.6 * _L, 1601)
+    _free = np.exp(-_rr**2 / (4 * _D * _t0)) / np.sqrt(4 * np.pi * _D * _t0)
+    _same = np.exp(-_rr**2 / (2 * _var)) / np.sqrt(2 * np.pi * _var)
+
+    _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(11, 4.1), gridspec_kw={"width_ratios": [1, 1.1]})
+    _a1.plot(_rr, _free, color=C_FREE, lw=1.4, ls="--", label="free Gaussian, variance 2Dt")
+    _a1.plot(_rr, _same, color=C_ALT, lw=1.4, ls=":", label="Gaussian with the slab's variance")
+    _a1.fill_between(_r, _P, color=C_MAIN, alpha=0.15, lw=0)
+    _a1.plot(_r, _P, color=C_MAIN, lw=2.2, label="slab: P̄(r, t)")
+    for _xw in (-_L, _L):
+        _a1.axvline(_xw, color="0.3", lw=0.8, ls=":")
+    _a1.set(xlabel="displacement r = x − x₀ (µm)", ylabel="P̄(r, t)  (1/µm)", xlim=(-1.25 * _L, 1.25 * _L),
+            ylim=(0, 1.15 * max(_P.max(), _same.max())), title=f"Displacement distribution at t = {_t0:.3g} ms")
+    _a1.text(_L, 1.1 * max(_P.max(), _same.max()), " r = ±L", fontsize=8, color="0.3", va="top")
+    _a1.legend(frameon=False, fontsize=7.5, loc="upper left")
+
     _t = np.logspace(-2, 2.7, 300)
     _d, _K = slab_cumulants(_D * _t / _L**2)
-
-    _fig, _a1 = plt.subplots(figsize=(6.5, 4.6))
-    _a1.semilogx(_t, _d, color=C_MAIN, lw=2, label="D(t) / D")
-    _a1.semilogx(_t, _K, color=C_ALT, lw=2, label="K(t)")
+    _a2.semilogx(_t, _d, color=C_MAIN, lw=2, label="D(t) / D")
+    _a2.semilogx(_t, _K, color=C_ALT, lw=2, label="K(t)")
     _tau = _D * _t / _L**2
     _sh = _tau < 0.1
-    _a1.semilogx(_t[_sh], 1 - 8 / (3 * np.sqrt(np.pi)) * np.sqrt(_tau[_sh]), color="k", lw=1.0, ls=(0, (4, 3)),
+    _a2.semilogx(_t[_sh], 1 - 8 / (3 * np.sqrt(np.pi)) * np.sqrt(_tau[_sh]), color="k", lw=1.0, ls=(0, (4, 3)),
                  zorder=4, label="short times: 1 − (8/3√π)√(Dt)/L (on top of D)")
-    _a1.semilogx(_t[_sh], 16 / (5 * np.sqrt(np.pi)) * np.sqrt(_tau[_sh]), color=C_ALT, lw=1.1, ls="--",
+    _a2.semilogx(_t[_sh], 16 / (5 * np.sqrt(np.pi)) * np.sqrt(_tau[_sh]), color=C_ALT, lw=1.1, ls="--",
                  label="short times: (16/5√π)√(Dt)/L")
-    _a1.axhline(0, color=C_FREE, lw=0.8)
-    _a1.axhline(-0.6, color=C_ALT, lw=0.8, ls=":", label="−3/5")
-    _a1.axvline(_L**2 / (np.pi**2 * _D), color="k", lw=0.8, ls=":")
-    _a1.text(_L**2 / (np.pi**2 * _D), 0.9, " τ₁", fontsize=9)
-    _a1.set(xlabel="t (ms)", ylim=(-0.7, 1.05), title="Diffusivity and kurtosis of the displacement in a slab")
-    _a1.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+    _a2.axhline(0, color=C_FREE, lw=0.8)
+    _a2.axhline(-0.6, color=C_ALT, lw=0.8, ls=":", label="−3/5")
+    _a2.axvline(_L**2 / (np.pi**2 * _D), color="k", lw=0.8, ls=":")
+    _a2.text(_L**2 / (np.pi**2 * _D), 0.9, " τ₁", fontsize=9)
+    _a2.axvline(_t0, color="0.5", lw=0.8)
+    _a2.plot([_t0], _d0, "o", color=C_MAIN, mec="k", ms=8, zorder=5)
+    _a2.plot([_t0], _K0, "o", color=C_ALT, mec="k", ms=8, zorder=5)
+    _a2.set(xlabel="t (ms)", ylim=(-0.7, 1.05), title="Diffusivity and kurtosis of the displacement")
+    _a2.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     _fig.tight_layout()
-    mo.vstack([_fig, mo.md("Uses L and D from the sliders above the propagator plot.")])
+    mo.vstack([_fig, mo.md(
+        f"t = **{_t0:.3g} ms**, $Dt/L^2$ = **{_tau0:.3g}**, $\\tau_1$ = {_L**2 / (np.pi**2 * _D):.2f} ms: "
+        f"D(t)/D = **{_d0[0]:.3f}**, K(t) = **{_K0[0]:+.3f}**. "
+        "Left: the slab's distribution of displacements, from the modes averaged over a uniform start. "
+        "Short times: it is the free Gaussian, slightly sharper (K > 0) because molecules near the walls are held back. "
+        "Long times: it becomes the triangle with corners at r = ±L (K = −3/5): no displacement can exceed the slab width."
+    )])
     return
 
 
