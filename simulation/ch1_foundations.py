@@ -1998,7 +1998,7 @@ def _(mo):
 
     → The first correction knows only $S/V$, nothing else about the shape. Curvature and absorbing walls appear one order later, in the $O(t)$ term ([Mitra, Sen & Schwartz 1993](https://doi.org/10.1103/PhysRevB.47.8565)). Measuring $D(t)$ at short times therefore gives $S/V$ directly; this was first done in porous rocks ([Latour et al. 1993](https://doi.org/10.1006/jmra.1993.1056)).
 
-    → The kurtosis grows at the same order: for a slab $K(t)\approx\frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}L$, the positive short-time kurtosis of Exercise 8(d): two pools that spread differently make a mixture of two Gaussians. Both slab laws are the dashed lines in the cumulant figure. Exercise 9 derives them, first with the two-pool picture and then exactly, with the method of images. [Callaghan (2011)](https://doi.org/10.1093/acprof:oso/9780199556984.001.0001) gives a clear account of the same boundary-layer picture.
+    → The kurtosis grows at the same order: for a slab $K(t)\approx\frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}L$, the positive short-time kurtosis of Exercise 8(d): two pools that spread differently make a mixture of two Gaussians. Both slab laws are the dashed lines in the cumulant figure. Exercise 9 derives the diffusivity law, first with the two-pool picture and then exactly, with the method of images; the same calculation for $\langle r^4\rangle$ gives the kurtosis law. [Callaghan (2011)](https://doi.org/10.1093/acprof:oso/9780199556984.001.0001) gives a clear account of the same boundary-layer picture.
     """)
     return
 
@@ -2086,25 +2086,74 @@ def _(C_ALT, C_FREE, C_MAIN, get_mt, mo, np, plt):
 
 
 @app.cell(hide_code=True)
+def _(mo):
+    mr_u = mo.ui.slider(0.0, 3.0, step=0.05, value=0.6, label="start height x₀ / σ", show_value=True)
+    mr_u
+    return (mr_u,)
+
+
+@app.cell(hide_code=True)
+def _(C_ALT, C_FREE, C_MAIN, mo, mr_u, np, plt):
+    from math import erf as _erf
+    _Phi = np.vectorize(lambda z: 0.5 * (1 + _erf(z / np.sqrt(2))))
+
+    def _phi(z):
+        return np.exp(-z**2 / 2) / np.sqrt(2 * np.pi)
+
+    _u = mr_u.value
+    _x = np.linspace(-3.5, 5.5, 900)
+    _fig, (_a1, _a2) = plt.subplots(1, 2, figsize=(10.5, 3.7))
+    # left: where the walkers end, in units of sigma = sqrt(2 D0 t)
+    _a1.axvspan(-3.5, 0, color="0.85", lw=0)
+    _a1.axvline(0, color="0.2", lw=3)
+    _behind = _x < 0
+    _a1.plot(_x, _phi(_x - _u), color=C_FREE, lw=1.4, ls="--", label="free step: end points")
+    _a1.fill_between(_x[_behind], _phi(_x[_behind] - _u), color=C_FREE, alpha=0.4, lw=0)
+    _front = _x >= 0
+    _a1.fill_between(_x[_front], _phi(-_x[_front] - _u), color=C_ALT, alpha=0.45, lw=0, label="mirrored back by the wall")
+    _a1.plot(_x[_front], _phi(_x[_front] - _u) + _phi(-_x[_front] - _u), color=C_MAIN, lw=2.2, label="with the wall: |x₀ + W|")
+    _a1.plot([_u], [0], "v", color="k", ms=9, clip_on=False)
+    _a1.text(_u, 0.03, " start", fontsize=8.5)
+    _a1.text(-1.75, 0.5, "wall", ha="center", fontsize=9, color="0.3")
+    _a1.set(xlim=(-3.5, 5.5), ylim=(0, 0.85), xlabel="position / σ", ylabel="density", title="The wall as a mirror")
+    _a1.legend(frameon=False, fontsize=7.5, loc="upper right")
+    # right: loss of squared displacement per molecule against its start height
+    _uu = np.linspace(0, 3.5, 400)
+    _f = 4 * _uu**2 * _Phi(-_uu) - 4 * _uu * _phi(_uu)
+    _f0 = 4 * _u**2 * _Phi(-_u) - 4 * _u * _phi(_u)
+    _a2.fill_between(_uu, _f, color=C_ALT, alpha=0.25, lw=0)
+    _a2.plot(_uu, _f, color=C_ALT, lw=2.2)
+    _a2.axhline(0, color="0.5", lw=0.8)
+    _a2.axvline(1 / np.sqrt(2), color="0.4", lw=0.8, ls=":")
+    _a2.text(1 / np.sqrt(2), -0.47, " ℓ_D = σ/√2", fontsize=8.5, color="0.3")
+    _a2.plot([_u], [_f0], "o", color=C_ALT, mec="k", ms=8)
+    _a2.text(1.9, -0.25, "shaded area = −0.53 σ³\n(per unit wall area)", fontsize=8.5)
+    _a2.set(xlim=(0, 3.5), ylim=(-0.5, 0.05), xlabel="start height x₀ / σ", ylabel="⟨r² − W²⟩ / σ²",
+            title="Squared displacement lost, per molecule")
+    _fig.tight_layout()
+    mo.vstack([_fig, mo.md(
+        f"Start at $x_0$ = {_u:.2f} σ (with $\\sigma = \\sqrt{{2D_0t}}$): **{100 * float(_Phi(-_u)):.0f}%** of the walkers would cross the wall and are mirrored back, "
+        f"and on average this molecule's squared displacement is **{-_f0:.2f} σ²** smaller than free. "
+        "A mirrored walker always ends closer to its start, by at most $2x_0$. So right at the wall ($x_0 = 0$) the mirror changes nothing, $\\lvert r\\rvert = \\lvert W\\rvert$; "
+        "far from it (beyond about $2\\sigma$) almost no walker reaches the wall. The loss is largest in between, near $x_0\\approx0.6\\,\\sigma$."
+    )])
+    return
+
+
+@app.cell(hide_code=True)
 def _(exercise):
     exercise(r"""
     **(a)** *The two-pool picture.* Split the water at time $t$ into a surface pool within $\ell_D = \sqrt{D_0t}$ of a wall and a bulk pool that diffuses freely.
 
     (i) Show that the surface pool holds a fraction $f\approx\ell_D\,S/V$ of the water.
 
-    (ii) In the bulk pool every molecule spreads freely: in $d$ dimensions its mean-squared displacement is $2dDt$ ($2D_0t$ per direction, Exercise 1). In the surface pool the wall turns part of the motion back, so these molecules spread less. Write their mean-squared displacement as $(1 - \beta)\,2dDt$, where $\beta$ (between 0 and 1) is the fraction of the free spreading that the wall takes away. Show that $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$: the form of Eq. (1.33).
+    (ii) In the bulk pool every molecule spreads freely: in $d$ dimensions its mean-squared displacement is $2dD_0t$ ($2D_0t$ per direction, Exercise 1). In the surface pool the wall turns part of the motion back, so these molecules spread less. Write their mean-squared displacement as $(1 - \beta)\,2dD_0t$, where $\beta$ (between 0 and 1) is the fraction of the free spreading that the wall takes away. Show that $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$: the form of Eq. (1.33).
 
-    **Now we derive $\beta$.** The two-pool picture gives the form of the law but not the number $\beta$. Parts (b) and (c) compute it exactly, with the method of images; (d) and (e) do the same for the kurtosis.
+    **Now we derive $\beta$.** The two-pool picture gives the form of the law but not the number $\beta$. To find it, look closely at one flat wall at $x = 0$ (mirror figure above). A molecule starts at height $x_0 > 0$ and takes a free Gaussian step $W\sim\mathcal N(0, 2D_0t)$. If that step would cross the wall, the wall reflects it: by the method of images the molecule ends at $\lvert x_0 + W\rvert$, so its displacement is $r = \lvert x_0 + W\rvert - x_0$.
 
-    For (b)–(e), take one flat reflecting wall at $x = 0$, a molecule starting at height $x_0 > 0$, and a free Brownian increment $W\sim\mathcal N(0, 2D_0t)$. By the method of images the reflected walker ends at $\lvert x_0 + W\rvert$, so its displacement is $r = \lvert x_0 + W\rvert - x_0$.
+    **(b)** Show that a reflected molecule loses $r^2 - W^2 = 4x_0^2 + 4x_0W$, and an unreflected one nothing. Add the loss up over all steps $W$ and all start heights $x_0$ (the shaded area in the figure) to find the total loss per unit wall area, $\int_0^\infty\langle r^2 - W^2\rangle_W\,dx_0 = -\frac{8}{3\sqrt\pi}(D_0t)^{3/2}$. Then put two walls on a slab of width $L$ and recover $D(t)/D_0 = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}{L}$.
 
-    **(b)** Show that $r^2 - W^2 = 4x_0^2 + 4x_0W$ when $x_0 + W < 0$, and $0$ otherwise. Average over $W$ and over $x_0$ (uniform, per unit wall area) to find the deficit $\int_0^\infty\langle r^2 - W^2\rangle_W\,dx_0$. Then put two such walls on a slab of width $L$, with the molecules spread uniformly, and recover $D(t)/D_0 = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}{L}$.
-
-    **(c)** *Any shape, any dimension.* Take a pore in $d$ dimensions with a smooth wall, and define $D(t) = \langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0}/(2dt)$. Argue that at short times (i) only molecules within a few $\sqrt{D_0t}$ of the wall are affected, (ii) each of them sees a flat wall, and (iii) only the displacement component normal to that wall changes. Use the deficit of (b) to derive Mitra's law, and read off $\beta$ by comparing with (a).
-
-    **(d)** Do the same as in (b) for $r^4 - W^4$, and show that the slab kurtosis grows as $K(t) \approx \frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}{L}$.
-
-    **(e)** In the cumulant figure, up to which $D_0t/L^2$ does each dashed line stay within 5% of the exact curve? (Read $D_0t/L^2$ off with the sliders: for $L = 10$ µm and $D_0 = 2$ µm²/ms, $D_0t/L^2 = 0.01$ is $t = 0.5$ ms.) Why does the kurtosis line fail first?
+    **(c)** *Any shape, any dimension.* Argue that at short times (i) only molecules within a few $\sqrt{D_0t}$ of a wall lose anything, (ii) each of them sees a flat wall, and (iii) only the displacement component normal to that wall changes. Use the loss of (b) to derive Mitra's law, Eq. (1.33), and read off $\beta$ by comparing with (a).
     """, "9 · The surface-to-volume law", why=r"""The short-time law holds for any pore shape, and it is how $S/V$ is measured in practice. Deriving it, first from a picture and then exactly, shows what a short diffusion time can and cannot tell you about the walls.""")
     return
 
@@ -2113,10 +2162,9 @@ def _(exercise):
 def _(hint):
     hint(r"""
     - (a) (i) The volume of a thin layer is its area times its thickness. (ii) The mean-squared displacement of all the water is the average over both pools, each weighted by its share of the water.
-    - (b)–(d): scale lengths by $\sigma = \sqrt{2D_0t}$: $x_0 = \sigma u$, $W = \sigma w$. The deficits become $\sigma^3 I_2$ and $\sigma^5 I_4$, with pure numbers $I_2$ and $I_4$.
-    - Swap the order of integration: for each $w < 0$, integrate over $u$ from 0 to $-w$ first. You need $\int_{-\infty}^0 \lvert w\rvert^k\,\phi(w)\,dw$ with $\phi$ the standard normal density: $\frac12, \frac1{\sqrt{2\pi}}, \frac12, \frac{2}{\sqrt{2\pi}}, \frac32, \frac{8}{\sqrt{2\pi}}$ for $k = 0..5$.
-    - (c) With uniform density $1/V$, the number of molecules per unit wall area, within reach of the wall, is the same as in (b). How much wall is there per unit volume?
-    - (d) Expand $\langle r^4\rangle_{x,x_0}/\langle r^2\rangle_{x,x_0}^2 - 3$ to first order in the small deficits.
+    - (b) Scale lengths by $\sigma = \sqrt{2D_0t}$: $x_0 = \sigma u$, $W = \sigma w$. The total loss becomes $\sigma^3$ times a pure number.
+    - Swap the order of integration: for each $w < 0$, integrate over $u$ from 0 to $\lvert w\rvert$ first. You need $\int_{-\infty}^0\lvert w\rvert^3\,\phi(w)\,dw = \frac{2}{\sqrt{2\pi}}$, with $\phi$ the standard normal density.
+    - (c) With uniform density $1/V$, every piece of wall has the same molecules near it as the single wall of (b). How much wall is there per unit volume?
     """)
     return
 
@@ -2134,11 +2182,11 @@ def _(answer):
 
     $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = (1 - f)\,\langle\lvert\mathbf r\rvert^2\rangle_{\text{bulk}} + f\,\langle\lvert\mathbf r\rvert^2\rangle_{\text{surface}}$.
 
-    ⇒ Insert the two pools: free spreading $2dDt$ for the bulk, $(1 - \beta)\,2dDt$ for the surface:
+    ⇒ Insert the two pools: free spreading $2dD_0t$ for the bulk, $(1 - \beta)\,2dD_0t$ for the surface:
 
-    $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = (1 - f)\,2dDt + f\,(1 - \beta)\,2dDt$.
+    $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = (1 - f)\,2dD_0t + f\,(1 - \beta)\,2dD_0t$.
 
-    ⇒ Take out the common factor $2dDt$ and collect: $(1 - f) + f(1 - \beta) = 1 - \beta f$, so $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = 2dDt\,(1 - \beta f)$.
+    ⇒ Take out the common factor $2dD_0t$ and collect: $(1 - f) + f(1 - \beta) = 1 - \beta f$, so $\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = 2dD_0t\,(1 - \beta f)$.
 
     ⇒ The effective diffusivity in $d$ dimensions is the mean-squared displacement divided by $2dt$ (Eq. 1.18): $D(t) = D_0\,(1 - \beta f)$.
 
@@ -2178,15 +2226,15 @@ def _(answer):
 
     $$\frac{D(t)}{D_0} = \frac{\langle r^2\rangle_{x,x_0}}{\sigma^2} = 1 + \frac{2\sigma I_2}{L} = 1 - \frac{8}{3\sqrt{2\pi}}\frac{\sqrt{2D_0t}}{L} = 1 - \frac{8}{3\sqrt\pi}\frac{\sqrt{D_0t}}{L}. \checkmark$$
 
-    → The deficit per unit wall area, $\sigma^3I_2 = (2D_0t)^{3/2}\cdot\big(-\frac{4}{3\sqrt{2\pi}}\big) = -\frac{8}{3\sqrt\pi}(D_0t)^{3/2}$, is all that (c) needs.
+    → The total loss per unit wall area, $\sigma^3I_2 = (2D_0t)^{3/2}\cdot\big(-\frac{4}{3\sqrt{2\pi}}\big) = -\frac{8}{3\sqrt\pi}(D_0t)^{3/2}$, is all that (c) needs. It is the shaded area in the mirror figure: $I_2 = -0.53$.
 
-    **(c)** ⇒ (i) A molecule further than a few $\sigma$ from the wall does not reach it: the Gaussian tail beyond is exponentially small. (ii) On the scale $\sigma$ a smooth wall with radius of curvature $\gg\sigma$ is flat. (iii) Split the step into a normal part and $d - 1$ tangential parts. They are independent, and a flat wall reflects only the normal part, so each tangential part keeps its free $2D_0t$ and the normal part gives $2D_0t$ plus the deficit of (a).
+    **(c)** ⇒ (i) A molecule further than a few $\sigma$ from the wall does not reach it: the Gaussian tail beyond is exponentially small. (ii) On the scale $\sigma$ a smooth wall with radius of curvature $\gg\sigma$ is flat. (iii) Split the step into a normal part and $d - 1$ tangential parts. They are independent, and a flat wall reflects only the normal part, so each tangential part keeps its free $2D_0t$ and the normal part gives $2D_0t$ plus the loss of (b).
 
-    ⇒ With density $1/V$, the molecules near a piece of wall of area $dS$ give the deficit $\sigma^3I_2\,dS/V$, with $\sigma^3I_2$ from (b). Summed over all the wall, of area $S$, and added to the free spreading $2dDt$:
+    ⇒ With density $1/V$, the molecules near a piece of wall of area $dS$ give the loss $\sigma^3I_2\,dS/V$, with $\sigma^3I_2$ from (b). Summed over all the wall, of area $S$, and added to the free spreading $2dD_0t$:
 
-    $$\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = 2dDt + \frac SV\,\sigma^3I_2 = 2dDt - \frac{8}{3\sqrt\pi}\,\frac SV\,(D_0t)^{3/2}.$$
+    $$\langle\lvert\mathbf r\rvert^2\rangle_{\mathbf x,\mathbf x_0} = 2dD_0t + \frac SV\,\sigma^3I_2 = 2dD_0t - \frac{8}{3\sqrt\pi}\,\frac SV\,(D_0t)^{3/2}.$$
 
-    ⇒ Divide by $2dDt$:
+    ⇒ Divide by $2dD_0t$:
 
     $$\frac{D(t)}{D_0} = 1 - \frac{4}{3\sqrt\pi\,d}\,\frac SV\,\sqrt{D_0t}. \checkmark$$
 
@@ -2194,39 +2242,13 @@ def _(answer):
 
     ⇒ Compare with (a), $D(t)/D_0\approx1 - \beta\,(S/V)\sqrt{D_0t}$: $\beta = \frac{4}{3\sqrt\pi\,d}\approx\frac{0.75}{d}$.
 
-    → The $1/d$ is there because a wall only hinders the one direction normal to it; the other $d - 1$ stay free. In the slab ($d = 1$) the surface pool loses about three quarters of its free spreading, more than a naive guess of one half: molecules somewhat beyond $\ell_D$ still reach the wall, and those very close lose more.
+    → The $1/d$ is there because a wall only hinders the one direction normal to it; the other $d - 1$ stay free.
+
+    → What $\beta$ means, in the slab ($d = 1$): the two-pool picture puts all the loss in a layer of thickness $\ell_D = \sigma/\sqrt2$. The mirror figure shows where the loss really is: zero at the wall, largest near $0.6\,\sigma$, and fading by about $2\sigma$. Its total, $0.53\,\sigma^3$ per unit wall area, is what a layer of thickness $\ell_D$ would lose if each molecule in it lost $\beta = 0.53\sqrt2 = 0.75$ of its free spreading.
 
     → The steps (i)–(iii) are exactly what fails one order later: curvature on the scale $\sigma$, and corners, give the $O(t)$ term. For a flat wall that term vanishes, and the slab line is exact until molecules from one wall reach the other.
 
-    **(d)** ⇒ The same two cases as in (b): $r^4 - W^4 = 0$ in case 1, and $r^4 - W^4 = (2x_0 + W)^4 - W^4$ in case 2.
-
-    ⇒ Scaled as in (b): the deficit per unit wall area is $\sigma^5I_4$, with $I_4 = \int_{-\infty}^0\phi(w)\int_0^{\lvert w\rvert}\big[(2u + w)^4 - w^4\big]\,du\,dw$.
-
-    ⇒ First term of the inner integral: the antiderivative of $(2u + w)^4$ is $(2u + w)^5/10$. At $u = \lvert w\rvert$, $2\lvert w\rvert + w = \lvert w\rvert$, giving $\lvert w\rvert^5/10$; at $u = 0$ it is $w^5/10 = -\lvert w\rvert^5/10$. Difference: $\lvert w\rvert^5/5$.
-
-    ⇒ Second term: $w^4$ does not depend on $u$, so it gives $w^4\cdot\lvert w\rvert = \lvert w\rvert^5$.
-
-    ⇒ Inner integral: $\frac15\lvert w\rvert^5 - \lvert w\rvert^5 = -\frac45\lvert w\rvert^5$.
-
-    ⇒ Outer integral, using $\int_{-\infty}^0\lvert w\rvert^5\phi(w)\,dw = \frac{8}{\sqrt{2\pi}}$: $I_4 = -\frac45\cdot\frac{8}{\sqrt{2\pi}} = -\frac{32}{5\sqrt{2\pi}}$.
-
-    ⇒ Two walls, as in (b). A free Gaussian has $\langle W^4\rangle = 3\sigma^4$, so $\langle r^4\rangle_{x,x_0} = 3\sigma^4 + 2\sigma^5I_4/L$.
-
-    ⇒ Square the second moment of (b) and keep only the first order in the small term: $\langle r^2\rangle_{x,x_0}^2 = \sigma^4\big(1 + 2\sigma I_2/L\big)^2\approx\sigma^4\big(1 + 4\sigma I_2/L\big)$.
-
-    ⇒ Divide, using $1/(1 + \varepsilon)\approx1 - \varepsilon$ for small $\varepsilon$, and keep first order:
-
-    $\dfrac{\langle r^4\rangle_{x,x_0}}{\langle r^2\rangle_{x,x_0}^2}\approx\Big(3 + \dfrac{2\sigma I_4}{L}\Big)\Big(1 - \dfrac{4\sigma I_2}{L}\Big)\approx3 + \dfrac{2\sigma}{L}\big(I_4 - 6I_2\big)$.
-
-    ⇒ Subtract 3 to get the excess kurtosis, and use $I_4 - 6I_2 = \big(-\frac{32}{5} + 8\big)\frac{1}{\sqrt{2\pi}} = \frac{8/5}{\sqrt{2\pi}}$. Insert $\sigma = \sqrt{2D_0t}$:
-
-    $$K\approx\frac{2\sigma}{L}\big(I_4 - 6I_2\big) = \frac{2\sqrt{2D_0t}}{L}\cdot\frac{8/5}{\sqrt{2\pi}} = \frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}{L} = 1.805\,\frac{\sqrt{D_0t}}{L}.$$
-
-    The mode sums give 1.79 at $D_0t = 10^{-4}L^2$ and 1.75 at $10^{-3}L^2$, approaching 1.805.
-
-    **(e)** ⇒ $D(t)$: the line is exact (to $10^{-6}$) up to $D_0t\approx0.03\,L^2$ and still within 0.2% at $0.08\,L^2$. The two walls act independently until the molecules from one wall reach the other. $K(t)$: within 5% only up to $D_0t\approx 2\times10^{-3}L^2$; it peaks at $+0.20$ near $0.03\,L^2$ and changes sign near $0.08\,L^2$, on its way to $-3/5$.
-
-    → The kurtosis is a small excess divided by $\langle r^2\rangle_{x,x_0}^2$. Its next correction is already of relative order $\sqrt{D_0t}/L$, while for $D(t)$ next to a flat wall the next correction is exponentially small.
+    → The same calculation for $r^4$ gives the slab kurtosis, $K(t)\approx\frac{16}{5\sqrt\pi}\frac{\sqrt{D_0t}}{L}$: the short-time dashed line in the cumulant figure.
     """)
     return
 
